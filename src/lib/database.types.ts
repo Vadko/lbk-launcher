@@ -4010,6 +4010,7 @@ export type Database = {
         }[]
       }
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
+      normalize_search_text: { Args: { p_text: string }; Returns: string }
       parse_list_cursor: {
         Args: { p_cursor: string }
         Returns: Record<string, unknown>
@@ -4100,6 +4101,7 @@ export type Database = {
           p_limit?: number
           p_listed_only?: boolean
           p_owner_id?: string
+          p_pending_only?: boolean
           p_query: string
           p_query_translit?: string
         }
