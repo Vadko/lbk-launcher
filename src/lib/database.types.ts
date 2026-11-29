@@ -542,6 +542,7 @@ export type Database = {
           rejected_text: string | null
           screenshot_paths: string[] | null
           status: Database["public"]["Enums"]["feedback_status"]
+          tg_group_message_id: number | null
           tg_moderation_message_id: number | null
           type: Database["public"]["Enums"]["feedback_type"]
           updated_at: string
@@ -585,6 +586,7 @@ export type Database = {
           rejected_text?: string | null
           screenshot_paths?: string[] | null
           status?: Database["public"]["Enums"]["feedback_status"]
+          tg_group_message_id?: number | null
           tg_moderation_message_id?: number | null
           type: Database["public"]["Enums"]["feedback_type"]
           updated_at?: string
@@ -627,6 +629,7 @@ export type Database = {
           rejected_text?: string | null
           screenshot_paths?: string[] | null
           status?: Database["public"]["Enums"]["feedback_status"]
+          tg_group_message_id?: number | null
           tg_moderation_message_id?: number | null
           type?: Database["public"]["Enums"]["feedback_type"]
           updated_at?: string
