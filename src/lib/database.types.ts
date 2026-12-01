@@ -3310,6 +3310,7 @@ export type Database = {
           game_update_watch: boolean
           id: string
           impact_report_frequency: Database["public"]["Enums"]["impact_report_frequency"]
+          locale: string
           notification_prefs: NonNullable<Json>
           reuse_submit_fields: boolean
           role: Database["public"]["Enums"]["user_role"]
@@ -3342,6 +3343,7 @@ export type Database = {
           game_update_watch?: boolean
           id?: string
           impact_report_frequency?: Database["public"]["Enums"]["impact_report_frequency"]
+          locale?: string
           notification_prefs?: NonNullable<Json>
           reuse_submit_fields?: boolean
           role?: Database["public"]["Enums"]["user_role"]
@@ -3373,6 +3375,7 @@ export type Database = {
           game_update_watch?: boolean
           id?: string
           impact_report_frequency?: Database["public"]["Enums"]["impact_report_frequency"]
+          locale?: string
           notification_prefs?: NonNullable<Json>
           reuse_submit_fields?: boolean
           role?: Database["public"]["Enums"]["user_role"]
