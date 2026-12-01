@@ -316,6 +316,60 @@ export type Database = {
           },
         ]
       }
+      cron_edge_calls: {
+        Row: {
+          action: string | null
+          created_at: string
+          function_name: string
+          request_id: number
+        }
+        ComputedFields: never
+        Insert: {
+          action?: string | null
+          created_at?: string
+          function_name: string
+          request_id: number
+        }
+        Update: {
+          action?: string | null
+          created_at?: string
+          function_name?: string
+          request_id?: number
+        }
+        Relationships: []
+      }
+      cron_failing_sources: {
+        Row: {
+          since: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          since?: string
+          source: string
+        }
+        Update: {
+          since?: string
+          source?: string
+        }
+        Relationships: []
+      }
+      cron_failure_watch: {
+        Row: {
+          id: boolean
+          runs_read_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          runs_read_until: string
+        }
+        Update: {
+          id?: boolean
+          runs_read_until?: string
+        }
+        Relationships: []
+      }
       deleted_games: {
         Row: {
           deleted_at: string
@@ -3468,6 +3522,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      call_edge_function: {
+        Args: { p_body: Json; p_function: string }
+        Returns: number
+      }
       can_read_game_archive: {
         Args: { object_name: string; object_owner: string }
         Returns: boolean
@@ -4219,6 +4277,10 @@ export type Database = {
       }
       translation_stats_due_day: { Args: { p_now: string }; Returns: string }
       validate_install_paths: { Args: { paths: Json }; Returns: boolean }
+      watch_cron_failures: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       ai_status: "edited" | "non-edited"
