@@ -3473,6 +3473,10 @@ export type Database = {
       }
     }
     Functions: {
+      ack_impact_report_messages: {
+        Args: { p_msg_ids: number[] }
+        Returns: number
+      }
       add_game_subscription: {
         Args: { p_game_id: string; p_user_identifier: string }
         Returns: undefined
@@ -3523,7 +3527,7 @@ export type Database = {
         Returns: number
       }
       call_edge_function: {
-        Args: { p_body: Json; p_function: string }
+        Args: { p_body: Json; p_function: string; p_timeout_ms?: number }
         Returns: number
       }
       can_read_game_archive: {
@@ -3869,6 +3873,7 @@ export type Database = {
         Args: {
           p_period: Database["public"]["Enums"]["impact_report_frequency"]
           p_period_start: string
+          p_user_ids?: string[]
         }
         Returns: {
           email: string
@@ -4009,12 +4014,25 @@ export type Database = {
           unique_users_uninstalled: number
         }[]
       }
-      impact_report_cron: { Args: { p_now?: string }; Returns: undefined }
+      impact_report_cron: { Args: { p_now?: string }; Returns: number }
+      impact_report_drain_cron: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       impact_report_due_periods: {
         Args: { p_now: string }
         Returns: {
           period: Database["public"]["Enums"]["impact_report_frequency"]
           period_start: string
+        }[]
+      }
+      impact_report_recipients: {
+        Args: {
+          p_period: Database["public"]["Enums"]["impact_report_frequency"]
+          p_period_start: string
+        }
+        Returns: {
+          user_id: string
         }[]
       }
       increment_game_downloads:
@@ -4260,6 +4278,15 @@ export type Database = {
       take_due_translation_stats_snapshot: {
         Args: { p_now?: string }
         Returns: number
+      }
+      take_impact_report_messages: {
+        Args: { p_qty: number }
+        Returns: {
+          msg_id: number
+          period: Database["public"]["Enums"]["impact_report_frequency"]
+          period_start: string
+          user_id: string
+        }[]
       }
       take_store_discount_batch: { Args: { p_limit: number }; Returns: Json }
       take_translation_stats_snapshot: {
