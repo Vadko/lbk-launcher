@@ -4270,10 +4270,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
-      sync_kuli_games_cron: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
       sync_news_broadcasts: { Args: { p_entries: Json }; Returns: Json }
       take_due_translation_stats_snapshot: {
         Args: { p_now?: string }
