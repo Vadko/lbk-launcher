@@ -23,6 +23,7 @@ import { useSteamBridgeStatus } from '../../hooks/useSteamBridgeStatus';
 import {
   achievementsOptionState,
   calculateTotalSize,
+  componentStartsChecked,
   type InstallComponentChanges,
   steamArtworkStartsChecked,
 } from '../../utils/installOptions';
@@ -99,20 +100,39 @@ export function InstallOptionsDialog({
   const [selectedPlatform, setSelectedPlatform] = useState(defaultPlatform);
   const target = installTarget(selectedPlatform, supportedPlatforms);
   const targetWine = installsIntoChosenFolder ? undefined : target.copy?.wine;
+  // Main resolves 'auto' to Steam for a chosen folder, otherwise to the first detected store, and to a Steam folder pick when none is found.
+  const targetPlatform =
+    target.platform !== 'auto'
+      ? target.platform
+      : installsIntoChosenFolder
+        ? 'steam'
+        : (target.copy?.platform ?? 'steam');
   // Achievements reach only the native Steam, and only a game in its Steam folder (not custom path)
   const hasAchievementsArchive = !!(
     isSteamGame &&
+    targetPlatform === 'steam' &&
     game.achievements_archive_path &&
     !isCustomPath &&
     !targetWine
   );
 
+  const choices = installationInfo?.componentChoices;
+  const voiceStartsChecked = componentStartsChecked('voice', {
+    isReinstall,
+    installed: isVoiceInstalled,
+    choices,
+  });
+  const achievementsStartsChecked = componentStartsChecked('achievements', {
+    isReinstall,
+    installed: isAchievementsInstalled,
+    choices,
+  });
+
   const defaultsRef = useRef({
     defaultCreateBackup,
     initialSteamArtwork,
-    isVoiceInstalled,
-    isAchievementsInstalled,
-    isReinstall,
+    voiceStartsChecked,
+    achievementsStartsChecked,
     defaultPlatform,
   });
 
@@ -120,17 +140,15 @@ export function InstallOptionsDialog({
     defaultsRef.current = {
       defaultCreateBackup,
       initialSteamArtwork,
-      isVoiceInstalled,
-      isAchievementsInstalled,
-      isReinstall,
+      voiceStartsChecked,
+      achievementsStartsChecked,
       defaultPlatform,
     };
   }, [
     defaultCreateBackup,
     initialSteamArtwork,
-    isVoiceInstalled,
-    isAchievementsInstalled,
-    isReinstall,
+    voiceStartsChecked,
+    achievementsStartsChecked,
     defaultPlatform,
   ]);
 
@@ -142,8 +160,8 @@ export function InstallOptionsDialog({
     setCreateBackup(defaults.defaultCreateBackup);
     setInstallText(true);
     setInstallSteamArtwork(defaults.initialSteamArtwork);
-    setInstallVoice(defaults.isVoiceInstalled || !defaults.isReinstall);
-    setInstallAchievements(defaults.isAchievementsInstalled || !defaults.isReinstall);
+    setInstallVoice(defaults.voiceStartsChecked);
+    setInstallAchievements(defaults.achievementsStartsChecked);
     setSelectedPlatform(defaults.defaultPlatform);
   }, [isOpen]);
 
@@ -162,13 +180,6 @@ export function InstallOptionsDialog({
 
   const steamLaunchOptionsWindows = game.steam_launch_options_windows?.trim() || null;
   const steamLaunchOptionsLinux = game.steam_launch_options_linux?.trim() || null;
-  // Main resolves 'auto' to Steam for a chosen folder, otherwise to the first detected store, and to a Steam folder pick when none is found.
-  const targetPlatform =
-    target.platform !== 'auto'
-      ? target.platform
-      : installsIntoChosenFolder
-        ? 'steam'
-        : (target.copy?.platform ?? 'steam');
   const targetsSteam = !!isSteamGame && !!game.steam_app_id && targetPlatform === 'steam';
   const willApplyLaunchOptions =
     targetsSteam &&
@@ -195,6 +206,10 @@ export function InstallOptionsDialog({
         installSteamArtwork: hasSteamArtwork ? installSteamArtwork : initialSteamArtwork,
         platform: target.platform,
         winePrefix: target.winePrefix,
+        componentChoices: {
+          ...(hasVoiceArchive ? { voice: installVoice } : {}),
+          ...(achievements.canToggle ? { achievements: installAchievements } : {}),
+        },
       },
       {
         removeVoice: willRemoveVoice,

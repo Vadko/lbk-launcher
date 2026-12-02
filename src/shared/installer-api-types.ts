@@ -1,4 +1,5 @@
 import type {
+  ComponentChoices,
   ConflictingTranslation,
   DownloadProgress,
   Game,
@@ -39,7 +40,8 @@ export interface InstallerAPI {
   getConflictingTranslation: (game: Game) => Promise<ConflictingTranslation | null>;
   removeComponents: (
     game: Game,
-    componentsToRemove: { voice?: boolean; achievements?: boolean }
+    componentsToRemove: { voice?: boolean; achievements?: boolean },
+    choices: ComponentChoices | undefined
   ) => Promise<InstallResult>;
   checkPlatformCompatibility: (game: Game) => Promise<string | null>;
   onDownloadProgress: (

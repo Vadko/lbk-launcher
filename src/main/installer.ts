@@ -38,6 +38,7 @@ import { cleanupDownloadDir, copyDirectory, getAllFiles } from './installer/file
 import {
   keepInstalledText,
   withAchievementsComponent,
+  withComponentChoices,
   withSteamArtworkChoice,
 } from './installer/installation-info';
 import { resolveMacBundleTarget } from './installer/mac-bundle';
@@ -70,6 +71,7 @@ async function finishInstall(i: {
   gamePath: GamePath;
   onStatus?: (status: InstallationStatus) => void;
   installSteamArtwork: boolean;
+  componentChoices: InstallOptions['componentChoices'];
   existingInfo: InstallationInfo | null;
   achievements: PreparedAchievements;
   record: (achievements: AchievementsComponent | null) => InstallationInfo;
@@ -88,9 +90,13 @@ async function finishInstall(i: {
         ? { gameId: i.existingInfo.gameId, component: previous }
         : null,
   });
-  const info = withSteamArtworkChoice(
-    i.record(component),
-    offersSteamArtwork(i.game, i.gamePath.platform) ? i.installSteamArtwork : undefined,
+  const info = withComponentChoices(
+    withSteamArtworkChoice(
+      i.record(component),
+      offersSteamArtwork(i.game, i.gamePath.platform) ? i.installSteamArtwork : undefined,
+      i.existingInfo
+    ),
+    i.componentChoices,
     i.existingInfo
   );
   // Only the success modal needs its answer, so the plugin's reload runs alongside the rest.
@@ -402,6 +408,7 @@ export async function installTranslation(
         gamePath,
         onStatus,
         installSteamArtwork: options.installSteamArtwork,
+        componentChoices: options.componentChoices,
         existingInfo,
         achievements,
         record,

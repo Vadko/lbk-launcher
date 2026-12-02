@@ -130,6 +130,8 @@ export interface InstallationInfo {
   installedPlatform?: Platform; // Platform on which the localization was installed (steam, epic, gog, etc.)
   // The artwork box of the last install dialog that offered Steam artwork; absent until one did.
   steamArtwork?: boolean;
+  // The component boxes of the last install dialog, only those it let the player toggle; absent in an older record.
+  componentChoices?: ComponentChoices;
   components?: {
     text: InstallationComponent;
     voice?: InstallationComponent;
@@ -202,6 +204,11 @@ export interface InstallResult {
   };
 }
 
+export interface ComponentChoices {
+  voice?: boolean;
+  achievements?: boolean;
+}
+
 export interface InstallOptions {
   createBackup: boolean;
   installText: boolean;
@@ -211,6 +218,8 @@ export interface InstallOptions {
   platform: Platform | 'auto';
   // The prefix of the chosen copy, null for the native one; absent lets main pick the first found
   winePrefix?: string | null;
+  // Sent only by the install dialog, so an install without it keeps the record's earlier choices
+  componentChoices?: ComponentChoices;
 }
 
 export interface PausedDownloadState {

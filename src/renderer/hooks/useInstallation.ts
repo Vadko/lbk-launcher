@@ -576,10 +576,14 @@ export function useInstallation({
           statusKey: 'installComponents.removing',
         });
 
-        const result = await window.electronAPI.removeComponents(selectedGame, {
-          voice: removeOptions.removeVoice,
-          achievements: removeOptions.removeAchievements,
-        });
+        const result = await window.electronAPI.removeComponents(
+          selectedGame,
+          {
+            voice: removeOptions.removeVoice,
+            achievements: removeOptions.removeAchievements,
+          },
+          installOptions.componentChoices
+        );
 
         if (!result.success) {
           showModal({

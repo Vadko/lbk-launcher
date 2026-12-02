@@ -1,4 +1,5 @@
 import type { AchievementsBadge } from '@/shared/plugin-host-types';
+import type { ComponentChoices } from '@/shared/types';
 import { formatBytes, parseSizeToBytes } from '../../shared/formatters';
 
 // 'after-restart' counts: the host is installed and the strings reach Steam on its next start.
@@ -51,6 +52,27 @@ export function achievementsOptionState({
     willReinstall: wants && installed && isReinstall,
     willRemove: canToggle && !checked && installed,
   };
+}
+
+interface ComponentStartInput {
+  isReinstall: boolean;
+  installed: boolean;
+  // The record's choices from the last dialog
+  choices: ComponentChoices | undefined;
+}
+
+// Without a choice: achievements weigh a few KB, so an archive added since the last install starts checked; a voice pack can weigh gigabytes, so only a first install checks it.
+const STARTS_UNCHOSEN: Record<keyof ComponentChoices, (isReinstall: boolean) => boolean> =
+  {
+    voice: (isReinstall) => !isReinstall,
+    achievements: () => true,
+  };
+
+export function componentStartsChecked(
+  component: keyof ComponentChoices,
+  { isReinstall, installed, choices }: ComponentStartInput
+): boolean {
+  return installed || (choices?.[component] ?? STARTS_UNCHOSEN[component](isReinstall));
 }
 
 interface SteamArtworkStartInput {

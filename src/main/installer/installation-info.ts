@@ -1,10 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { D } from '@mobily/ts-belt';
 import { app } from 'electron';
 import { z } from 'zod';
 import { Constants } from '@/lib/database.types';
 import { readJsonFile } from '@/main/utils/json-file';
-import type { AchievementsComponent, InstallationInfo } from '@/shared/types';
+import type {
+  AchievementsComponent,
+  ComponentChoices,
+  InstallationInfo,
+} from '@/shared/types';
 
 export const INSTALLATION_INFO_FILE = '.lbk-translation.json';
 
@@ -28,6 +33,9 @@ const installationInfoSchema = z.looseObject({
   installedFiles: z.array(z.string()).optional(),
   installedPlatform: z.enum(Constants.public.Enums.install_source).optional(),
   steamArtwork: z.boolean().optional(),
+  componentChoices: z
+    .looseObject({ voice: z.boolean().optional(), achievements: z.boolean().optional() })
+    .optional(),
   components: z
     .looseObject({
       text: componentSchema,
@@ -134,6 +142,23 @@ export function withSteamArtworkChoice(
   const steamArtwork =
     choice ?? (existing?.gameId === record.gameId ? existing.steamArtwork : undefined);
   return steamArtwork === undefined ? record : { ...record, steamArtwork };
+}
+
+// A box the dialog did not offer keeps the earlier choice; a checked box counts only once its component is in place, so a download the install dropped is not checked again by default.
+export function withComponentChoices(
+  record: InstallationInfo,
+  choices: ComponentChoices | undefined,
+  existing: InstallationInfo | null
+): InstallationInfo {
+  const earlier =
+    existing?.gameId === record.gameId ? existing.componentChoices : undefined;
+  const kept = D.filterWithKey(
+    choices ?? {},
+    (component, chosen) => !chosen || record.components?.[component]?.installed === true
+  );
+  return choices || earlier
+    ? { ...record, componentChoices: { ...earlier, ...kept } }
+    : record;
 }
 
 // An install without the text leaves the installed text in place, so its files, backup and version stay recorded.
