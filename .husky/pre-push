@@ -1,0 +1,8 @@
+pnpm build:bridge
+node scripts/build-spellfix.js
+pnpm type-check
+pnpm lint --quiet
+pnpm format:check
+pnpm find-unused
+# Tests that import what changed since main, plus the ones that scan the repo or the bridge bundles from disk.
+pnpm vitest related --run --passWithNoTests $(git diff --name-only origin/main...HEAD) src/reactCompiler.test.ts src/shared/i18n/dictionary-usage.test.ts src/main/bundled-dependencies.test.ts src/main/utils/bridge-artifacts.test.ts src/main/utils/bridge-webkit-artifact.test.ts
