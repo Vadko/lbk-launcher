@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { AchievementsBadge } from '@/shared/plugin-host-types';
+import type { ComponentChoices } from '@/shared/types';
 import {
   achievementsOptionState,
   calculateTotalSize,
+  componentStartsChecked,
   steamArtworkStartsChecked,
 } from './installOptions';
 
@@ -79,6 +81,68 @@ describe('achievementsOptionState', () => {
       willRemove: true,
       wants: false,
     });
+  });
+});
+
+describe('componentStartsChecked', () => {
+  it.each<
+    [
+      string,
+      'voice' | 'achievements',
+      boolean,
+      boolean,
+      ComponentChoices | undefined,
+      boolean,
+    ]
+  >([
+    ['a new install', 'voice', false, false, undefined, true],
+    [
+      'a reinstall the player declined',
+      'achievements',
+      true,
+      false,
+      { achievements: false },
+      false,
+    ],
+    ['a reinstall the player kept', 'voice', true, true, { voice: true }, true],
+    [
+      'a voice pack added after the last dialog',
+      'voice',
+      true,
+      false,
+      { achievements: true },
+      false,
+    ],
+    [
+      'achievements added after the last dialog',
+      'achievements',
+      true,
+      false,
+      { voice: false },
+      true,
+    ],
+    [
+      'an installed component an older LBK left declined',
+      'voice',
+      true,
+      true,
+      { voice: false },
+      true,
+    ],
+    [
+      'achievements added since an older record',
+      'achievements',
+      true,
+      false,
+      undefined,
+      true,
+    ],
+    ['voice missing from an older record', 'voice', true, false, undefined, false],
+    ['voice installed under an older record', 'voice', true, true, undefined, true],
+  ])('%s', (_case, component, isReinstall, installed, choices, expected) => {
+    expect(componentStartsChecked(component, { isReinstall, installed, choices })).toBe(
+      expected
+    );
   });
 });
 

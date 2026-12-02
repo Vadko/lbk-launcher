@@ -2,12 +2,13 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { InstallationInfo } from '@/shared/types';
+import type { ComponentChoices, InstallationInfo } from '@/shared/types';
 import {
   keepInstalledText,
   listInstallationRecords,
   rewriteInstallationRecord,
   withAchievementsComponent,
+  withComponentChoices,
   withSteamArtworkChoice,
 } from './installation-info';
 
@@ -44,6 +45,58 @@ describe('withAchievementsComponent', () => {
     expect(withAchievementsComponent(base, null).components).toEqual({
       text: { installed: true, files: [] },
     });
+  });
+});
+
+describe('withComponentChoices', () => {
+  const earlier = (
+    componentChoices: ComponentChoices,
+    gameId = 'g'
+  ): InstallationInfo => ({
+    ...base,
+    gameId,
+    componentChoices,
+  });
+
+  it.each<
+    [
+      string,
+      ComponentChoices | undefined,
+      InstallationInfo | null,
+      ComponentChoices | undefined,
+    ]
+  >([
+    ['the boxes of a dialog', { achievements: false }, null, { achievements: false }],
+    ['a dialog that offered none', {}, null, {}],
+    [
+      'an earlier box the dialog did not offer',
+      { achievements: true },
+      earlier({ voice: false, achievements: false }),
+      { voice: false, achievements: true },
+    ],
+    [
+      'the earlier boxes on an install without a dialog',
+      undefined,
+      earlier({ voice: false }),
+      { voice: false },
+    ],
+    [
+      'the earlier box when the install dropped the checked component',
+      { voice: true },
+      earlier({ voice: false }),
+      { voice: false },
+    ],
+    ['nothing on an older record without a dialog', undefined, base, undefined],
+    [
+      'nothing from another translation in the folder',
+      undefined,
+      earlier({ voice: false }, 'h'),
+      undefined,
+    ],
+  ])('records %s', (_case, choices, existing, expected) => {
+    expect(withComponentChoices(base, choices, existing).componentChoices).toEqual(
+      expected
+    );
   });
 });
 

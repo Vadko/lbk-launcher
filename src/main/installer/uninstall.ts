@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { promisify } from 'util';
 import { t } from '@/shared/i18n/i18n';
-import type { Game } from '../../shared/types';
+import type { ComponentChoices, Game } from '../../shared/types';
 import { syncAchievementsToPlugin } from '../achievements';
 import { removeInstalledAchievements } from '../achievements/install';
 import { removeSteamArtwork } from '../utils/steam-artwork';
@@ -20,7 +20,7 @@ import {
   saveInstallationInfo,
 } from './cache';
 import { deleteDirectory, deleteFileAndCleanupDirs } from './files';
-import { findInstallationInfoFile } from './installation-info';
+import { findInstallationInfoFile, withComponentChoices } from './installation-info';
 import { resignMacBundles } from './mac-codesign';
 import { runUninstaller } from './platform';
 import { removeSteamLaunchOptions } from './remove-steam-launch-options';
@@ -136,7 +136,8 @@ export async function uninstallTranslation(game: Game): Promise<void> {
  */
 export async function removeComponents(
   game: Game,
-  componentsToRemove: { voice?: boolean; achievements?: boolean }
+  componentsToRemove: { voice?: boolean; achievements?: boolean },
+  choices: ComponentChoices | undefined
 ): Promise<void> {
   try {
     console.log(`[Installer] Removing components for: ${game.id}`, componentsToRemove);
@@ -173,7 +174,10 @@ export async function removeComponents(
       installInfo.components.achievements = { installed: false, files: [] };
     }
 
-    await saveInstallationInfo(gamePath, installInfo);
+    await saveInstallationInfo(
+      gamePath,
+      withComponentChoices(installInfo, choices, installInfo)
+    );
     console.log(`[Installer] Components removed successfully for ${game.id}`);
   } catch (error) {
     console.error('[Installer] Error removing components:', error);

@@ -6,6 +6,7 @@ import { t } from '@/shared/i18n/i18n';
 import type { SteamArtworkChangeResult } from '../../shared/installer-api-types';
 import type { ApplyPendingLaunchOptionsResult } from '../../shared/plugin-host-types';
 import type {
+  ComponentChoices,
   Game,
   InstallOptions,
   InstallResult,
@@ -296,9 +297,10 @@ export function setupInstallerHandlers(): void {
     'remove-components',
     async (
       game: Game,
-      componentsToRemove: { voice?: boolean; achievements?: boolean }
+      componentsToRemove: { voice?: boolean; achievements?: boolean },
+      choices: ComponentChoices | undefined
     ) => {
-      await removeComponents(game, componentsToRemove);
+      await removeComponents(game, componentsToRemove, choices);
       return { success: true };
     },
     orFailureMessage
