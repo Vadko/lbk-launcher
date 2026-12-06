@@ -178,6 +178,7 @@ export function ShareModal({
               type="text"
               value={shareUrl}
               readOnly
+              aria-label={t('shareModal.copyHint')}
               className={`flex-1 px-4 py-3 bg-glass border rounded-xl text-sm text-text-main focus:outline-hidden cursor-text transition-colors duration-200 ${
                 urlCopied
                   ? 'border-color-main focus:border-color-main'

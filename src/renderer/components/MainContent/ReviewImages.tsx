@@ -75,6 +75,7 @@ export function ReviewImages({ images }: ReviewImagesProps) {
             <button
               type="button"
               onClick={close}
+              aria-label={t('common.close')}
               data-gamepad-cancel
               className="absolute top-6 right-6 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
@@ -85,6 +86,7 @@ export function ReviewImages({ images }: ReviewImagesProps) {
                 <button
                   type="button"
                   className={`${NAV_BUTTON} left-6`}
+                  aria-label={t('gallery.previous')}
                   onClick={(e) => {
                     e.stopPropagation();
                     step(-1);
@@ -95,6 +97,7 @@ export function ReviewImages({ images }: ReviewImagesProps) {
                 <button
                   type="button"
                   className={`${NAV_BUTTON} right-6`}
+                  aria-label={t('gallery.next')}
                   onClick={(e) => {
                     e.stopPropagation();
                     step(1);

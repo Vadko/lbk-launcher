@@ -37,18 +37,21 @@ export function TitleBar({ online, version }: TitleBarProps) {
         <div className="no-drag flex gap-1">
           <button
             onClick={handleMinimize}
+            aria-label={t('titleBar.minimize')}
             className="w-12 h-8 flex items-center justify-center text-text-muted hover:bg-white/10 hover:text-white transition-colors titlebar-btn"
           >
             <MinimizeIcon />
           </button>
           <button
             onClick={handleMaximize}
+            aria-label={isMaximized ? t('titleBar.restore') : t('titleBar.maximize')}
             className="w-12 h-8 flex items-center justify-center text-text-muted hover:bg-white/10 hover:text-white transition-colors titlebar-btn"
           >
             {isMaximized ? <MaximizeIcon /> : <RestoreIcon />}
           </button>
           <button
             onClick={handleClose}
+            aria-label={t('common.close')}
             className="w-12 h-8 flex items-center justify-center text-text-muted hover:bg-red-600 hover:text-white transition-colors titlebar-close-btn"
           >
             <CloseIcon />

@@ -124,6 +124,7 @@ export const be = {
     checkingSystem: 'Праверка сістэмы…',
     restartSteamNow: 'Перазапусціць Steam цяпер',
     afterSteamExit: 'Пасля закрыцця Steam',
+    back: 'Назад',
   },
   confirmModal: { confirm: 'Пацвердзіць' },
   crashScreen: {
@@ -300,6 +301,7 @@ export const be = {
     onModeration: 'Адпраўлена на мадэрацыю',
     removedByModeration: 'Мадэрацыя не прапусціла допіс',
     removedHint: 'Ён не апублікаваны ў водгуках супольнасці.',
+    removeScreenshot: 'Прыбраць здымак «{{name}}»',
   },
   filterBar: {
     filters: 'Фільтры',
@@ -514,6 +516,12 @@ export const be = {
     watch: 'Паглядзець відэа',
     trailer: 'Трэйлер украінізацыі',
     play: 'Прайграць',
+  },
+  gallery: {
+    openImage: 'Адкрыць здымак {{number}}',
+    goToImage: 'Перайсці да здымка {{number}}',
+    previous: 'Папярэдні здымак',
+    next: 'Наступны здымак',
   },
   gamepadHelp: {
     title: 'Кіраванне геймпадам',
@@ -815,6 +823,9 @@ export const be = {
     beFirst: 'Будзьце <b>першымі</b>, хто згуляе з перакладам!',
     goToKuli: 'Перайсці на KULI →',
   },
+  teamPlacement: {
+    imageAlt: 'Падтрымай перакладчыкаў. Данат — лепшая матывацыя працягваць',
+  },
   launch: {
     errorTitle: 'Памылка запуску',
     failed: 'Не ўдалося запусціць гульню',
@@ -1046,6 +1057,7 @@ export const be = {
     clearConfirmBody:
       'Гэта дзеянне нельга скасаваць. Усе апавяшчэнні будуць выдаленыя назаўсёды.',
     delete: 'Выдаліць',
+    dismiss: 'Выдаліць апавяшчэнне',
   },
   notificationMessage: {
     statusChange: 'Стан зменены на «{{status}}»',
@@ -1806,7 +1818,12 @@ export const be = {
     unfollow_single: 'Адпісацца ад аўтара',
     unfollow_multiple: 'Адпісацца ад аўтараў',
   },
-  titleBar: { offlineSuffix: ' · вы па-за сеткай' },
+  titleBar: {
+    offlineSuffix: ' · вы па-за сеткай',
+    minimize: 'Згарнуць',
+    maximize: 'Разгарнуць',
+    restore: 'Аднавіць памер',
+  },
   translationAwards: {
     mostAnticipated2026: 'Самы чаканы пераклад 2026 года паводле супольнасці',
     bestText2025: 'Найлепшы тэкставы пераклад 2025 года паводле супольнасці',

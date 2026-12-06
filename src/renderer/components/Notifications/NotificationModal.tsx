@@ -164,6 +164,7 @@ export function NotificationModal({ isOpen, onClose }: NotificationModalProps) {
             {showSettings ? (
               <button
                 onClick={() => setShowSettings(false)}
+                aria-label={t('common.back')}
                 className="p-1 hover:bg-glass rounded-lg transition-colors"
               >
                 <ChevronLeftIcon className="w-6 h-6 text-color-accent" />
@@ -195,6 +196,7 @@ export function NotificationModal({ isOpen, onClose }: NotificationModalProps) {
             )}
             <button
               onClick={onClose}
+              aria-label={t('common.close')}
               data-gamepad-cancel
               className="p-2 hover:bg-glass rounded-lg transition-colors"
               data-gamepad-skip={showConfirmClear || undefined}
@@ -225,6 +227,7 @@ export function NotificationModal({ isOpen, onClose }: NotificationModalProps) {
                 </div>
                 <Switch
                   id="switch-app-updates"
+                  label={t('notificationCenter.appUpdatesTitle')}
                   checked={appUpdateNotificationsEnabled}
                   onCheckedChange={toggleAppUpdateNotifications}
                 />
@@ -241,6 +244,7 @@ export function NotificationModal({ isOpen, onClose }: NotificationModalProps) {
                 </div>
                 <Switch
                   id="switch-game-updates"
+                  label={t('notificationCenter.gameUpdatesTitle')}
                   checked={gameUpdateNotificationsEnabled}
                   onCheckedChange={toggleGameUpdateNotifications}
                 />
@@ -331,6 +335,7 @@ export function NotificationModal({ isOpen, onClose }: NotificationModalProps) {
                               e.stopPropagation();
                               clearNotification(notification.id);
                             }}
+                            aria-label={t('notificationCenter.dismiss')}
                             className="p-1 hover:bg-glass rounded-sm transition-colors shrink-0"
                           >
                             <XIcon className="w-4 h-4 text-text-muted" />

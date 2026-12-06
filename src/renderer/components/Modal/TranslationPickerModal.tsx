@@ -81,6 +81,7 @@ export function TranslationPickerModal({
               </div>
               <button
                 onClick={onClose}
+                aria-label={t('common.close')}
                 data-gamepad-cancel
                 className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-glass-hover transition-colors"
               >

@@ -6,5 +6,5 @@ type AppActionIconProps = Omit<ActionIconProps, 'reducedMotion'>;
 export function AppActionIcon(props: AppActionIconProps) {
   const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
 
-  return <ActionIcon {...props} reducedMotion={animationsEnabled ? 'never' : 'always'} />;
+  return <ActionIcon {...props} reducedMotion={animationsEnabled ? 'user' : 'always'} />;
 }

@@ -62,7 +62,7 @@ export function SitePage() {
           title="Site Page"
           scrolling="no"
           style={{ height: iframeHeight ? `${iframeHeight}px` : '80vh' }}
-          allowTransparency={true}
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox"
           className="block w-full border-none rounded-xl"
         />
       </div>

@@ -64,6 +64,7 @@ function SettingItem({
       </div>
       <Switch
         id={`switch-${id}`}
+        label={title}
         checked={enabled}
         onCheckedChange={onChange}
         disabled={disabled}

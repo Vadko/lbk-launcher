@@ -4,13 +4,14 @@ import { forwardRef, useState } from 'react';
 interface SwitchProps {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
+  label: string;
   className?: string;
   id?: string;
   disabled?: boolean;
 }
 
 export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
-  ({ checked, onCheckedChange, className, id, disabled = false }, ref) => {
+  ({ checked, onCheckedChange, label, className, id, disabled = false }, ref) => {
     const [isPressed, setIsPressed] = useState(false);
     const [isHovered, setIsHovered] = useState(false);
 
@@ -19,6 +20,7 @@ export const Switch = forwardRef<HTMLButtonElement, SwitchProps>(
         ref={ref}
         role="switch"
         aria-checked={checked}
+        aria-label={label}
         aria-disabled={disabled}
         disabled={disabled}
         type="button"

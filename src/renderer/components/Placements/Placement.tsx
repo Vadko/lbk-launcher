@@ -65,6 +65,7 @@ export function Placement({
         src={isNarrowType ? kuli : team}
         className={`${isNarrowType ? 'w-auto h-full max-h-11' : 'h-auto w-full mx-auto mb-auto support-banner'} object-contain object-top`}
         loading="lazy"
+        alt={isNarrowType ? '' : t('teamPlacement.imageAlt')}
       />
       {isNarrowType && (
         <>

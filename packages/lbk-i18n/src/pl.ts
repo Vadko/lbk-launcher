@@ -124,6 +124,7 @@ export const pl = {
     checkingSystem: 'Sprawdzanie systemu…',
     restartSteamNow: 'Uruchom Steam ponownie teraz',
     afterSteamExit: 'Po zamknięciu Steam',
+    back: 'Wstecz',
   },
   confirmModal: { confirm: 'Potwierdź' },
   crashScreen: {
@@ -295,6 +296,7 @@ export const pl = {
     onModeration: 'Wysłano do moderacji',
     removedByModeration: 'Moderacja nie przepuściła wpisu',
     removedHint: 'Nie został opublikowany wśród opinii społeczności.',
+    removeScreenshot: 'Usuń zrzut ekranu „{{name}}”',
   },
   filterBar: {
     filters: 'Filtry',
@@ -514,6 +516,12 @@ export const pl = {
     watch: 'Obejrzyj wideo',
     trailer: 'Zwiastun ukraińskiej lokalizacji',
     play: 'Odtwórz',
+  },
+  gallery: {
+    openImage: 'Otwórz zrzut ekranu {{number}}',
+    goToImage: 'Przejdź do zrzutu ekranu {{number}}',
+    previous: 'Poprzedni zrzut ekranu',
+    next: 'Następny zrzut ekranu',
   },
   gamepadHelp: {
     title: 'Sterowanie kontrolerem',
@@ -817,6 +825,9 @@ export const pl = {
     beFirst: 'Zagraj z lokalizacją <b>jako pierwszy</b>!',
     goToKuli: 'Odwiedź KULI →',
   },
+  teamPlacement: {
+    imageAlt: 'Wesprzyj tłumaczy. Darowizna to najlepsza motywacja, by działać dalej',
+  },
   launch: {
     errorTitle: 'Błąd uruchamiania',
     failed: 'Nie udało się uruchomić gry',
@@ -1051,6 +1062,7 @@ export const pl = {
     clearConfirmBody:
       'Tej operacji nie można cofnąć. Wszystkie powiadomienia zostaną trwale usunięte.',
     delete: 'Usuń',
+    dismiss: 'Usuń powiadomienie',
   },
   notificationMessage: {
     statusChange: 'Status zmienił się na „{{status}}”',
@@ -1558,7 +1570,12 @@ export const pl = {
       },
     },
   },
-  titleBar: { offlineSuffix: ' · offline' },
+  titleBar: {
+    offlineSuffix: ' · offline',
+    minimize: 'Minimalizuj',
+    maximize: 'Maksymalizuj',
+    restore: 'Przywróć w dół',
+  },
   translationAwards: {
     mostAnticipated2026:
       'Najbardziej wyczekiwana przez społeczność lokalizacja 2026 roku',

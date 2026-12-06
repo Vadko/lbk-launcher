@@ -148,6 +148,7 @@ export function ToastNotifications() {
                   e.stopPropagation();
                   dismissToast(toast.id);
                 }}
+                aria-label={t('common.close')}
                 className="shrink-0 w-6 h-6 rounded-lg hover:bg-glass-hover transition-colors flex items-center justify-center"
               >
                 <XIcon size={14} className="text-text-muted" />

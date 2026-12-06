@@ -7,6 +7,7 @@ import { useGamepadModeStore } from '@/renderer/store/useGamepadModeStore';
 import { playNavigateSound } from '@/renderer/utils/gamepadSounds';
 import { getGameImageUrl } from '@/renderer/utils/imageUrl';
 import { isValidGamepad } from '@/renderer/utils/isValidGamepad';
+import { t } from '@/shared/i18n/i18n';
 
 // D-pad/stick only for navigating slides in the fullscreen view;
 // the rest of the buttons (A/B) are already handled by the shared useGamepadModeNavigation
@@ -228,6 +229,8 @@ export default function Gallery({
                     alt=""
                   />
                   <div
+                    role="button"
+                    aria-label={t('gallery.openImage', { number: index + 1 })}
                     className="embla__slide__img-container"
                     onClick={() => openFullscreen(index)}
                     onKeyDown={(e) => {
@@ -242,11 +245,7 @@ export default function Gallery({
                       ? { 'data-gamepad-action': 'true' }
                       : {})}
                   >
-                    <img
-                      src={slide}
-                      alt={`slide-${index}`}
-                      className="rounded-lg embla__slide__img"
-                    />
+                    <img src={slide} alt="" className="rounded-lg embla__slide__img" />
                   </div>
                 </div>
               ))}
@@ -261,6 +260,7 @@ export default function Gallery({
                   key={index}
                   className={`embla__dot ${index === selectedIndex ? 'embla__dot--selected' : ''}`}
                   type="button"
+                  aria-label={t('gallery.goToImage', { number: index + 1 })}
                   onClick={() => mainEmblaApi?.scrollTo(index)}
                 />
               ))}
@@ -319,6 +319,7 @@ export default function Gallery({
           >
             <button
               onClick={closeFullscreen}
+              aria-label={t('common.close')}
               data-gamepad-cancel
               className="absolute top-6 right-6 w-10 h-10 flex items-center justify-center rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
               type="button"

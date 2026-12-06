@@ -124,6 +124,7 @@ export const en = {
     checkingSystem: 'Checking system…',
     restartSteamNow: 'Restart Steam now',
     afterSteamExit: 'After Steam closes',
+    back: 'Back',
   },
   confirmModal: { confirm: 'Confirm' },
   crashScreen: {
@@ -295,6 +296,7 @@ export const en = {
     onModeration: 'Sent for moderation',
     removedByModeration: 'Moderation did not let the post through',
     removedHint: 'It was not published in community reviews.',
+    removeScreenshot: 'Remove screenshot "{{name}}"',
   },
   filterBar: {
     filters: 'Filters',
@@ -514,6 +516,12 @@ export const en = {
     watch: 'Watch video',
     trailer: 'Ukrainian localization trailer',
     play: 'Play',
+  },
+  gallery: {
+    openImage: 'Open screenshot {{number}}',
+    goToImage: 'Go to screenshot {{number}}',
+    previous: 'Previous screenshot',
+    next: 'Next screenshot',
   },
   gamepadHelp: {
     title: 'Controller controls',
@@ -813,6 +821,9 @@ export const en = {
     beFirst: 'Be <b>the first</b> to play with the translation!',
     goToKuli: 'Visit KULI →',
   },
+  teamPlacement: {
+    imageAlt: 'Support the translators. A donation is the best motivation to keep going',
+  },
   launch: {
     errorTitle: 'Launch error',
     failed: 'Could not start the game',
@@ -1043,6 +1054,7 @@ export const en = {
     clearConfirmBody:
       'This cannot be undone. All notifications will be permanently deleted.',
     delete: 'Delete',
+    dismiss: 'Delete notification',
   },
   notificationMessage: {
     statusChange: 'Status changed to “{{status}}”',
@@ -1540,7 +1552,12 @@ export const en = {
       },
     },
   },
-  titleBar: { offlineSuffix: ' · offline' },
+  titleBar: {
+    offlineSuffix: ' · offline',
+    minimize: 'Minimize',
+    maximize: 'Maximize',
+    restore: 'Restore down',
+  },
   translationAwards: {
     mostAnticipated2026: 'Community’s most anticipated translation of 2026',
     bestText2025: 'Community’s best text translation of 2025',

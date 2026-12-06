@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { XIcon } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '@/shared/i18n/i18n';
 import { getTopDialog } from '../../utils/getTopDialog';
 
 interface ModalProps {
@@ -118,6 +119,7 @@ export function Modal({
                     {showCloseButton && (
                       <button
                         onClick={onClose}
+                        aria-label={t('common.close')}
                         data-gamepad-cancel
                         // B closes the dialog, so the gamepad never stops on the X
                         data-gamepad-skip
@@ -146,6 +148,7 @@ export function Modal({
                 {showCloseButton && (
                   <button
                     onClick={onClose}
+                    aria-label={t('common.close')}
                     data-gamepad-cancel
                     className="absolute top-8 right-8 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-glass-hover transition-colors"
                   >

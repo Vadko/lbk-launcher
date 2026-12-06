@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { t } from '@/shared/i18n/i18n';
 import {
   matchesAuthors,
@@ -17,6 +17,7 @@ import type {
 } from '../../shared/types';
 import { useStore } from '../store/useStore';
 import { subscribeToWorkshopInstalledChanges } from '../store/useWorkshopInstallsStore';
+import { withRealtimeGame } from '../utils/withRealtimeGame';
 import { allInstalledTranslationIds } from './useInstalledTranslations';
 
 interface UseGamesParams {
@@ -268,7 +269,6 @@ export function useGames({
   );
 
   const [games, setGames] = useState<Game[]>([]);
-  const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const hasCheckedSubscriptions = useRef(false);
@@ -306,7 +306,6 @@ export function useGames({
         }
         setError(null);
         setGames(filtered);
-        setTotal(filtered.length);
       })
       .catch((error) => {
         // Ignore errors from cancelled requests
@@ -319,7 +318,6 @@ export function useGames({
           error instanceof Error ? error.message : t('gameList.loadFailed');
         setError(errorMessage);
         setGames([]);
-        setTotal(0);
       })
       .finally(() => {
         // Only update isLoading if the request wasn't cancelled
@@ -370,95 +368,37 @@ export function useGames({
     }
   }, [isLoading, games, checkSubscribedGamesStatus]);
 
-  // Listen for realtime updates of individual games
+  // React may run a state updater twice, so the notifications read the rendered list instead
+  const handleGameUpdate = useEffectEvent((updatedGame: Game) => {
+    console.log('[useGames] Game updated via realtime:', updatedGame.name);
+
+    const { checkSubscribedGamesStatus, checkSubscribedTeamUpdate } = useStore.getState();
+    checkSubscribedGamesStatus([updatedGame]);
+    checkSubscribedTeamUpdate(
+      updatedGame,
+      games.find((game) => game.id === updatedGame.id) ?? null
+    );
+
+    const filters = {
+      searchQuery,
+      specialFilter,
+      selectedStatuses,
+      selectedAuthors,
+      selectedTagIds,
+      selectedContentTypes,
+      selectedTranslationTypes,
+    };
+    setGames((prevGames) => withRealtimeGame(prevGames, updatedGame, filters));
+  });
+
   useEffect(() => {
     if (!window.electronAPI?.onGameUpdated) {
       return;
     }
 
-    const handleGameUpdate = (updatedGame: Game) => {
-      console.log('[useGames] Game updated via realtime:', updatedGame.name);
-
-      const { checkSubscribedGamesStatus, checkSubscribedTeamUpdate } =
-        useStore.getState();
-
-      // Check subscribed games' status (centralized handling)
-      checkSubscribedGamesStatus([updatedGame]);
-
-      setGames((prevGames) => {
-        const index = prevGames.findIndex((g) => g.id === updatedGame.id);
-        const oldGame = index !== -1 ? prevGames[index] : null;
-
-        // Check team subscriptions (centralized handling)
-        checkSubscribedTeamUpdate(updatedGame, oldGame);
-
-        // AND check of statuses, authors and content types - always applied,
-        // regardless of the library filter, since all filter groups combine via AND
-        const matchesGroups =
-          matchesStatuses(updatedGame, selectedStatuses) &&
-          matchesAuthors(updatedGame, selectedAuthors) &&
-          matchesContentTypes(updatedGame, selectedContentTypes) &&
-          matchesTags(updatedGame, selectedTagIds) &&
-          matchesTranslationTypes(updatedGame, selectedTranslationTypes);
-
-        // For library filters (installed-games, available-in-steam, etc.) membership
-        // (whether a game belongs to the library at all) is determined by separate listeners,
-        // so here we only update/remove already-present games - we don't add new ones
-        const isLibraryFilter =
-          specialFilter === 'installed-games' ||
-          specialFilter === 'installed-translations' ||
-          specialFilter === 'favorite-translations' ||
-          specialFilter === 'available-in-steam' ||
-          specialFilter === 'owned-gog-games' ||
-          specialFilter === 'owned-epic-games' ||
-          specialFilter === 'installed-xbox-games';
-
-        if (isLibraryFilter) {
-          if (index === -1) {
-            return prevGames;
-          }
-          if (!matchesGroups) {
-            setTotal((prev) => prev - 1);
-            return prevGames.filter((g) => g.id !== updatedGame.id);
-          }
-          const newGames = [...prevGames];
-          newGames[index] = updatedGame;
-          return newGames;
-        }
-
-        // Simple search check - full filtering happens on the next reload
-        const matchesSearch =
-          !searchQuery ||
-          updatedGame.name.toLowerCase().includes(searchQuery.toLowerCase());
-
-        // Adult games are always shown in list (with blur overlay in UI)
-        const shouldBeInList = matchesSearch && matchesGroups && updatedGame.approved;
-
-        if (index === -1) {
-          // Game not in the list
-          if (!shouldBeInList) {
-            return prevGames;
-          }
-
-          // Add the game to the end (exact position determined on next reload)
-          setTotal((prev) => prev + 1);
-          return [...prevGames, updatedGame];
-        }
-        // Game is in the list
-        if (!shouldBeInList) {
-          // Remove the game if it no longer matches the filters
-          setTotal((prev) => prev - 1);
-          return prevGames.filter((g) => g.id !== updatedGame.id);
-        }
-
-        // Update the game data in place, preserving the current order
-        const newGames = [...prevGames];
-        newGames[index] = updatedGame;
-        return newGames;
-      });
-    };
-
-    const unsubscribe = window.electronAPI.onGameUpdated(handleGameUpdate);
+    const unsubscribe = window.electronAPI.onGameUpdated((game) =>
+      handleGameUpdate(game)
+    );
     const unsubscribeCounters = window.electronAPI.onGameCountersUpdated?.(
       (updatedGames: Game[]) => {
         const byId = new Map(updatedGames.map((game) => [game.id, game]));
@@ -473,15 +413,7 @@ export function useGames({
       unsubscribe();
       unsubscribeCounters?.();
     };
-  }, [
-    searchQuery,
-    specialFilter,
-    selectedStatuses,
-    selectedAuthors,
-    selectedTagIds,
-    selectedContentTypes,
-    selectedTranslationTypes,
-  ]);
+  }, []);
 
   // Listen for realtime game deletions
   useEffect(() => {
@@ -492,14 +424,11 @@ export function useGames({
     const handleGameRemoved = (gameId: string) => {
       console.log('[useGames] Game removed via realtime:', gameId);
 
-      // Remove the game from the list if it's there
-      setGames((prevGames) => {
-        const filtered = prevGames.filter((g) => g.id !== gameId);
-        if (filtered.length !== prevGames.length) {
-          setTotal((prev) => prev - 1);
-        }
-        return filtered;
-      });
+      setGames((prevGames) =>
+        prevGames.some((g) => g.id === gameId)
+          ? prevGames.filter((g) => g.id !== gameId)
+          : prevGames
+      );
     };
 
     const unsubscribe = window.electronAPI.onGameRemoved(handleGameRemoved);
@@ -536,7 +465,7 @@ export function useGames({
 
   return {
     games,
-    total,
+    total: games.length,
     isLoading,
     error,
     reload,

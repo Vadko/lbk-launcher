@@ -127,6 +127,7 @@ export const uk = {
     checkingSystem: 'Перевірка системи…',
     restartSteamNow: 'Перезапустити Steam зараз',
     afterSteamExit: 'Після закриття Steam',
+    back: 'Назад',
   },
   confirmModal: {
     confirm: 'Підтвердити',
@@ -311,6 +312,7 @@ export const uk = {
     onModeration: 'Надіслано на модерацію',
     removedByModeration: 'Модерація не пропустила допис',
     removedHint: 'Його не опубліковано у відгуках спільноти.',
+    removeScreenshot: 'Прибрати знімок «{{name}}»',
   },
   filterBar: {
     filters: 'Фільтри',
@@ -542,6 +544,12 @@ export const uk = {
     watch: 'Переглянути відео',
     trailer: 'Трейлер українізації',
     play: 'Відтворити',
+  },
+  gallery: {
+    openImage: 'Відкрити знімок {{number}}',
+    goToImage: 'Перейти до знімка {{number}}',
+    previous: 'Попередній знімок',
+    next: 'Наступний знімок',
   },
   gamepadHelp: {
     title: 'Керування геймпадом',
@@ -845,6 +853,9 @@ export const uk = {
     beFirst: 'Станьте <b>першим</b>, хто зіграє з перекладом!',
     goToKuli: 'Перейти на KULI →',
   },
+  teamPlacement: {
+    imageAlt: 'Підтримай перекладачів. Донат — це найкраща мотивація продовжувати',
+  },
   launch: {
     errorTitle: 'Помилка запуску',
     failed: 'Не вдалося запустити гру',
@@ -1081,6 +1092,7 @@ export const uk = {
     clearConfirmBody:
       'Цю дію неможливо скасувати. Усі сповіщення буде видалено назавжди.',
     delete: 'Видалити',
+    dismiss: 'Видалити сповіщення',
   },
   notificationMessage: {
     statusChange: 'Стан змінено на «{{status}}»',
@@ -1898,6 +1910,9 @@ export const uk = {
   },
   titleBar: {
     offlineSuffix: ' · ви офлайн',
+    minimize: 'Згорнути',
+    maximize: 'Розгорнути',
+    restore: 'Відновити розмір',
   },
   translationAwards: {
     mostAnticipated2026: 'Найочікуваніший переклад 2026 за версією спільноти',

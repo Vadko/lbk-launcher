@@ -78,7 +78,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
     'absolute inset-0 w-full h-auto top-0 left-0 object-cover object-top -z-10 pointer-events-none';
 
   return (
-    <MotionConfig reducedMotion={animationsEnabled ? 'never' : 'always'}>
+    <MotionConfig reducedMotion={animationsEnabled ? 'user' : 'always'}>
       {/* Loader overlay with fade animation */}
       <AnimatePresence>
         {loaderVisible && <AppLoader status={syncStatus} />}

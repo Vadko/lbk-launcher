@@ -87,6 +87,7 @@ export function FeedbackScreenshots({ screenshots, onChange }: FeedbackScreensho
               />
               <button
                 onClick={() => removeScreenshot(i)}
+                aria-label={t('feedbackModal.removeScreenshot', { name: s.name })}
                 className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <XIcon size={12} className="text-white" />
