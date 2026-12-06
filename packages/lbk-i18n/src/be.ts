@@ -584,6 +584,17 @@ export const be = {
     noGames: 'Гульняў не знойдзена',
     back: 'Назад',
   },
+  translationRequestsBanner: {
+    title: 'Абярыце, што перакладзём наступным',
+    subtitle: 'Галасуйце за гульні — найпапулярнейшыя перакладзём першымі.',
+    activeRequests_one: '<value>{{value}}</value> актыўная заяўка',
+    activeRequests_few: '<value>{{value}}</value> актыўныя заяўкі',
+    activeRequests_many: '<value>{{value}}</value> актыўных заявак',
+    activeRequests_other: '<value>{{value}}</value> актыўныя заяўкі',
+    raised: '<money>₴ {{amount}}</money> сабрана',
+    translated: '<value>{{value}}</value> перакладзена',
+    viewRequests: 'Глядзець заяўкі',
+  },
   install: { rateLimitTitle: 'Ліміт спампоўванняў' },
   installArchive: {
     extracting: 'Распакоўванне файлаў... {{percent}}%',

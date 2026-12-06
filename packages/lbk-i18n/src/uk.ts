@@ -612,6 +612,17 @@ export const uk = {
     noGames: 'Ігор не знайдено',
     back: 'Назад',
   },
+  translationRequestsBanner: {
+    title: 'Оберіть, що перекладемо наступним',
+    subtitle: 'Голосуйте за ігри — найпопулярніші перекладемо першими.',
+    activeRequests_one: '<value>{{value}}</value> активна заявка',
+    activeRequests_few: '<value>{{value}}</value> активні заявки',
+    activeRequests_many: '<value>{{value}}</value> активних заявок',
+    activeRequests_other: '<value>{{value}}</value> активні заявки',
+    raised: '<money>₴ {{amount}}</money> зібрано',
+    translated: '<value>{{value}}</value> перекладено',
+    viewRequests: 'Переглянути заявки',
+  },
   install: {
     rateLimitTitle: 'Ліміт завантажень',
   },

@@ -5,6 +5,7 @@ import { InstalledGamesSection } from './InstalledGamesSection';
 import { NewGamesSection, type TabConfig } from './NewGamesSection';
 import { RankedGamesPage } from './RankedGamesPage';
 import { type RankedGamesKey, RankedGamesSection } from './RankedGamesSection';
+import { TranslationRequestsBanner } from './TranslationRequestsBanner';
 import { WeeklyPicksSection } from './WeeklyPicksSection';
 
 type PageView = 'main' | RankedGamesKey;
@@ -61,6 +62,7 @@ export function MainPage() {
             defaultTabSortOrder="newest"
             showLimit={3}
           />
+          <TranslationRequestsBanner />
           <RankedGamesSection
             title={t('homeSections.newStars')}
             resourceKey="newStarGames"

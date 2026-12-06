@@ -584,6 +584,17 @@ export const en = {
     noGames: 'No games found',
     back: 'Back',
   },
+  translationRequestsBanner: {
+    title: 'Choose what we translate next',
+    subtitle: 'Vote for games, and the most popular ones get translated first.',
+    activeRequests_one: '<value>{{value}}</value> active request',
+    activeRequests_few: '<value>{{value}}</value> active requests',
+    activeRequests_many: '<value>{{value}}</value> active requests',
+    activeRequests_other: '<value>{{value}}</value> active requests',
+    raised: '<money>₴{{amount}}</money> raised',
+    translated: '<value>{{value}}</value> translated',
+    viewRequests: 'View requests',
+  },
   install: { rateLimitTitle: 'Download limit' },
   installArchive: {
     extracting: 'Extracting files... {{percent}}%',

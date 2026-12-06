@@ -333,6 +333,25 @@ body.liquid-glass-enabled .glass-card {
   pointer-events: none;
 }
 
+.translation-requests-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(90deg, rgb(var(--color-accent)), rgb(var(--color-main)));
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  pointer-events: none;
+}
+
 body.liquid-glass-enabled .modal-backdrop {
   background: rgba(0, 0, 0, 0.6) !important;
 }

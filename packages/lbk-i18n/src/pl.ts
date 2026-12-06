@@ -584,6 +584,17 @@ export const pl = {
     noGames: 'Nie znaleziono gier',
     back: 'Wstecz',
   },
+  translationRequestsBanner: {
+    title: 'Wybierz, co przetłumaczymy jako następne',
+    subtitle: 'Głosuj na gry — najpopularniejsze przetłumaczymy w pierwszej kolejności.',
+    activeRequests_one: '<value>{{value}}</value> aktywne zgłoszenie',
+    activeRequests_few: '<value>{{value}}</value> aktywne zgłoszenia',
+    activeRequests_many: '<value>{{value}}</value> aktywnych zgłoszeń',
+    activeRequests_other: '<value>{{value}}</value> aktywnego zgłoszenia',
+    raised: '<money>₴ {{amount}}</money> zebrano',
+    translated: '<value>{{value}}</value> przetłumaczono',
+    viewRequests: 'Zobacz zgłoszenia',
+  },
   install: { rateLimitTitle: 'Limit pobrań' },
   installArchive: {
     extracting: 'Rozpakowywanie plików... {{percent}}%',
