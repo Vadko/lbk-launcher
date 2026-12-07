@@ -38,8 +38,6 @@ export async function createMainWindow(): Promise<BrowserWindow> {
 
   isPageReady = false;
   mainWindow = new BrowserWindow({
-    name: 'main',
-    windowStatePersistence: true,
     width: 1400,
     height: 900,
     minWidth: 1200,

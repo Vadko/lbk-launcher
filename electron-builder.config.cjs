@@ -215,7 +215,7 @@ module.exports = {
     hardenedRuntime: true,
     gatekeeperAssess: false,
     darkModeSupport: true,
-    minimumSystemVersion: '13.0',
+    minimumSystemVersion: '12.0',
     artifactName: 'LBK-Launcher-${arch}.${ext}',
     entitlements: 'resources/entitlements.mac.plist',
     entitlementsInherit: 'resources/entitlements.mac.plist',

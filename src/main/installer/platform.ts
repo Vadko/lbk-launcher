@@ -197,11 +197,11 @@ export async function runInstaller(
 
       // Copy installer path in Wine format to clipboard for user convenience
       const installPath = `Z:${path.dirname(installerPath).replace(/\//g, '\\')}`;
-      await clipboard
-        .writeText(installPath)
-        .catch((error) =>
-          console.warn('[Installer] Failed to copy install path:', error)
-        );
+      try {
+        clipboard.writeText(installPath);
+      } catch (error) {
+        console.warn('[Installer] Failed to copy install path:', error);
+      }
 
       onStatus?.({ message: t('installPlatform.protonSetup'), phase: 'install' });
 

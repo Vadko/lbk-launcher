@@ -16,9 +16,11 @@ export async function runInstallerInWine(
   if (!hasWineRunner(wine) || installPath === null) {
     throw new Error(t('installPlatform.wineMissing', { bottle: wine.label }));
   }
-  await clipboard
-    .writeText(installPath)
-    .catch((error) => console.warn('[Installer] Failed to copy install path:', error));
+  try {
+    clipboard.writeText(installPath);
+  } catch (error) {
+    console.warn('[Installer] Failed to copy install path:', error);
+  }
   onStatus?.({
     message: t('installPlatform.wineSetup', { bottle: wine.label }),
     phase: 'install',
