@@ -1,7 +1,13 @@
 import { t } from '@/shared/i18n/i18n';
+import type { TranslationRequestStatus } from '../Requests/translationRequest';
 
 interface StatusBadgeProps {
-  status: 'completed' | 'in-progress' | 'planned' | 'tech-improvement';
+  status:
+    | 'completed'
+    | 'in-progress'
+    | 'planned'
+    | 'tech-improvement'
+    | TranslationRequestStatus;
   className?: string;
   style?: 'capsule' | 'text';
 }
@@ -31,6 +37,21 @@ export function StatusBadge({
       textLabel: t('gameStatus.tech-improvement'),
       capsuleColor: 'bg-[rgba(148,163,184,0.25)]',
       textColor: 'text-white',
+    },
+    fundraising: {
+      textLabel: t('translationRequests.status.fundraising'),
+      capsuleColor: 'bg-[rgba(16,185,129,0.25)]',
+      textColor: 'text-neon-green',
+    },
+    queued: {
+      textLabel: t('translationRequests.status.queued'),
+      capsuleColor: 'bg-[rgba(165,216,255,0.25)]',
+      textColor: 'text-[#a5d8ff]',
+    },
+    'in-work': {
+      textLabel: t('translationRequests.status.in-work'),
+      capsuleColor: 'bg-[rgba(196,181,253,0.25)]',
+      textColor: 'text-[#c4b5fd]',
     },
     unknown: {
       textLabel: t('statusBadge.unknown'),
