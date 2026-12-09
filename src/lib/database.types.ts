@@ -3860,6 +3860,20 @@ export type Database = {
           isSetofReturn: true
         }
       }
+      get_games_statistics: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          ai: number
+          completed: number
+          fully_translated: number
+          in_progress: number
+          planned: number
+          tech_improvement: number
+          total: number
+          with_textures: number
+          with_voice: number
+        }[]
+      }
       get_home_picks: {
         Args: Record<PropertyKey, never>
         Returns: {
