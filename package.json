@@ -88,6 +88,7 @@
     "p-memoize": "8.0.0",
     "p-timeout": "7.0.2",
     "p-wait-for": "6.0.0",
+    "pbf": "5.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "17.0.18",

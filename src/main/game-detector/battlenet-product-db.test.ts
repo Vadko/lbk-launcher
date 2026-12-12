@@ -66,14 +66,13 @@ describe('readBattleNetProductDb', () => {
           productCode: 's1',
           installPath: 'C:/Program Files (x86)/StarCraft',
           installed: true,
-          stateChangedAt: 1797033376000,
         },
       ],
       clientDir: 'C:/Program Files (x86)/Battle.net',
     });
   });
 
-  it('reads the launch stamp of a running game', () => {
+  it('reads a product.db written while the game ran', () => {
     expect(readBattleNetProductDb(RUNNING_PRODUCT_DB)).toEqual({
       games: [
         {
@@ -81,7 +80,6 @@ describe('readBattleNetProductDb', () => {
           productCode: 's1',
           installPath: 'C:/Program Files (x86)/StarCraft',
           installed: true,
-          stateChangedAt: 1797041222000,
         },
       ],
       clientDir: 'C:/Program Files (x86)/Battle.net',
@@ -101,14 +99,12 @@ describe('readBattleNetProductDb', () => {
           productCode: 'fen',
           installPath: 'D:/Diablo IV',
           installed: true,
-          stateChangedAt: null,
         },
         {
           uid: 'pro',
           productCode: 'pro',
           installPath: 'D:/Overwatch',
           installed: false,
-          stateChangedAt: null,
         },
       ],
       clientDir: 'C:/BN',

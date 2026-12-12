@@ -55,6 +55,7 @@ export default defineConfig({
           'p-memoize',
           'p-limit',
           'p-wait-for',
+          'pbf',
         ],
       },
       rollupOptions: {

@@ -486,7 +486,10 @@ export function setupGamesHandlers(): void {
         const product = getBattleNetProduct(gamePath.path);
 
         if (product) {
-          const result = await launchBattleNetGame(product);
+          const result = await launchBattleNetGame({
+            ...product,
+            installDir: gamePath.path,
+          });
           if (result.success) {
             return { success: true };
           }

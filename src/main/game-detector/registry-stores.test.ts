@@ -222,7 +222,7 @@ describe('Battle.net', () => {
     );
   });
 
-  it('finds the product, the launch stamp and Battle.net.exe for a launch', async () => {
+  it('finds the product and Battle.net.exe for a launch', async () => {
     writeProductDb(
       encodeProductDb([
         {
@@ -230,7 +230,6 @@ describe('Battle.net', () => {
           productCode: 'fenris',
           installPath: '/games/Diablo IV',
           installed: true,
-          stateChangedAt: 1797041222000,
         },
         {
           uid: 'battle.net',
@@ -259,8 +258,6 @@ describe('Battle.net', () => {
       productCode: null,
     });
     expect(battlenet.getBattleNetProduct('/games/Overwatch')).toBeNull();
-    expect(battlenet.getBattleNetStateChangedAt('fenris')).toBe(1797041222000);
-    expect(battlenet.getBattleNetStateChangedAt('s1')).toBeNull();
     expect(battlenet.getBattleNetClientPath()).toBe(
       path.join(path.normalize('/games/Battle.net'), 'Battle.net.exe')
     );

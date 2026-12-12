@@ -1,14 +1,13 @@
 import { spawn } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
-import {
-  getBattleNetClientPath,
-  getBattleNetStateChangedAt,
-} from '../game-detector/battlenet';
+import { getBattleNetClientPath } from '../game-detector/battlenet';
 import { battleNetExecCode } from './battlenet-exec-codes';
+import { watchGameProcesses } from './processes-under-dir';
 
 interface BattleNetGame {
   uid: string;
   productCode: string | null;
+  installDir: string;
 }
 
 interface LaunchResult {
@@ -20,7 +19,27 @@ interface LaunchResult {
 const RESEND_MS = 2_000;
 // A cold agent plus a login challenge took 24 s to sign in, and it drops the exec for a few seconds after that
 const GIVE_UP_MS = 60_000;
-const SECOND_MS = 1_000;
+// A game the player just quit takes a few seconds to exit; one still there after this was already running
+const PREVIOUS_RUN_MS = 10_000;
+
+type LaunchOutcome = 'started' | 'already-running' | 'timed-out';
+
+const OUTCOME_LOGS: Record<LaunchOutcome, (uid: string) => void> = {
+  started: (uid) => console.log(`[BattleNet] ${uid} started`),
+  'already-running': (uid) => console.log(`[BattleNet] ${uid} was already running`),
+  'timed-out': (uid) =>
+    console.warn(`[BattleNet] ${uid} did not start within ${GIVE_UP_MS} ms`),
+};
+
+interface LaunchWatch {
+  exe: string;
+  args: string[];
+  uid: string;
+  sentAt: number;
+  // The game's processes before the first send, so a previous run does not count as this launch
+  before: ReadonlySet<number>;
+  readPids: () => Promise<number[] | null>;
+}
 
 function runClient(exe: string, args: string[]): Promise<boolean> {
   const child = spawn(exe, args, { detached: true, stdio: 'ignore' });
@@ -34,24 +53,27 @@ function runClient(exe: string, args: string[]): Promise<boolean> {
   });
 }
 
-async function resendUntilStarted(
-  exe: string,
-  args: string[],
-  game: BattleNetGame,
-  sentAt: number
-): Promise<boolean> {
+// product.db's state stamp also moves while the client handles an exit, so only the game's own process proves a launch
+async function resendUntilStarted(watch: LaunchWatch): Promise<LaunchOutcome> {
   await sleep(RESEND_MS);
-  // The agent stamps launch and exit in whole seconds; an exit before the send stamps an earlier second
-  const stamp = getBattleNetStateChangedAt(game.uid);
-  if (stamp !== null && stamp >= Math.floor(sentAt / SECOND_MS) * SECOND_MS) {
-    return true;
+  const pids = await watch.readPids();
+  const elapsed = Date.now() - watch.sentAt;
+  if (pids?.some((pid) => !watch.before.has(pid))) {
+    return 'started';
   }
-  if (Date.now() - sentAt >= GIVE_UP_MS) {
-    return false;
+  if (pids && pids.length > 0 && elapsed >= PREVIOUS_RUN_MS) {
+    return 'already-running';
   }
-  console.log(`[BattleNet] ${game.uid} not started yet, resending`);
-  await runClient(exe, args);
-  return resendUntilStarted(exe, args, game, sentAt);
+  if (elapsed >= GIVE_UP_MS) {
+    return 'timed-out';
+  }
+  // Only with the folder seen empty: a resend that lands after the player quits would start the game again
+  if (pids && pids.length === 0) {
+    // The client ignores the exec for about 6 s after the game exits, until it notices the exit
+    console.log(`[BattleNet] ${watch.uid} not started yet, resending`);
+    await runClient(watch.exe, watch.args);
+  }
+  return resendUntilStarted(watch);
 }
 
 /** Starts the game through Battle.net.exe; fails only when the client cannot be run. */
@@ -73,6 +95,8 @@ export async function launchBattleNetGame(game: BattleNetGame): Promise<LaunchRe
 
   // Node quotes an argument with a space, so the command line gets "--exec=launch S1"
   const args = [`--exec=launch ${code}`];
+  const readPids = watchGameProcesses(game.installDir);
+  const before = new Set((await readPids()) ?? []);
   const sentAt = Date.now();
   console.log(`[BattleNet] Launching ${game.uid} as ${code}`);
   if (!(await runClient(exe, args))) {
@@ -80,11 +104,8 @@ export async function launchBattleNetGame(game: BattleNetGame): Promise<LaunchRe
   }
 
   // The click is answered at once; the resends wait out a client still signing in
-  void resendUntilStarted(exe, args, game, sentAt).then(
-    (started) =>
-      started
-        ? console.log(`[BattleNet] ${game.uid} started`)
-        : console.warn(`[BattleNet] ${game.uid} did not start within ${GIVE_UP_MS} ms`),
+  void resendUntilStarted({ exe, args, uid: game.uid, sentAt, before, readPids }).then(
+    (outcome) => OUTCOME_LOGS[outcome](game.uid),
     (error: unknown) => console.error(`[BattleNet] Launch of ${game.uid} failed:`, error)
   );
   return { success: true };

@@ -4,10 +4,12 @@ import { launchBattleNetGame } from './battlenet-launcher';
 
 const EXE = 'C:\\Program Files (x86)\\Battle.net\\Battle.net.exe';
 const START = Date.UTC(2026, 11, 12, 12);
+const DIR = 'C:\\Program Files (x86)\\StarCraft';
+const S1 = { uid: 's1', productCode: 's1', installDir: DIR };
 
 const client = vi.hoisted(() => ({
   exe: null as string | null,
-  stamp: null as number | null,
+  pids: [] as number[] | null,
   failSpawn: false,
   spawn: vi.fn(),
 }));
@@ -24,7 +26,10 @@ vi.mock('node:timers/promises', () => ({
 
 vi.mock('../game-detector/battlenet', () => ({
   getBattleNetClientPath: () => client.exe,
-  getBattleNetStateChangedAt: (uid: string) => (uid === 's1' ? client.stamp : null),
+}));
+
+vi.mock('./processes-under-dir', () => ({
+  watchGameProcesses: (dir: string) => async () => (dir === DIR ? client.pids : []),
 }));
 
 const sentArgs = () => client.spawn.mock.calls.map((call) => call[1]);
@@ -35,7 +40,7 @@ beforeEach(() => {
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   client.exe = EXE;
-  client.stamp = START - 3_600_000;
+  client.pids = [];
   client.failSpawn = false;
   client.spawn.mockReset();
   client.spawn.mockImplementation(() => {
@@ -56,7 +61,7 @@ afterEach(() => {
 
 describe('launchBattleNetGame', () => {
   it('sends the case-sensitive exec code as one argument, detached', async () => {
-    expect(await launchBattleNetGame({ uid: 's1', productCode: 's1' })).toEqual({
+    expect(await launchBattleNetGame(S1)).toEqual({
       success: true,
     });
     // One argv element; Node quotes it into "--exec=launch S1" on the command line
@@ -66,40 +71,67 @@ describe('launchBattleNetGame', () => {
     });
   });
 
-  it('resends every 2 s until the agent restamps the game', async () => {
-    await launchBattleNetGame({ uid: 's1', productCode: 's1' });
+  it('resends every 2 s until a new process runs from the game folder', async () => {
+    await launchBattleNetGame(S1);
 
     await vi.advanceTimersByTimeAsync(2_000);
     expect(client.spawn).toHaveBeenCalledTimes(2);
     await vi.advanceTimersByTimeAsync(2_000);
     expect(client.spawn).toHaveBeenCalledTimes(3);
 
-    client.stamp = Date.now() - 500;
-    await vi.advanceTimersByTimeAsync(2_000);
-    await vi.advanceTimersByTimeAsync(10_000);
+    client.pids = [100];
+    await vi.advanceTimersByTimeAsync(12_000);
     expect(client.spawn).toHaveBeenCalledTimes(3);
     expect(sentArgs()).toEqual(Array(3).fill(['--exec=launch S1']));
   });
 
-  it('takes a launch stamped in the second of the send as the launch', async () => {
-    vi.setSystemTime(START + 341);
-    await launchBattleNetGame({ uid: 's1', productCode: 's1' });
-    client.stamp = START;
+  it('stops at the first check once the game runs', async () => {
+    await launchBattleNetGame(S1);
+    client.pids = [100];
 
     await vi.advanceTimersByTimeAsync(10_000);
     expect(client.spawn).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps resending past the exit stamp of a game closed the second before the send', async () => {
-    client.stamp = START - 900;
-    await launchBattleNetGame({ uid: 's1', productCode: 's1' });
+  it('skips a resend while the process list cannot be read, then goes on', async () => {
+    await launchBattleNetGame(S1);
+    client.pids = null;
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(client.spawn).toHaveBeenCalledTimes(1);
+
+    client.pids = [];
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(client.spawn).toHaveBeenCalledTimes(2);
+  });
+
+  it('waits out the previous run still exiting, then resends until the new one runs', async () => {
+    client.pids = [50];
+    await launchBattleNetGame(S1);
 
     await vi.advanceTimersByTimeAsync(4_000);
+    expect(client.spawn).toHaveBeenCalledTimes(1);
+
+    client.pids = [];
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(client.spawn).toHaveBeenCalledTimes(3);
+
+    client.pids = [60];
+    await vi.advanceTimersByTimeAsync(10_000);
     expect(client.spawn).toHaveBeenCalledTimes(3);
   });
 
+  it('stops without resending when the game was already running', async () => {
+    client.pids = [50];
+    await launchBattleNetGame(S1);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    client.pids = [];
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(client.spawn).toHaveBeenCalledTimes(1);
+  });
+
   it('gives up 60 s after the first send', async () => {
-    await launchBattleNetGame({ uid: 's1', productCode: 's1' });
+    await launchBattleNetGame(S1);
 
     await vi.advanceTimersByTimeAsync(120_000);
     // Sends at 0, 2, ..., 58 s; the check at 60 s ends it
@@ -107,12 +139,14 @@ describe('launchBattleNetGame', () => {
   });
 
   it('finds the code from the uid the registry fallback carries', async () => {
-    await launchBattleNetGame({ uid: 'prometheus', productCode: null });
+    await launchBattleNetGame({ uid: 'prometheus', productCode: null, installDir: DIR });
     expect(sentArgs()).toEqual([['--exec=launch Pro']]);
   });
 
   it("opens the game's page for a product without a known code", async () => {
-    expect(await launchBattleNetGame({ uid: 'aqua', productCode: 'aqua' })).toEqual({
+    expect(
+      await launchBattleNetGame({ uid: 'aqua', productCode: 'aqua', installDir: DIR })
+    ).toEqual({
       success: true,
     });
 
@@ -122,7 +156,7 @@ describe('launchBattleNetGame', () => {
 
   it('fails without Battle.net.exe', async () => {
     client.exe = null;
-    expect(await launchBattleNetGame({ uid: 's1', productCode: 's1' })).toMatchObject({
+    expect(await launchBattleNetGame(S1)).toMatchObject({
       success: false,
     });
     expect(client.spawn).not.toHaveBeenCalled();
@@ -130,7 +164,7 @@ describe('launchBattleNetGame', () => {
 
   it('fails when Battle.net.exe does not start, without resending', async () => {
     client.failSpawn = true;
-    expect(await launchBattleNetGame({ uid: 's1', productCode: 's1' })).toMatchObject({
+    expect(await launchBattleNetGame(S1)).toMatchObject({
       success: false,
     });
 

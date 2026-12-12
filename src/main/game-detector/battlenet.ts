@@ -146,7 +146,3 @@ export function getBattleNetClientPath(): string | null {
   });
   return exes.find((exe) => fs.existsSync(exe)) ?? null;
 }
-
-export function getBattleNetStateChangedAt(uid: string): number | null {
-  return readProductDb().games.find((game) => game.uid === uid)?.stateChangedAt ?? null;
-}
