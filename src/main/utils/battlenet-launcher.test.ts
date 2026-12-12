@@ -81,7 +81,16 @@ describe('launchBattleNetGame', () => {
     expect(sentArgs()).toEqual(Array(3).fill(['--exec=launch S1']));
   });
 
-  it('keeps resending past the exit stamp of a game closed just before the send', async () => {
+  it('takes a launch stamped in the second of the send as the launch', async () => {
+    vi.setSystemTime(START + 341);
+    await launchBattleNetGame({ uid: 's1', productCode: 's1' });
+    client.stamp = START;
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(client.spawn).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps resending past the exit stamp of a game closed the second before the send', async () => {
     client.stamp = START - 900;
     await launchBattleNetGame({ uid: 's1', productCode: 's1' });
 
@@ -89,12 +98,12 @@ describe('launchBattleNetGame', () => {
     expect(client.spawn).toHaveBeenCalledTimes(3);
   });
 
-  it('gives up 30 s after the first send', async () => {
+  it('gives up 60 s after the first send', async () => {
     await launchBattleNetGame({ uid: 's1', productCode: 's1' });
 
-    await vi.advanceTimersByTimeAsync(60_000);
-    // Sends at 0, 2, ..., 28 s; the check at 30 s ends it
-    expect(client.spawn).toHaveBeenCalledTimes(15);
+    await vi.advanceTimersByTimeAsync(120_000);
+    // Sends at 0, 2, ..., 58 s; the check at 60 s ends it
+    expect(client.spawn).toHaveBeenCalledTimes(30);
   });
 
   it('finds the code from the uid the registry fallback carries', async () => {

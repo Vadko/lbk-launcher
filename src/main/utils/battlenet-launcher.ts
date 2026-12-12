@@ -18,7 +18,9 @@ interface LaunchResult {
 
 // A cold client drops --exec until it has signed in, with no signal of when; a resend to a running game starts nothing
 const RESEND_MS = 2_000;
-const GIVE_UP_MS = 30_000;
+// A cold agent plus a login challenge took 24 s to sign in, and it drops the exec for a few seconds after that
+const GIVE_UP_MS = 60_000;
+const SECOND_MS = 1_000;
 
 function runClient(exe: string, args: string[]): Promise<boolean> {
   const child = spawn(exe, args, { detached: true, stdio: 'ignore' });
@@ -39,14 +41,15 @@ async function resendUntilStarted(
   sentAt: number
 ): Promise<boolean> {
   await sleep(RESEND_MS);
-  // The agent also stamps the game's exit, so only a stamp after the send is this launch
+  // The agent stamps launch and exit in whole seconds; an exit before the send stamps an earlier second
   const stamp = getBattleNetStateChangedAt(game.uid);
-  if (stamp !== null && stamp > sentAt) {
+  if (stamp !== null && stamp >= Math.floor(sentAt / SECOND_MS) * SECOND_MS) {
     return true;
   }
   if (Date.now() - sentAt >= GIVE_UP_MS) {
     return false;
   }
+  console.log(`[BattleNet] ${game.uid} not started yet, resending`);
   await runClient(exe, args);
   return resendUntilStarted(exe, args, game, sentAt);
 }
