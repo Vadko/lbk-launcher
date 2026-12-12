@@ -31,6 +31,7 @@ import {
   getFirstAvailableGamePath,
   getHeroicGame,
 } from '../game-detector';
+import { getBattleNetProduct } from '../game-detector/battlenet';
 import { isEglInstall } from '../game-detector/egl-v2';
 import { getEpicAppName } from '../game-detector/epic';
 import { getGOGGalaxyClientPath, getGOGGameId } from '../game-detector/gog';
@@ -57,6 +58,7 @@ import {
   trackUninstall,
   trackWorkshopOpen,
 } from '../tracking';
+import { launchBattleNetGame } from '../utils/battlenet-launcher';
 import { launchEglGame } from '../utils/egl-launcher';
 import { flushEglLaunchArgs } from '../utils/egl-windows-settings';
 import { launchEpicGame } from '../utils/epic-launcher';
@@ -476,6 +478,23 @@ export function setupGamesHandlers(): void {
           }
         } else {
           console.warn('[LaunchGame] Uplay install id not found for:', gamePath.path);
+        }
+      }
+
+      // Battle.net starts its games only through its own client
+      if (gamePath.platform === 'battlenet') {
+        const product = getBattleNetProduct(gamePath.path);
+
+        if (product) {
+          const result = await launchBattleNetGame({
+            ...product,
+            installDir: gamePath.path,
+          });
+          if (result.success) {
+            return { success: true };
+          }
+        } else {
+          console.warn('[LaunchGame] Battle.net product not found for:', gamePath.path);
         }
       }
 

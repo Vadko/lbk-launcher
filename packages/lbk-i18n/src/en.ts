@@ -741,7 +741,7 @@ export const en = {
     licenseOnlyManual:
       'This translation can only be installed for a licensed copy of the game.\n\nManual folder selection is not allowed.',
     licenseOnlyNotFound:
-      'This translation can only be installed for a licensed copy of the game.\n\nGame not found. Make sure a licensed copy is installed through an official store (Steam, GOG, Epic Games, Ubisoft Connect, EA App, etc.).',
+      'This translation can only be installed for a licensed copy of the game.\n\nGame not found. Make sure a licensed copy is installed through an official store (Steam, GOG, Epic Games, Ubisoft Connect, EA App, Battle.net, etc.).',
     gameNotFound: 'Game not found\n\nCould not automatically locate the folder: {{path}}',
     pathNotSpecified: 'not specified',
     protonMissing:
@@ -806,7 +806,7 @@ export const en = {
       'Oh no… We found your games, but there are no translations for them yet.<br/>Open the filter menu to browse other available translations.',
     noGamesTitle: 'We cannot find your games',
     noGamesText:
-      'Oh no… We could not find any installed games with available translations.<br/>Make sure you have at least one game from our catalog in Steam, GOG, Epic Games Store, Ubisoft Connect or EA App. You can also open the filter menu to browse games you have not installed yet.',
+      'Oh no… We could not find any installed games with available translations.<br/>Make sure you have at least one game from our catalog in Steam, GOG, Epic Games Store, Ubisoft Connect, EA App or Battle.net. You can also open the filter menu to browse games you have not installed yet.',
   },
   kuliPlacement: {
     supported: 'Translation available with support from KULI',
@@ -1095,6 +1095,7 @@ export const en = {
     xbox: 'Xbox app',
     uplay: 'Ubisoft Connect',
     ea: 'EA App',
+    battlenet: 'Battle.net',
     emulator: 'Emulator',
     other: 'Other',
   },
@@ -1663,7 +1664,7 @@ export const en = {
         intro:
           'Some features work on your device without sending their contents to LBK servers.',
         gameDetection:
-          '<b>Finding installed games.</b> The app reads service files from Steam, Epic Games, GOG, EA, Xbox, Ubisoft Connect, Rockstar, Heroic and Lutris to identify installed games and their locations. On Windows, the app may also detect these platforms through their system registry entries.',
+          '<b>Finding installed games.</b> The app reads service files from Steam, Epic Games, GOG, EA, Xbox, Ubisoft Connect, Battle.net, Rockstar, Heroic and Lutris to identify installed games and their locations. On Windows, the app may also detect these platforms through their system registry entries.',
         platformAccounts:
           "<b>Gaming platform account data.</b> From your Steam profile data, the app reads only the numeric identifier needed to match your game library with the localization catalog. It does not read your login, nickname, friends list, purchase history, payment details or messages, even if they are in the same file. From other gaming platforms' service files, the app reads only the data needed to find installed games and their locations on disk.",
         steamLibrary:

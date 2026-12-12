@@ -3,6 +3,7 @@ import { t } from '@/shared/i18n/i18n';
 import { steamStoreUrl } from '@/shared/steam-urls';
 import type { Game, LinkApp } from '../../../shared/types';
 import {
+  BattleNetIcon,
   DiscordIcon,
   EAIcon,
   EpicIcon,
@@ -29,7 +30,10 @@ interface SocialLinkProps {
 
 type StoreLinkProps =
   | { type: 'steam'; appId: number }
-  | { type: 'gog' | 'epic-store' | 'xbox' | 'uplay' | 'ea'; url: string };
+  | {
+      type: 'gog' | 'epic-store' | 'xbox' | 'uplay' | 'ea' | 'battlenet';
+      url: string;
+    };
 
 function SocialLink({ icon, label, open, color }: SocialLinkProps) {
   return (
@@ -109,6 +113,15 @@ function StoreButton(props: StoreLinkProps) {
           label: 'EA App',
           hoverColor: 'hover:border-[#FF4747]/60 hover:shadow-[#FF4747]/20',
           color: 'text-[#FF4747]',
+        };
+      case 'battlenet':
+        return {
+          open: () => window.electronAPI.openExternal(props.url),
+          icon: <BattleNetIcon size={18} />,
+          title: 'Battle.net',
+          label: 'Battle.net',
+          hoverColor: 'hover:border-[#148EFF]/60 hover:shadow-[#148EFF]/20',
+          color: 'text-[#148EFF]',
         };
     }
   };
@@ -233,6 +246,10 @@ export function SocialLinksCard({ game }: SocialLinksCardProps) {
     game.ea_store_url && {
       type: 'ea',
       url: game.ea_store_url,
+    },
+    game.battlenet_store_url && {
+      type: 'battlenet',
+      url: game.battlenet_store_url,
     },
   ].filter(Boolean) as StoreLinkProps[];
 
