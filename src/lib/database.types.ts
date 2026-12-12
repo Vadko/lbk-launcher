@@ -1269,6 +1269,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -1372,6 +1377,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by: string
@@ -1474,6 +1484,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by?: string
@@ -1605,6 +1620,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -1720,6 +1740,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by: string
@@ -1834,6 +1859,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by?: string
@@ -3756,6 +3786,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -4337,6 +4372,7 @@ export type Database = {
         | "xbox"
         | "uplay"
         | "ea"
+        | "battlenet"
       notification_type:
         | "news"
         | "feedback"
@@ -4515,6 +4551,7 @@ export const Constants = {
         "xbox",
         "uplay",
         "ea",
+        "battlenet",
       ],
       notification_type: [
         "news",
