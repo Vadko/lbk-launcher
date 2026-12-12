@@ -743,7 +743,7 @@ export const pl = {
     licenseOnlyManual:
       'Tę lokalizację można zainstalować tylko dla licencjonowanej kopii gry.\n\nRęczny wybór folderu jest niedozwolony.',
     licenseOnlyNotFound:
-      'Tę lokalizację można zainstalować tylko dla licencjonowanej kopii gry.\n\nNie znaleziono gry. Upewnij się, że licencjonowana kopia jest zainstalowana przez oficjalny sklep (Steam, GOG, Epic Games, Ubisoft Connect, EA App itp.).',
+      'Tę lokalizację można zainstalować tylko dla licencjonowanej kopii gry.\n\nNie znaleziono gry. Upewnij się, że licencjonowana kopia jest zainstalowana przez oficjalny sklep (Steam, GOG, Epic Games, Ubisoft Connect, EA App, Battle.net itp.).',
     gameNotFound:
       'Nie znaleziono gry\n\nNie udało się automatycznie znaleźć folderu: {{path}}',
     pathNotSpecified: 'nie podano',
@@ -810,7 +810,7 @@ export const pl = {
       'Ojej… Znaleźliśmy Twoje gry, ale nie ma dla nich jeszcze lokalizacji.<br/>Otwórz menu filtrów, aby przejrzeć inne dostępne lokalizacje.',
     noGamesTitle: 'Nie możemy znaleźć Twoich gier',
     noGamesText:
-      'Ojej… Nie znaleźliśmy żadnych zainstalowanych gier z dostępnymi lokalizacjami.<br/>Upewnij się, że masz co najmniej jedną grę z naszego katalogu w Steam, GOG, Epic Games Store, Ubisoft Connect lub EA App. Możesz też otworzyć menu filtrów, aby przeglądać gry, których jeszcze nie zainstalowano.',
+      'Ojej… Nie znaleźliśmy żadnych zainstalowanych gier z dostępnymi lokalizacjami.<br/>Upewnij się, że masz co najmniej jedną grę z naszego katalogu w Steam, GOG, Epic Games Store, Ubisoft Connect, EA App lub Battle.net. Możesz też otworzyć menu filtrów, aby przeglądać gry, których jeszcze nie zainstalowano.',
   },
   kuliPlacement: {
     supported: 'Lokalizacja dostępna dzięki wsparciu KULI',
@@ -1106,6 +1106,7 @@ export const pl = {
     xbox: 'Aplikacja Xbox',
     uplay: 'Ubisoft Connect',
     ea: 'EA App',
+    battlenet: 'Battle.net',
     emulator: 'Emulator',
     other: 'Inne',
   },
@@ -1682,7 +1683,7 @@ export const pl = {
         intro:
           'Niektóre funkcje działają na Twoim urządzeniu bez wysyłania ich zawartości na serwery LBK.',
         gameDetection:
-          '<b>Wyszukiwanie zainstalowanych gier.</b> Aplikacja odczytuje pliki usługowe Steam, Epic Games, GOG, EA, Xbox, Ubisoft Connect, Rockstar, Heroic i Lutris, aby rozpoznać zainstalowane gry i ich lokalizację. W systemie Windows aplikacja może też wykrywać te platformy po wpisach w rejestrze systemowym.',
+          '<b>Wyszukiwanie zainstalowanych gier.</b> Aplikacja odczytuje pliki usługowe Steam, Epic Games, GOG, EA, Xbox, Ubisoft Connect, Battle.net, Rockstar, Heroic i Lutris, aby rozpoznać zainstalowane gry i ich lokalizację. W systemie Windows aplikacja może też wykrywać te platformy po wpisach w rejestrze systemowym.',
         platformAccounts:
           '<b>Dane kont platform gamingowych.</b> Z danych profilu Steam aplikacja odczytuje tylko identyfikator liczbowy potrzebny do dopasowania Twojej biblioteki gier do katalogu lokalizacji. Nie odczytuje loginu, pseudonimu, listy znajomych, historii zakupów, danych płatniczych ani wiadomości, nawet jeśli znajdują się w tym samym pliku. Z plików usługowych innych platform gamingowych aplikacja odczytuje tylko dane potrzebne do znalezienia zainstalowanych gier i ich lokalizacji na dysku.',
         steamLibrary:

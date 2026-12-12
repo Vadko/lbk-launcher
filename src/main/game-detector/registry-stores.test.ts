@@ -1,9 +1,11 @@
-import type * as FsModule from 'fs';
+import * as fs from 'fs';
+import * as os from 'os';
 import * as path from 'path';
 import type * as RegistryJs from 'registry-js';
 import { HKEY } from 'registry-js';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRegistryString } from '../utils/registry';
+import { encodeProductDb } from './battlenet-product-db.fixture';
 
 vi.mock('../utils/platform', () => ({
   isLinux: () => false,
@@ -41,7 +43,7 @@ vi.mock('registry-js', async (importOriginal) => {
 });
 
 vi.mock('fs', async (importOriginal) => {
-  const actual = await importOriginal<typeof FsModule>();
+  const actual = await importOriginal<typeof fs>();
   return {
     ...actual,
     existsSync: (file: string) => file.replace(/\\/g, '/').startsWith('/games/'),
@@ -116,5 +118,172 @@ describe('EA app', () => {
 
     const { getInstalledEAGamePaths } = await import('./ea');
     expect(getInstalledEAGamePaths().sort()).toEqual(['Battlefield 1', 'Dead Space']);
+  });
+});
+
+describe('Battle.net', () => {
+  const uninstallKey = (name: string) =>
+    `WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${name}`;
+  const blizzardUninstaller = (uid: string) =>
+    `"C:\\ProgramData\\Battle.net\\Agent\\Blizzard Uninstaller.exe" --lang=enUS --uid=${uid} --displayname="Game"`;
+
+  const programData = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-battlenet-'));
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    fs.rmSync(path.join(programData, 'Battle.net'), { recursive: true, force: true });
+  });
+
+  afterAll(() => {
+    fs.rmSync(programData, { recursive: true, force: true });
+  });
+
+  function writeProductDb(db: Buffer) {
+    const agentDir = path.join(programData, 'Battle.net', 'Agent');
+    fs.mkdirSync(agentDir, { recursive: true });
+    fs.writeFileSync(path.join(agentDir, 'product.db'), db);
+    vi.stubEnv('PROGRAMDATA', programData);
+  }
+
+  it('falls back to Blizzard uninstall entries when product.db is missing', async () => {
+    vi.stubEnv('PROGRAMDATA', programData);
+    setKey(uninstallKey('StarCraft'), {
+      Publisher: 'Blizzard Entertainment',
+      InstallLocation: '/games/StarCraft',
+      UninstallString: blizzardUninstaller('s1'),
+    });
+    setKey(uninstallKey('Battle.net'), {
+      InstallLocation: '/games/Battle.net',
+      UninstallString: blizzardUninstaller('battle.net'),
+    });
+    setKey(uninstallKey('Other'), {
+      InstallLocation: '/games/Other',
+      UninstallString: 'MsiExec.exe /X{0000}',
+    });
+    setKey('Microsoft\\Windows\\CurrentVersion\\Uninstall\\Diablo IV', {
+      InstallLocation: '/games/Diablo IV',
+      UninstallString: blizzardUninstaller('fenris'),
+    });
+
+    const battlenet = await import('./battlenet');
+    expect(battlenet.getInstalledBattleNetGamePaths().sort()).toEqual([
+      'Diablo IV',
+      'StarCraft',
+    ]);
+    expect(battlenet.findBattleNetGame('starcraft')).toBe(
+      path.normalize('/games/StarCraft')
+    );
+    expect(battlenet.findBattleNetGame('Overwatch')).toBeNull();
+  });
+
+  it('merges product.db with the registry and drops missing or unfinished installs', async () => {
+    writeProductDb(
+      encodeProductDb([
+        {
+          uid: 'fenris',
+          productCode: 'fen',
+          installPath: '/games/Diablo IV/',
+          installed: true,
+        },
+        {
+          uid: 'pro',
+          productCode: 'pro',
+          installPath: '/gone/Overwatch',
+          installed: true,
+        },
+        {
+          uid: 'wow',
+          productCode: 'wow',
+          installPath: '/games/World of Warcraft',
+          installed: false,
+        },
+      ])
+    );
+    setKey(uninstallKey('Diablo IV'), {
+      InstallLocation: '/games/diablo iv',
+      UninstallString: blizzardUninstaller('fenris'),
+    });
+    setKey(uninstallKey('StarCraft'), {
+      InstallLocation: '/games/StarCraft',
+      UninstallString: blizzardUninstaller('s1'),
+    });
+    setKey(uninstallKey('World of Warcraft'), {
+      InstallLocation: '/games/World of Warcraft',
+      UninstallString: blizzardUninstaller('wow'),
+    });
+
+    const battlenet = await import('./battlenet');
+    expect(battlenet.getInstalledBattleNetGamePaths()).toEqual([
+      'Diablo IV',
+      'StarCraft',
+    ]);
+    expect(battlenet.findBattleNetGame('DIABLO IV')).toBe(
+      path.normalize('/games/Diablo IV')
+    );
+  });
+
+  it('finds the product, the launch stamp and Battle.net.exe for a launch', async () => {
+    writeProductDb(
+      encodeProductDb([
+        {
+          uid: 'fenris',
+          productCode: 'fenris',
+          installPath: '/games/Diablo IV',
+          installed: true,
+          stateChangedAt: 1797041222000,
+        },
+        {
+          uid: 'battle.net',
+          productCode: 'bna',
+          installPath: '/games/Battle.net',
+          installed: true,
+        },
+      ])
+    );
+    setKey(uninstallKey('StarCraft'), {
+      InstallLocation: '/games/StarCraft',
+      UninstallString: blizzardUninstaller('s1'),
+    });
+    setKey(uninstallKey('Battle.net'), {
+      InstallLocation: '/games/Elsewhere',
+      UninstallString: blizzardUninstaller('battle.net'),
+    });
+
+    const battlenet = await import('./battlenet');
+    expect(battlenet.getBattleNetProduct('/games/diablo iv')).toEqual({
+      uid: 'fenris',
+      productCode: 'fenris',
+    });
+    expect(battlenet.getBattleNetProduct('/games/StarCraft')).toEqual({
+      uid: 's1',
+      productCode: null,
+    });
+    expect(battlenet.getBattleNetProduct('/games/Overwatch')).toBeNull();
+    expect(battlenet.getBattleNetStateChangedAt('fenris')).toBe(1797041222000);
+    expect(battlenet.getBattleNetStateChangedAt('s1')).toBeNull();
+    expect(battlenet.getBattleNetClientPath()).toBe(
+      path.join(path.normalize('/games/Battle.net'), 'Battle.net.exe')
+    );
+  });
+
+  it("takes Battle.net.exe from the app's uninstall entry without product.db", async () => {
+    vi.stubEnv('PROGRAMDATA', programData);
+    setKey(uninstallKey('Battle.net'), {
+      InstallLocation: '/games/Battle.net\\',
+      UninstallString: blizzardUninstaller('battle.net'),
+    });
+
+    const battlenet = await import('./battlenet');
+    expect(battlenet.getBattleNetClientPath()).toBe(
+      path.join(path.normalize('/games/Battle.net'), 'Battle.net.exe')
+    );
+  });
+
+  it('finds no Battle.net.exe when the app is not installed', async () => {
+    vi.stubEnv('PROGRAMDATA', programData);
+    setKey(uninstallKey('Battle.net'), { InstallLocation: '/gone/Battle.net' });
+
+    const battlenet = await import('./battlenet');
+    expect(battlenet.getBattleNetClientPath()).toBeNull();
   });
 });
