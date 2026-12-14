@@ -1336,8 +1336,10 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
@@ -1444,8 +1446,10 @@ export type Database = {
           team: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1551,8 +1555,10 @@ export type Database = {
           team?: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1696,9 +1702,11 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
           translation_updated_at: string
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
@@ -1816,9 +1824,11 @@ export type Database = {
           team: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
           translation_updated_at?: string
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1935,9 +1945,11 @@ export type Database = {
           team?: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
           translation_updated_at?: string
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -3862,9 +3874,11 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
           translation_updated_at: string
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
