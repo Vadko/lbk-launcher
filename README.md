@@ -230,6 +230,7 @@ LBK Launcher:
 | **GOG Galaxy** | + | + | - |
 | **Epic Games Launcher** | + | + | + |
 | **Rockstar Games Launcher** | + | - | - |
+| **Battle.net** | + | - | - |
 | **Heroic Games Launcher** | - | - | + |
 | **Lutris** | - | - | + |
 | **CrossOver** (Steam, GOG Galaxy та Epic Games Launcher для Windows у пляшці) | - | + | - |

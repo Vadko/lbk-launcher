@@ -3,6 +3,7 @@ import * as fs from 'fs';
 import { LRUCache } from 'lru-cache';
 import * as path from 'path';
 import { bottleStoreGamePaths, bottleStoreSources } from '../wine/bottle-store-games';
+import { getBattleNetProductDbPath, getInstalledBattleNetGamePaths } from './battlenet';
 import { getInstalledEAGamePaths } from './ea';
 import { getEglInstallationsPath } from './egl-v2';
 import {
@@ -31,6 +32,7 @@ type StoreId =
   | 'epic-library'
   | 'xbox-installed'
   | 'bottle-installed'
+  | 'battlenet-installed'
   | 'registry-installed';
 
 function fileStamp(filePath: string): string {
@@ -116,6 +118,12 @@ function xboxFingerprint(): string {
   return getXboxRootPaths().map(dirStamp).join(';');
 }
 
+// The registry fallback has no stamp; a forced revalidation re-reads it
+function battleNetFingerprint(): string {
+  const productDb = getBattleNetProductDbPath();
+  return productDb ? fileStamp(productDb) : '';
+}
+
 function registryProbe(): string[] {
   const probes = [
     ['Rockstar', getInstalledRockstarGamePaths],
@@ -178,6 +186,11 @@ const FILE_STORES = {
     bottleFingerprint,
     bottleStoreGamePaths
   ),
+  'battlenet-installed': fingerprintCache(
+    'battlenet-installed',
+    battleNetFingerprint,
+    getInstalledBattleNetGamePaths
+  ),
 } satisfies Record<FileStoreId, ReturnType<typeof fingerprintCache>>;
 
 export const getInstalledGOGGamePathsCached = () => FILE_STORES['gog-installed'].get();
@@ -187,6 +200,8 @@ export const getEpicLibrary = () => FILE_STORES['epic-library'].get();
 export const getInstalledXboxGamePaths = () => FILE_STORES['xbox-installed'].get();
 // GOG and Epic games in CrossOver bottles (macOS only)
 export const getInstalledBottleGamePaths = () => FILE_STORES['bottle-installed'].get();
+export const getInstalledBattleNetGamePathsCached = () =>
+  FILE_STORES['battlenet-installed'].get();
 // Registry reads are native calls, cheap enough to repeat instead of caching without a way to tell when keys change
 export const getInstalledRegistryGamePaths = () =>
   recordBaseline('registry-installed', registryProbe());
@@ -217,6 +232,7 @@ export function getStoreWatchDirs(): string[] {
   const installedItems = getEpicInstalledItemsPaths();
   const eglLog = getEglInstallationsPath();
   const bottles = bottleStoreSources();
+  const battleNetDb = getBattleNetProductDbPath();
   const dirs = [
     ...bottles.registries.map((file) => path.dirname(file)),
     ...bottles.epicDirs,
@@ -224,6 +240,7 @@ export function getStoreWatchDirs(): string[] {
     ...(manifests ? [manifests] : []),
     ...installedItems,
     ...(eglLog ? [path.dirname(eglLog)] : []),
+    ...(battleNetDb ? [path.dirname(battleNetDb)] : []),
     ...getHeroicConfigPaths().flatMap((root) => [
       path.join(root, 'gog_store'),
       path.join(root, 'store_cache'),

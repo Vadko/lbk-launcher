@@ -1,6 +1,6 @@
 /**
  * Game Detector - Main Entry Point
- * Detects installed games from various platforms (Steam, Epic, GOG, Rockstar, Xbox)
+ * Detects installed games from Steam, Epic, GOG, Rockstar, Xbox, Ubisoft Connect, EA App and Battle.net
  */
 
 import { G } from '@mobily/ts-belt';
@@ -8,6 +8,7 @@ import type { DetectedGame, InstallPath } from '../../shared/types';
 import { fetchGames } from '../api';
 import { normalizeInstalledFolder } from '../utils/install-path';
 import { bottleGameCopies } from '../wine/bottle-game-copies';
+import { findBattleNetGame } from './battlenet';
 import { findEAGame } from './ea';
 import { findEpicGame, getHeroicEpicAppName } from './epic';
 import { findGOGGame, getHeroicGOGId } from './gog';
@@ -19,6 +20,7 @@ import {
   getInstalledSteamGames,
 } from './steam';
 import {
+  getInstalledBattleNetGamePathsCached,
   getInstalledBottleGamePaths,
   getInstalledEpicGamePathsCached,
   getInstalledGOGGamePathsCached,
@@ -121,6 +123,17 @@ export function detectGamePath(
         exists: !!foundPath,
       };
 
+    case 'battlenet':
+      if (!installPath.path) {
+        return null;
+      }
+      foundPath = findBattleNetGame(installPath.path);
+      return {
+        platform: 'battlenet',
+        path: foundPath || '',
+        exists: !!foundPath,
+      };
+
     case 'emulator':
     case 'other':
       if (!installPath.path) {
@@ -206,6 +219,12 @@ export function getAllInstalledGamePaths(): string[] {
     installedPaths.push(...getInstalledXboxGamePaths());
   } catch (error) {
     console.error('[GameDetector] Error getting Xbox games:', error);
+  }
+
+  try {
+    installedPaths.push(...getInstalledBattleNetGamePathsCached());
+  } catch (error) {
+    console.error('[GameDetector] Error getting Battle.net games:', error);
   }
 
   // Rockstar, Ubisoft Connect and EA App games (registry-backed)

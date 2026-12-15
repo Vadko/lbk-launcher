@@ -232,7 +232,7 @@ export async function installTranslation(
     if (installText) {
       // Pick the matching archive size in priority order:
       //   1. Variant matching the installed build (Linux/macOS) — any store.
-      //   2. Store-specific variant (Epic/GOG/Xbox/Uplay/EA) — only if user is on that store.
+      //   2. Store-specific variant (Epic/GOG/Xbox/Uplay/EA/Battle.net) — only if user is on that store.
       //   3. Main archive — default fallback (typically Windows).
       let textArchiveSize: string | null | undefined = game.archive_size;
       if (buildOs === 'linux' && game.steam_linux_archive_size) {
@@ -249,6 +249,8 @@ export async function installTranslation(
         textArchiveSize = game.uplay_archive_size;
       } else if (gamePath.platform === 'ea' && game.ea_archive_size) {
         textArchiveSize = game.ea_archive_size;
+      } else if (gamePath.platform === 'battlenet' && game.battlenet_archive_size) {
+        textArchiveSize = game.battlenet_archive_size;
       }
       if (textArchiveSize) {
         requiredSpace += parseSizeToBytes(textArchiveSize);
@@ -290,7 +292,7 @@ export async function installTranslation(
       // Selection priority (matches the disk-space check above):
       //   1. Variant matching the installed build (Linux/macOS) — any store.
       //      Translator uploads these when files differ for Linux/macOS builds.
-      //   2. Store-specific variant (Epic/GOG/Xbox/Uplay/EA) — only when user is on
+      //   2. Store-specific variant (Epic/GOG/Xbox/Uplay/EA/Battle.net) — only when user is on
       //      that store.
       //   3. Main archive — default fallback.
       let archivePath = game.archive_path;
@@ -324,6 +326,10 @@ export async function installTranslation(
         archivePath = game.ea_archive_path;
         archiveHash = game.ea_archive_hash;
         console.log('[Installer] Using EA-specific archive');
+      } else if (gamePath.platform === 'battlenet' && game.battlenet_archive_path) {
+        archivePath = game.battlenet_archive_path;
+        archiveHash = game.battlenet_archive_hash;
+        console.log('[Installer] Using Battle.net-specific archive');
       }
 
       if (!archivePath) {

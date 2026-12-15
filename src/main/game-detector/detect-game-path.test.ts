@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { findBattleNetGame } from './battlenet';
 import { detectGamePath } from './index';
 import { findSteamGame } from './steam';
 
@@ -7,6 +8,12 @@ vi.mock('../wine/bottle-game-copies', () => ({ bottleGameCopies: () => [] }));
 vi.mock('../wine/bottle-store-games', () => ({
   bottleStoreSources: () => ({ registries: [], epicDirs: [] }),
   bottleStoreGamePaths: () => [],
+}));
+
+vi.mock('./battlenet', () => ({
+  findBattleNetGame: vi.fn(),
+  getBattleNetProductDbPath: () => null,
+  getInstalledBattleNetGamePaths: () => [],
 }));
 
 vi.mock('./steam', () => ({
@@ -55,5 +62,16 @@ describe('detectGamePath', () => {
 
   it('returns null for a non-Steam entry with no folder name even with an app id', () => {
     expect(detectGamePath({ type: 'gog', path: '' }, OXYGEN_APP_ID)).toBeNull();
+  });
+
+  it('resolves a Battle.net entry through findBattleNetGame', () => {
+    vi.mocked(findBattleNetGame).mockReturnValue('C:\\Program Files (x86)\\StarCraft');
+
+    expect(detectGamePath({ type: 'battlenet', path: 'StarCraft' })).toEqual({
+      platform: 'battlenet',
+      path: 'C:\\Program Files (x86)\\StarCraft',
+      exists: true,
+    });
+    expect(findBattleNetGame).toHaveBeenCalledWith('StarCraft');
   });
 });

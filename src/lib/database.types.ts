@@ -9,6 +9,150 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      ad_delivery_events: {
+        Row: {
+          event_id: string
+          occurred_at: string
+          received_at: string
+          serve_id: string
+          type: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          occurred_at: string
+          received_at?: string
+          serve_id: string
+          type: string
+        }
+        Update: {
+          event_id?: string
+          occurred_at?: string
+          received_at?: string
+          serve_id?: string
+          type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_delivery_events_serve_id_fkey"
+            columns: ["serve_id"]
+            referencedRelation: "ad_serves"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ad_event_intake: {
+        Row: {
+          accepted: number
+          day: string
+          received: number
+          unknown_serve: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted: number
+          day: string
+          received: number
+          unknown_serve: number
+        }
+        Update: {
+          accepted?: number
+          day?: string
+          received?: number
+          unknown_serve?: number
+        }
+        Relationships: []
+      }
+      ad_placements: {
+        Row: {
+          enabled: boolean
+          placement: Database["public"]["Enums"]["banner_placement"]
+          rollout_percent: number
+          source_mode: string
+          test_machine_ids: string[]
+          type: Database["public"]["Enums"]["banner_type"]
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          enabled: boolean
+          placement: Database["public"]["Enums"]["banner_placement"]
+          rollout_percent: number
+          source_mode: string
+          test_machine_ids: string[]
+          type: Database["public"]["Enums"]["banner_type"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          enabled?: boolean
+          placement?: Database["public"]["Enums"]["banner_placement"]
+          rollout_percent?: number
+          source_mode?: string
+          test_machine_ids?: string[]
+          type?: Database["public"]["Enums"]["banner_type"]
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      ad_serves: {
+        Row: {
+          app_version: string | null
+          campaign_id: string | null
+          context_game_id: string | null
+          duration_ms: number | null
+          id: string
+          machine_hash: string
+          os: string | null
+          outcome: string
+          placement: Database["public"]["Enums"]["banner_placement"]
+          rollout_arm: string | null
+          served_at: string
+          source: string
+          type: Database["public"]["Enums"]["banner_type"]
+        }
+        ComputedFields: never
+        Insert: {
+          app_version?: string | null
+          campaign_id?: string | null
+          context_game_id?: string | null
+          duration_ms?: number | null
+          id: string
+          machine_hash: string
+          os?: string | null
+          outcome: string
+          placement: Database["public"]["Enums"]["banner_placement"]
+          rollout_arm?: string | null
+          served_at?: string
+          source: string
+          type: Database["public"]["Enums"]["banner_type"]
+        }
+        Update: {
+          app_version?: string | null
+          campaign_id?: string | null
+          context_game_id?: string | null
+          duration_ms?: number | null
+          id?: string
+          machine_hash?: string
+          os?: string | null
+          outcome?: string
+          placement?: Database["public"]["Enums"]["banner_placement"]
+          rollout_arm?: string | null
+          served_at?: string
+          source?: string
+          type?: Database["public"]["Enums"]["banner_type"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ad_serves_campaign_id_fkey"
+            columns: ["campaign_id"]
+            referencedRelation: "banner_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       api_token_usage: {
         Row: {
           created_at: string
@@ -198,6 +342,40 @@ export type Database = {
           },
         ]
       }
+      audit_log: {
+        Row: {
+          action: string
+          actor_email: string | null
+          actor_user_id: string | null
+          at: string
+          entity_id: string
+          entity_type: string
+          id: number
+          payload: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          at?: string
+          entity_id: string
+          entity_type: string
+          id?: never
+          payload: NonNullable<Json>
+        }
+        Update: {
+          action?: string
+          actor_email?: string | null
+          actor_user_id?: string | null
+          at?: string
+          entity_id?: string
+          entity_type?: string
+          id?: never
+          payload?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       authors: {
         Row: {
           created_at: string | null
@@ -225,6 +403,7 @@ export type Database = {
       }
       banner_campaigns: {
         Row: {
+          archived_at: string | null
           created_at: string | null
           created_by: string | null
           end_date: string | null
@@ -244,6 +423,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          archived_at?: string | null
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
@@ -262,6 +442,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
+          archived_at?: string | null
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
@@ -1269,6 +1450,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -1331,8 +1517,10 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
@@ -1372,6 +1560,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by: string
@@ -1434,8 +1627,10 @@ export type Database = {
           team: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1474,6 +1669,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by?: string
@@ -1536,8 +1736,10 @@ export type Database = {
           team?: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1605,6 +1807,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -1676,9 +1883,11 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
           translation_updated_at: string
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
@@ -1720,6 +1929,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by: string
@@ -1791,9 +2005,11 @@ export type Database = {
           team: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
           translation_updated_at?: string
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -1834,6 +2050,11 @@ export type Database = {
           archive_size?: string | null
           artwork_localized?: boolean
           banner_path?: string | null
+          battlenet_archive_file_list?: Json | null
+          battlenet_archive_hash?: string | null
+          battlenet_archive_path?: string | null
+          battlenet_archive_size?: string | null
+          battlenet_store_url?: string | null
           capsule_path?: string | null
           created_at?: string
           created_by?: string
@@ -1905,9 +2126,11 @@ export type Database = {
           team?: string
           telegram?: string | null
           textures_progress?: number | null
+          threads?: string | null
           thumbnail_path?: string | null
           translation_progress?: number
           translation_updated_at?: string
+          twitch?: string | null
           twitter?: string | null
           updated_at?: string
           uplay_archive_file_list?: Json | null
@@ -2238,6 +2461,7 @@ export type Database = {
       }
       launcher_sessions: {
         Row: {
+          ad_rollout_arm: string | null
           app_version: string | null
           ended_at: string | null
           id: string
@@ -2247,6 +2471,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ad_rollout_arm?: string | null
           app_version?: string | null
           ended_at?: string | null
           id?: string
@@ -2255,6 +2480,7 @@ export type Database = {
           user_identifier: string
         }
         Update: {
+          ad_rollout_arm?: string | null
           app_version?: string | null
           ended_at?: string | null
           id?: string
@@ -3662,6 +3888,31 @@ export type Database = {
           wau: number
         }[]
       }
+      get_ad_delivery_report: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          campaign_id: string
+          capped: number
+          clicks: number
+          day: string
+          disabled: number
+          filled: number
+          is_slot_total: boolean
+          machines: number
+          no_fill: number
+          out_of_rollout: number
+          p50_duration_ms: number
+          p95_duration_ms: number
+          placement: Database["public"]["Enums"]["banner_placement"]
+          requests: number
+          rollout_arm: string
+          source: string
+          type: Database["public"]["Enums"]["banner_type"]
+          viewable: number
+          views: number
+          without_context: number
+        }[]
+      }
       get_banner_impression_stats: {
         Args: { p_campaign_ids: string[] }
         Returns: {
@@ -3756,6 +4007,11 @@ export type Database = {
           archive_size: string | null
           artwork_localized: boolean
           banner_path: string | null
+          battlenet_archive_file_list: Json | null
+          battlenet_archive_hash: string | null
+          battlenet_archive_path: string | null
+          battlenet_archive_size: string | null
+          battlenet_store_url: string | null
           capsule_path: string | null
           created_at: string
           created_by: string
@@ -3827,9 +4083,11 @@ export type Database = {
           team: string
           telegram: string | null
           textures_progress: number | null
+          threads: string | null
           thumbnail_path: string | null
           translation_progress: number
           translation_updated_at: string
+          twitch: string | null
           twitter: string | null
           updated_at: string
           uplay_archive_file_list: Json | null
@@ -3859,6 +4117,20 @@ export type Database = {
           isOneToOne: false
           isSetofReturn: true
         }
+      }
+      get_games_statistics: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          ai: number
+          completed: number
+          fully_translated: number
+          in_progress: number
+          planned: number
+          tech_improvement: number
+          total: number
+          with_textures: number
+          with_voice: number
+        }[]
       }
       get_home_picks: {
         Args: Record<PropertyKey, never>
@@ -4057,6 +4329,10 @@ export type Database = {
             }
             Returns: undefined
           }
+      ingest_ad_events: {
+        Args: { p_events: Json; p_machine_hash: string }
+        Returns: number
+      }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_admin_or_moderator: {
         Args: Record<PropertyKey, never>
@@ -4299,6 +4575,34 @@ export type Database = {
         Returns: number
       }
       translation_stats_due_day: { Args: { p_now: string }; Returns: string }
+      upsert_ad_placement: {
+        Args: {
+          p_actor_email: string
+          p_actor_id: string
+          p_enabled: boolean
+          p_placement: Database["public"]["Enums"]["banner_placement"]
+          p_rollout_percent: number
+          p_source_mode: string
+          p_test_machine_ids: string[]
+          p_type: Database["public"]["Enums"]["banner_type"]
+        }
+        Returns: {
+          enabled: boolean
+          placement: Database["public"]["Enums"]["banner_placement"]
+          rollout_percent: number
+          source_mode: string
+          test_machine_ids: string[]
+          type: Database["public"]["Enums"]["banner_type"]
+          updated_at: string
+          updated_by: string | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "ad_placements"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       validate_install_paths: { Args: { paths: Json }; Returns: boolean }
       watch_cron_failures: {
         Args: Record<PropertyKey, never>
@@ -4323,6 +4627,7 @@ export type Database = {
         | "xbox"
         | "uplay"
         | "ea"
+        | "battlenet"
       notification_type:
         | "news"
         | "feedback"
@@ -4501,6 +4806,7 @@ export const Constants = {
         "xbox",
         "uplay",
         "ea",
+        "battlenet",
       ],
       notification_type: [
         "news",

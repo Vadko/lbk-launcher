@@ -1175,6 +1175,28 @@ const migrations: Migration[] = [
       }
     },
   },
+  {
+    name: 'add_battlenet_store_columns',
+    up: (db) => {
+      [
+        'battlenet_archive_hash',
+        'battlenet_archive_path',
+        'battlenet_archive_size',
+        'battlenet_store_url',
+      ].forEach((column) =>
+        addColumnIfMissing(db, column, `ALTER TABLE games ADD COLUMN ${column} TEXT;`)
+      );
+    },
+  },
+  {
+    name: 'resync_for_battlenet_store',
+    up: (db) =>
+      forceResyncOnce(
+        db,
+        'resync_for_battlenet_store',
+        'migration_resync_battlenet_store_done'
+      ),
+  },
 ];
 
 /**

@@ -1,6 +1,6 @@
 {
   "name": "lbk-launcher",
-  "version": "2.25.2",
+  "version": "2.26.0",
   "description": "Інсталятор українізаторів відеоігор",
   "author": {
     "name": "LBK Team",
@@ -8,13 +8,13 @@
   },
   "license": "GPL-3.0-or-later",
   "main": "out/main/index.js",
-  "packageManager": "pnpm@11.4.0",
+  "packageManager": "pnpm@12.28.0",
   "engines": {
     "node": ">=24.22.1"
   },
   "volta": {
     "node": "24.22.1",
-    "pnpm": "11.4.0"
+    "pnpm": "12.28.0"
   },
   "scripts": {
     "dev": "install-electron && pnpm prebuild && electron-vite dev",
@@ -88,6 +88,7 @@
     "p-memoize": "8.0.0",
     "p-timeout": "7.0.2",
     "p-wait-for": "6.0.0",
+    "pbf": "5.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "17.0.18",
