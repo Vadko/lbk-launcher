@@ -3,6 +3,7 @@ import { app, ipcMain } from 'electron';
 import { errorMessage } from '@/shared/errors';
 import { t } from '@/shared/i18n/i18n';
 import type { Game, GetGamesParams, SortOrderType } from '../../shared/types';
+import { type AdEventType, joinRolloutArm, queueAdEvent } from '../ad-events';
 import {
   fetchGames,
   fetchGamesByIds,
@@ -17,6 +18,7 @@ import {
   fetchGlobalBanner,
   type GameBannersResult,
   type ImpressionType,
+  NO_BANNER,
   recordBannerImpression,
 } from '../db/banners-api';
 import { notifyCountersUpdated } from '../db/counters-updated';
@@ -610,12 +612,12 @@ export function setupGamesHandlers(): void {
         gameSlug,
         machineId: getMachineId() || undefined,
       });
-      return {
-        banner: result.banner && toBannerData(result.banner),
-        isKuli: result.isKuli,
-      };
+      if (result.rolloutArm) {
+        joinRolloutArm(result.rolloutArm);
+      }
+      return { ...result, banner: result.banner && toBannerData(result.banner) };
     },
-    () => ({ banner: null, isKuli: false })
+    () => NO_BANNER
   );
 
   // Placement banners, viewed or clicked
@@ -630,5 +632,11 @@ export function setupGamesHandlers(): void {
       return true;
     },
     () => false
+  );
+
+  handleOr(
+    'record-ad-event',
+    (serveId: string, type: AdEventType) => queueAdEvent(serveId, type),
+    () => undefined
   );
 }

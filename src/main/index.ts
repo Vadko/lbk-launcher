@@ -109,6 +109,7 @@ if (isRunningUnderWine()) {
 }
 
 import { startAchievements } from './achievements';
+import { currentRolloutArm, flushAdEvents } from './ad-events';
 import { appEvents } from './app-events';
 import { checkForUpdates, setupAutoUpdater, stopUpdateCheck } from './auto-updater';
 import { setupChangelogHandlers } from './changelog';
@@ -488,7 +489,8 @@ if (!gotTheLock) {
       }
 
       try {
-        await trackSessionEnd();
+        await flushAdEvents();
+        await trackSessionEnd(currentRolloutArm());
       } catch (err) {
         console.error('[Main] Failed to track session end:', err);
       }

@@ -812,6 +812,9 @@ export const pl = {
     noGamesText:
       'Ojej… Nie znaleźliśmy żadnych zainstalowanych gier z dostępnymi lokalizacjami.<br/>Upewnij się, że masz co najmniej jedną grę z naszego katalogu w Steam, GOG, Epic Games Store, Ubisoft Connect, EA App lub Battle.net. Możesz też otworzyć menu filtrów, aby przeglądać gry, których jeszcze nie zainstalowano.',
   },
+  adPlacement: {
+    label: 'Reklama',
+  },
   kuliPlacement: {
     supported: 'Lokalizacja dostępna dzięki wsparciu KULI',
     beFirst: 'Zagraj z lokalizacją <b>jako pierwszy</b>!',
