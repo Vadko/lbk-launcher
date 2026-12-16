@@ -1,4 +1,5 @@
 import { t } from '@/shared/i18n/i18n';
+import { isResizeObserverNotice } from './isResizeObserverNotice';
 
 /**
  * Global error handlers for uncaught errors and unhandled promise rejections
@@ -303,6 +304,11 @@ function showErrorScreen(title: string, message: string, stack?: string): void {
 export function initGlobalErrorHandlers(): void {
   // Handle uncaught errors
   window.addEventListener('error', (event) => {
+    if (isResizeObserverNotice(event)) {
+      event.preventDefault();
+      return;
+    }
+
     console.error('[GlobalErrorHandler] Uncaught error:', event.error);
 
     showErrorScreen(
