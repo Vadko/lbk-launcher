@@ -36,6 +36,11 @@ export const SPECIAL_TRANSLATORS: SpecialTranslator[] = [
     team: 'Little Bit',
     role: 'launcherTeam',
   },
+  {
+    name: 'LBK Publishing',
+    team: 'LBK Publishing',
+    role: 'launcherTeam',
+  },
 ];
 
 // Get all team names for matching
