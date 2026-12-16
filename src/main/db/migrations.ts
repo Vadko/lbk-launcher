@@ -1197,6 +1197,23 @@ const migrations: Migration[] = [
         'migration_resync_battlenet_store_done'
       ),
   },
+  {
+    name: 'add_threads_twitch_columns',
+    up: (db) => {
+      ['threads', 'twitch'].forEach((column) =>
+        addColumnIfMissing(db, column, `ALTER TABLE games ADD COLUMN ${column} TEXT;`)
+      );
+    },
+  },
+  {
+    name: 'resync_for_threads_twitch',
+    up: (db) =>
+      forceResyncOnce(
+        db,
+        'resync_for_threads_twitch',
+        'migration_resync_threads_twitch_done'
+      ),
+  },
 ];
 
 /**

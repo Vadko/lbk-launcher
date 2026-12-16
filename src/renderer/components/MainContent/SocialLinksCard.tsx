@@ -11,6 +11,8 @@ import {
   GOGIcon,
   PatreonIcon,
   SteamIcon,
+  ThreadsIcon,
+  TwitchIcon,
   UbisoftIcon,
   XboxIcon,
   XIcon,
@@ -193,7 +195,7 @@ function describeWebsite(url: string): SocialLinkProps {
 }
 
 export function SocialLinksCard({ game }: SocialLinksCardProps) {
-  const { website, telegram, discord, twitter, youtube } = game;
+  const { website, telegram, discord, twitter, youtube, threads, twitch } = game;
   const links = [
     website && describeWebsite(website),
     telegram && {
@@ -214,11 +216,23 @@ export function SocialLinksCard({ game }: SocialLinksCardProps) {
       open: () => window.electronAPI.openExternal(twitter),
       color: 'text-black',
     },
+    threads && {
+      icon: <ThreadsIcon size={18} />,
+      label: 'Threads',
+      open: () => window.electronAPI.openExternal(threads),
+      color: 'text-text-main',
+    },
     youtube && {
       icon: <YouTubeIcon size={18} />,
       label: 'YouTube',
       open: () => window.electronAPI.openExternal(youtube),
       color: 'text-[#FF0000]',
+    },
+    twitch && {
+      icon: <TwitchIcon size={18} />,
+      label: 'Twitch',
+      open: () => window.electronAPI.openExternal(twitch),
+      color: 'text-[#9146FF]',
     },
   ].filter(Boolean) as SocialLinkProps[];
 
