@@ -134,9 +134,17 @@ describe('GOG registry', () => {
     const gog = await import('./gog');
     expect(gog.getInstalledGOGGamePaths()).toEqual(['Unreal Gold']);
     expect(gog.findGOGGame('Unreal Gold')).toBe('/games/Unreal Gold');
+    expect(gog.getGogLibrary()).toEqual(['Unreal Gold']);
     expect(gog.findGOGGame('Dlc')).toBeNull();
     // Galaxy starts only games from its own database
     expect(gog.getGOGGameId('/games/Unreal Gold')).toBeNull();
+  });
+
+  it('lists a game under its catalog title, as a Galaxy one', async () => {
+    game('1', { gameName: 'Darksiders II Deathinitive Edition', path: '/games/DS2' });
+
+    const { getGogLibrary } = await import('./gog');
+    expect(getGogLibrary()).toEqual(['Darksiders 2: Deathinitive edition']);
   });
 
   it.each([

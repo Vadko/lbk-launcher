@@ -475,12 +475,15 @@ export function getGogLibrary(): string[] {
   }
 
   // Windows/macOS: Use native GOG Galaxy detection
-  const result = getAllGamesFromGalaxyDB();
+  const offlineTitles = getGogGamesMissingFromGalaxy(getInstalledGamesFromGalaxyDB()).map(
+    (game) => getCleanTitle(game.title)
+  );
+  const result = [...new Set([...getAllGamesFromGalaxyDB(), ...offlineTitles])];
 
   if (result.length > 0) {
     logIfChanged(
       'gog-library',
-      `[GOG] Found ${result.length} games in GOG Galaxy DB: ${result.join(', ')}`
+      `[GOG] Found ${result.length} games in GOG library: ${result.join(', ')}`
     );
   }
 
