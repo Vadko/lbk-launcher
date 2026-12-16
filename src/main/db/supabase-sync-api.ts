@@ -55,6 +55,8 @@ const GAME_SELECT_COLUMNS = [
   'telegram',
   'youtube',
   'twitter',
+  'threads',
+  'twitch',
   'website',
   'discord',
   'is_adult',
