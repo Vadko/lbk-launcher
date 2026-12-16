@@ -104,14 +104,14 @@ export type Database = {
           context_game_id: string | null
           duration_ms: number | null
           id: string
-          machine_hash: string
+          machine_hash: string | null
           os: string | null
           outcome: string
           placement: Database["public"]["Enums"]["banner_placement"]
           rollout_arm: string | null
           served_at: string
           source: string
-          type: Database["public"]["Enums"]["banner_type"]
+          type: Database["public"]["Enums"]["banner_type"] | null
         }
         ComputedFields: never
         Insert: {
@@ -120,14 +120,14 @@ export type Database = {
           context_game_id?: string | null
           duration_ms?: number | null
           id: string
-          machine_hash: string
+          machine_hash?: string | null
           os?: string | null
           outcome: string
           placement: Database["public"]["Enums"]["banner_placement"]
           rollout_arm?: string | null
           served_at?: string
           source: string
-          type: Database["public"]["Enums"]["banner_type"]
+          type?: Database["public"]["Enums"]["banner_type"] | null
         }
         Update: {
           app_version?: string | null
@@ -135,14 +135,14 @@ export type Database = {
           context_game_id?: string | null
           duration_ms?: number | null
           id?: string
-          machine_hash?: string
+          machine_hash?: string | null
           os?: string | null
           outcome?: string
           placement?: Database["public"]["Enums"]["banner_placement"]
           rollout_arm?: string | null
           served_at?: string
           source?: string
-          type?: Database["public"]["Enums"]["banner_type"]
+          type?: Database["public"]["Enums"]["banner_type"] | null
         }
         Relationships: [
           {
@@ -3897,7 +3897,7 @@ export type Database = {
           day: string
           disabled: number
           filled: number
-          is_slot_total: boolean
+          is_placement_total: boolean
           machines: number
           no_fill: number
           out_of_rollout: number

@@ -166,6 +166,8 @@ class DatabaseManager {
         translation_progress INTEGER NOT NULL DEFAULT 0,
         translation_updated_at TEXT,
         twitter TEXT,
+        threads TEXT,
+        twitch TEXT,
         updated_at TEXT NOT NULL,
         version TEXT,
         video_url TEXT,
