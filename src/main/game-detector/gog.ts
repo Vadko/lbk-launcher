@@ -7,10 +7,9 @@ import Database from 'better-sqlite3';
 import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { HKEY } from 'registry-js';
 import { isLinux, isMacOS, isWindows } from '../utils/platform';
-import { getRegistryString } from '../utils/registry';
 import { getCleanTitle } from './game-titles';
+import { getGogGamesMissingFromGalaxy } from './gog-registry';
 import { getHeroicConfigPaths } from './heroic';
 import { logIfChanged } from './log-if-changed';
 import { getLutrisGOGDirs, getLutrisGogLibrary } from './lutris';
@@ -114,6 +113,12 @@ function getInstalledGamesFromGalaxyDB(): GOGInstalledGame[] {
   return dbData;
 }
 
+/** Galaxy's games, then the ones only the registry knows */
+function getInstalledNativeGogGames(): GOGInstalledGame[] {
+  const galaxyGames = getInstalledGamesFromGalaxyDB();
+  return [...galaxyGames, ...getGogGamesMissingFromGalaxy(galaxyGames)];
+}
+
 /**
  * Get all games from GOG Galaxy SQLite database
  */
@@ -160,41 +165,6 @@ function getAllGamesFromGalaxyDB(): string[] {
     .filter((g) => g.title != null)
     .map((g) => getCleanTitle(g.title!.trim()))
     .filter((t) => t);
-}
-
-/**
- * Get GOG Galaxy client executable path
- */
-export function getGOGGalaxyClientPath(): string | null {
-  try {
-    if (isWindows()) {
-      const clientDir = getRegistryString(
-        HKEY.HKEY_LOCAL_MACHINE,
-        'SOFTWARE\\WOW6432Node\\GOG.com\\GalaxyClient\\paths',
-        'client'
-      );
-      const clientPath = clientDir ? path.join(clientDir, 'GalaxyClient.exe') : null;
-      if (clientPath && fs.existsSync(clientPath)) {
-        return clientPath;
-      }
-      const defaultPath = 'C:\\Program Files (x86)\\GOG Galaxy\\GalaxyClient.exe';
-      if (fs.existsSync(defaultPath)) {
-        return defaultPath;
-      }
-    } else if (isMacOS()) {
-      const appPath = path.join(
-        '/Applications/GOG Galaxy.app/Contents/MacOS/GOG Galaxy',
-        'GalaxyClient.exe'
-      );
-      if (fs.existsSync(appPath)) {
-        return appPath;
-      }
-    }
-  } catch (error) {
-    console.error('[GOG] Error detecting Galaxy client path:', error);
-  }
-
-  return null;
 }
 
 /**
@@ -412,7 +382,7 @@ export function getInstalledGOGGamePaths(): string[] {
     }
     // Windows/macOS
     else {
-      const installedGames = getInstalledGamesFromGalaxyDB();
+      const installedGames = getInstalledNativeGogGames();
       for (const game of installedGames) {
         if (game.installationPath) {
           paths.push(path.basename(game.installationPath));
@@ -464,11 +434,14 @@ function getAllInstalledGOGGames(heroicGames: HeroicGogGame[]): Map<string, stri
   }
   // Windows/macOS: Use native GOG Galaxy detection
   else if (isWindows() || isMacOS()) {
-    const installedGames = getInstalledGamesFromGalaxyDB();
+    const installedGames = getInstalledNativeGogGames();
 
     for (const game of installedGames) {
       if (game.title && game.installationPath && fs.existsSync(game.installationPath)) {
-        gamesMap.set(getCleanTitle(game.title).toLowerCase(), game.installationPath);
+        const title = getCleanTitle(game.title).toLowerCase();
+        if (!gamesMap.has(title)) {
+          gamesMap.set(title, game.installationPath);
+        }
       }
     }
   }

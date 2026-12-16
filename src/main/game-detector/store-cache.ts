@@ -17,6 +17,7 @@ import {
   getInstalledGOGGamePaths,
   getGogLibrary as probeGogLibrary,
 } from './gog';
+import { getGogRegistryIds } from './gog-registry';
 import { getHeroicConfigPaths, getHeroicGamePaths } from './heroic';
 import { getLutrisDBCandidatePaths } from './lutris';
 import { getInstalledRockstarGamePaths } from './rockstar';
@@ -78,6 +79,7 @@ function gogFingerprint(): string {
   ]
     .map(fileStamp)
     .concat(getHeroicGamePaths().map(dirStamp))
+    .concat(getGogRegistryIds())
     .join(';');
 }
 
