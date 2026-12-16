@@ -34,7 +34,7 @@ import {
 import { getBattleNetProduct } from '../game-detector/battlenet';
 import { isEglInstall } from '../game-detector/egl-v2';
 import { getEpicAppName } from '../game-detector/epic';
-import { getGOGGalaxyClientPath, getGOGGameId } from '../game-detector/gog';
+import { getGOGGameId } from '../game-detector/gog';
 import { syncKurinGames } from '../game-detector/kurin';
 import { getLutrisSlug } from '../game-detector/lutris';
 import { getInstalledSteamAppIds, getSteamLibraryAppIds } from '../game-detector/steam';
@@ -62,6 +62,7 @@ import { launchBattleNetGame } from '../utils/battlenet-launcher';
 import { launchEglGame } from '../utils/egl-launcher';
 import { flushEglLaunchArgs } from '../utils/egl-windows-settings';
 import { launchEpicGame } from '../utils/epic-launcher';
+import { getGOGGalaxyClientPath, launchRegisteredGogGame } from '../utils/gog-launcher';
 import { launchHeroicGame } from '../utils/heroic-launcher';
 import { createTimer } from '../utils/logger';
 import { getPlatform, isLinux } from '../utils/platform';
@@ -546,6 +547,10 @@ export function setupGamesHandlers(): void {
           console.warn(
             '[LaunchGame] GOG Galaxy client or game ID not found, falling back to direct launch'
           );
+        }
+
+        if (await launchRegisteredGogGame(gamePath.path)) {
+          return { success: true };
         }
       }
 
