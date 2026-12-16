@@ -5,8 +5,5 @@
  */
 export const GAMEPAD_CARD_STRIDE = 156;
 
-/**
- * Row height estimate for the vertical list: item ~76px plus an 8px gap (pb-2).
- * measureElement refines the real heights (expanded groups are taller).
- */
-export const GAME_LIST_ROW_ESTIMATE = 84;
+// The exact height of a collapsed row (74px plus pb-2): a wrong one makes the virtualizer mount rows inside its ResizeObserver callback, a ResizeObserver loop
+export const GAME_LIST_ROW_ESTIMATE = 82;
