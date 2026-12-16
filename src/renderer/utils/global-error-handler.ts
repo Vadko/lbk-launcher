@@ -305,7 +305,6 @@ export function initGlobalErrorHandlers(): void {
   // Handle uncaught errors
   window.addEventListener('error', (event) => {
     if (isResizeObserverNotice(event)) {
-      event.preventDefault();
       return;
     }
 
