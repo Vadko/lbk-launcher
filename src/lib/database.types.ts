@@ -3463,6 +3463,193 @@ export type Database = {
           },
         ]
       }
+      translation_request_likes: {
+        Row: {
+          created_at: string
+          ip_hash: string
+          machine_id: string
+          request_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          ip_hash: string
+          machine_id: string
+          request_id: string
+        }
+        Update: {
+          created_at?: string
+          ip_hash?: string
+          machine_id?: string
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_request_likes_request_id_fkey"
+            columns: ["request_id"]
+            referencedRelation: "translation_request_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_request_likes_request_id_fkey"
+            columns: ["request_id"]
+            referencedRelation: "translation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      translation_request_limits: {
+        Row: {
+          count: number
+          day: string
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          count: number
+          day: string
+          ip_hash: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          ip_hash?: string
+        }
+        Relationships: []
+      }
+      translation_request_submissions: {
+        Row: {
+          comment: string | null
+          created_at: string
+          email: string | null
+          id: string
+          request_id: string
+          source: string
+        }
+        ComputedFields: never
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          request_id: string
+          source: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          request_id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_request_submissions_request_id_fkey"
+            columns: ["request_id"]
+            referencedRelation: "translation_request_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_request_submissions_request_id_fkey"
+            columns: ["request_id"]
+            referencedRelation: "translation_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      translation_requests: {
+        Row: {
+          commission_percent: number | null
+          cover_path: string | null
+          created_at: string
+          created_by: string | null
+          game_id: string | null
+          icon_path: string | null
+          id: string
+          likes: number
+          name: string
+          name_key: string | null
+          number: number
+          requests_count: number
+          reviewed_at: string | null
+          reviewed_by: string | null
+          revision: number
+          source: string
+          status: string
+          steam_app_id: number | null
+          store_url: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          commission_percent?: number | null
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          game_id?: string | null
+          icon_path?: string | null
+          id?: string
+          likes?: number
+          name: string
+          name_key?: never
+          number?: never
+          requests_count?: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision?: number
+          source: string
+          status?: string
+          steam_app_id?: number | null
+          store_url?: string | null
+        }
+        Update: {
+          commission_percent?: number | null
+          cover_path?: string | null
+          created_at?: string
+          created_by?: string | null
+          game_id?: string | null
+          icon_path?: string | null
+          id?: string
+          likes?: number
+          name?: string
+          name_key?: never
+          number?: never
+          requests_count?: number
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          revision?: number
+          source?: string
+          status?: string
+          steam_app_id?: number | null
+          store_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_requests_created_by_fkey"
+            columns: ["created_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_requests_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_requests_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+          {
+            foreignKeyName: "translation_requests_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       translation_stats_snapshots: {
         Row: {
           day: string
@@ -3688,6 +3875,53 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: []
+      }
+      translation_request_cards: {
+        Row: {
+          commission_percent: number | null
+          cover_path: string | null
+          created_at: string | null
+          editing_progress: number | null
+          game_id: string | null
+          goal: number | null
+          icon_path: string | null
+          id: string | null
+          likes: number | null
+          name: string | null
+          number: number | null
+          public_stage: string | null
+          raised: number | null
+          requests_count: number | null
+          revision: number | null
+          source: string | null
+          stage: string | null
+          status: string | null
+          steam_app_id: number | null
+          store_url: string | null
+          translation_approved: boolean | null
+          translation_hide: boolean | null
+          translation_name: string | null
+          translation_progress: number | null
+          translation_public: boolean | null
+          translation_slug: string | null
+          translation_status: Database["public"]["Enums"]["game_status"] | null
+          translation_team: string | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "translation_requests_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_requests_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+        ]
       }
       trending_games_cache: {
         Row: {
@@ -4532,6 +4766,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      set_translation_request_like: {
+        Args: {
+          p_ip_hash: string
+          p_liked: boolean
+          p_machine_id: string
+          p_request_id: string
+        }
+        Returns: number
+      }
       show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       store_discount_lapsed: {
@@ -4541,6 +4784,26 @@ export type Database = {
       store_discount_lapses_at: {
         Args: { p_ends_at: string; p_fetched_at: string }
         Returns: string
+      }
+      submit_translation_request: {
+        Args: {
+          p_comment?: string
+          p_cover_path?: string
+          p_created_by?: string
+          p_email?: string
+          p_icon_path?: string
+          p_id?: string
+          p_name: string
+          p_source: string
+          p_steam_app_id?: number
+          p_store_url?: string
+        }
+        Returns: {
+          created: boolean
+          id: string
+          number: number
+          status: string
+        }[]
       }
       sweep_review_moderation_cron: {
         Args: Record<PropertyKey, never>
@@ -4561,6 +4824,10 @@ export type Database = {
         }[]
       }
       take_store_discount_batch: { Args: { p_limit: number }; Returns: Json }
+      take_translation_request_slot: {
+        Args: { p_ip_hash: string; p_limit: number }
+        Returns: boolean
+      }
       take_translation_stats_snapshot: {
         Args: { p_day: string }
         Returns: number
@@ -4573,6 +4840,10 @@ export type Database = {
           p_reviews: number
         }
         Returns: number
+      }
+      translation_request_name_key: {
+        Args: { p_name: string }
+        Returns: string
       }
       translation_stats_due_day: { Args: { p_now: string }; Returns: string }
       upsert_ad_placement: {
