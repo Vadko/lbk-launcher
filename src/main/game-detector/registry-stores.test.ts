@@ -121,6 +121,67 @@ describe('EA app', () => {
   });
 });
 
+describe('GOG registry', () => {
+  const game = (id: string, values: Record<string, string>, view = 'WOW6432Node\\') =>
+    setKey(`${view}GOG.com\\Games\\${id}`, values);
+
+  it('finds games installed without Galaxy and skips DLC and gone folders', async () => {
+    game('1207658924', { gameName: 'Unreal Gold', path: '/games/Unreal Gold\\' });
+    game('1207658924', { gameName: 'Unreal Gold', path: '/games/Unreal Gold' }, '');
+    game('1', { gameName: 'DLC', path: '/games/Dlc', dependsOn: '1207658924' });
+    game('2', { gameName: 'Gone', path: '/gone/Gone' });
+
+    const gog = await import('./gog');
+    expect(gog.getInstalledGOGGamePaths()).toEqual(['Unreal Gold']);
+    expect(gog.findGOGGame('Unreal Gold')).toBe('/games/Unreal Gold');
+    expect(gog.getGogLibrary()).toEqual(['Unreal Gold']);
+    expect(gog.findGOGGame('Dlc')).toBeNull();
+    // Galaxy starts only games from its own database
+    expect(gog.getGOGGameId('/games/Unreal Gold')).toBeNull();
+  });
+
+  it('lists a game under its catalog title, as a Galaxy one', async () => {
+    game('1', { gameName: 'Darksiders II Deathinitive Edition', path: '/games/DS2' });
+
+    const { getGogLibrary } = await import('./gog');
+    expect(getGogLibrary()).toEqual(['Darksiders 2: Deathinitive edition']);
+  });
+
+  it.each([
+    ['another game', { productId: 2, installationPath: '/games/Other' }, ['Unreal']],
+    ['the same id', { productId: 1, installationPath: '/games/Moved' }, []],
+    ['the same folder', { productId: 2, installationPath: '/games/unreal' }, []],
+    ['the same id, folder gone', { productId: 1, installationPath: '/gone' }, ['Unreal']],
+  ])('adds to a Galaxy that lists %s', async (_name, galaxyGame, expected) => {
+    game('1', { gameName: 'Unreal', path: '/games/Unreal' });
+
+    const { getGogGamesMissingFromGalaxy } = await import('./gog-registry');
+    expect(getGogGamesMissingFromGalaxy([galaxyGame]).map((g) => g.title)).toEqual(
+      expected
+    );
+  });
+
+  it('reads what a launch without Galaxy needs', async () => {
+    game('1', {
+      path: '/games/Theme Hospital',
+      exe: '/games/Theme Hospital/DOSBOX/DOSBox.exe',
+      launchParam: '-conf "..\\dosbox hospital.conf" -noconsole',
+      workingDir: '/games/Theme Hospital/DOSBOX',
+    });
+
+    const { findGogRegistryGame } = await import('./gog-registry');
+    expect(findGogRegistryGame('/games/theme hospital')).toEqual({
+      productId: 1,
+      title: 'Theme Hospital',
+      installationPath: '/games/Theme Hospital',
+      exe: '/games/Theme Hospital/DOSBOX/DOSBox.exe',
+      launchParam: '-conf "..\\dosbox hospital.conf" -noconsole',
+      workingDir: '/games/Theme Hospital/DOSBOX',
+    });
+    expect(findGogRegistryGame('/games/Other')).toBeNull();
+  });
+});
+
 describe('Battle.net', () => {
   const uninstallKey = (name: string) =>
     `WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${name}`;

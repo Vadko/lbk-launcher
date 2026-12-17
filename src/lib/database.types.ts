@@ -3523,8 +3523,11 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          name: string | null
           request_id: string
           source: string
+          steam_app_id: number | null
+          store_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3532,16 +3535,22 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          name?: string | null
           request_id: string
           source: string
+          steam_app_id?: number | null
+          store_url?: string | null
         }
         Update: {
           comment?: string | null
           created_at?: string
           email?: string | null
           id?: string
+          name?: string | null
           request_id?: string
           source?: string
+          steam_app_id?: number | null
+          store_url?: string | null
         }
         Relationships: [
           {
@@ -3564,11 +3573,14 @@ export type Database = {
           cover_path: string | null
           created_at: string
           created_by: string | null
+          first_name_key: string | null
           game_id: string | null
           icon_path: string | null
           id: string
           likes: number
+          link_key: string | null
           name: string
+          name_fts: unknown
           name_key: string | null
           number: number
           requests_count: number
@@ -3586,11 +3598,14 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          first_name_key?: string | null
           game_id?: string | null
           icon_path?: string | null
           id?: string
           likes?: number
+          link_key?: never
           name: string
+          name_fts?: never
           name_key?: never
           number?: never
           requests_count?: number
@@ -3607,11 +3622,14 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          first_name_key?: string | null
           game_id?: string | null
           icon_path?: string | null
           id?: string
           likes?: number
+          link_key?: never
           name?: string
+          name_fts?: never
           name_key?: never
           number?: never
           requests_count?: number
@@ -3888,9 +3906,11 @@ export type Database = {
           id: string | null
           likes: number | null
           name: string | null
+          name_fts: unknown
           number: number | null
           public_stage: string | null
           raised: number | null
+          requests_after_rejection: number | null
           requests_count: number | null
           revision: number | null
           source: string | null
@@ -4707,6 +4727,19 @@ export type Database = {
           name: string
         }[]
       }
+      search_translation_request_ids: {
+        Args: {
+          p_limit?: number
+          p_public?: boolean
+          p_query: string
+          p_query_translit?: string
+          p_stage?: string
+        }
+        Returns: {
+          id: string
+          score: number
+        }[]
+      }
       send_review_event: {
         Args: { p_event: string; p_machine_id: string; p_payload: Json }
         Returns: undefined
@@ -4841,6 +4874,7 @@ export type Database = {
         }
         Returns: number
       }
+      translation_request_link_key: { Args: { p_url: string }; Returns: string }
       translation_request_name_key: {
         Args: { p_name: string }
         Returns: string

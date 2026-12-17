@@ -90,7 +90,8 @@ export async function launchGameExecutable(gamePath: string): Promise<void> {
 
     // Common executable patterns for Windows
     const windowsExecutablePatterns = [
-      /\.exe$/i, // Windows executables
+      // Inno Setup, GOG's installer included, leaves unins000.exe next to the game
+      /^(?!unins\d+\.exe$).*\.exe$/i,
     ];
 
     // macOS app bundles
