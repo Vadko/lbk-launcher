@@ -1,12 +1,29 @@
 import { t } from '@/shared/i18n/i18n';
-import { ManualSelectionError, NetworkError, RateLimitError } from './errors';
+import {
+  CancelledByPlayerError,
+  ManualSelectionError,
+  NetworkError,
+  RateLimitError,
+} from './errors';
 
 /**
  * Translate low-level install errors into Ukrainian user-facing messages.
  * Pass-through for typed errors (ManualSelectionError, RateLimitError,
  * NetworkError) that already carry structured info the renderer handles.
  */
+// console.error becomes a Sentry event, so a cancel or the player's lost connection is logged below that
+function logOutcome(error: unknown): void {
+  if (error instanceof CancelledByPlayerError) {
+    console.log('[Installer] Installation stopped by the player:', error.message);
+  } else if (error instanceof NetworkError && error.offline) {
+    console.warn('[Installer] Installation stopped, the network is gone:', error.message);
+  } else {
+    console.error('[Installer] Installation error:', error);
+  }
+}
+
 export function handleInstallationError(error: unknown): never {
+  logOutcome(error);
   if (
     error instanceof ManualSelectionError ||
     error instanceof RateLimitError ||

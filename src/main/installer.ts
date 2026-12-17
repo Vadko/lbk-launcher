@@ -25,18 +25,23 @@ import {
 } from './achievements/install';
 import { detectGamePath, getFirstAvailableGamePath } from './game-detector';
 import { refreshXboxRootsForGame } from './game-detector/xbox';
-import { backupFiles } from './installer/backup';
+import { backupOriginals } from './installer/backup';
 import { readInstallationInfo, saveInstallationInfo } from './installer/cache';
 import { checkDiskSpace } from './installer/disk';
 import { downloadAndExtractArchive } from './installer/download-and-extract';
 import { droppedFiles, revertDroppedFiles } from './installer/dropped-files';
 import { applyEglIntegration } from './installer/egl-integration';
 import { handleInstallationError } from './installer/error-handler';
-import { ManualSelectionError, PausedSignal } from './installer/errors';
+import {
+  CancelledByPlayerError,
+  ManualSelectionError,
+  PausedSignal,
+} from './installer/errors';
 import { isExecutableInstaller } from './installer/executable';
 import { cleanupDownloadDir, copyDirectory, getAllFiles } from './installer/files';
 import {
   keepInstalledText,
+  recordedFiles,
   withAchievementsComponent,
   withComponentChoices,
   withSteamArtworkChoice,
@@ -537,7 +542,7 @@ export async function installTranslation(
               ...installationInfo,
               hasInstallError: true,
             });
-            throw new Error(t('installSteps.runDeclined', { context }));
+            throw new CancelledByPlayerError(t('installSteps.runDeclined', { context }));
           }
           try {
             await runInstaller(
@@ -601,12 +606,15 @@ export async function installTranslation(
 
       if (createBackup) {
         onStatus?.({ message: t('installSteps.backingUp'), phase: 'install' });
-        await backupFiles(
-          extractDir,
-          fullTargetPath,
-          undefined,
-          additionalPath,
-          gamePath.path
+        await backupOriginals(
+          gamePath.path,
+          prefixPaths(installedFiles),
+          // Only a record that kept backups vouches its files are no originals: without one, a game update may have put an original back
+          new Set(
+            existingInfo?.hasBackup === false
+              ? []
+              : recordedFiles(existingInfo).map((file) => path.normalize(file))
+          )
         );
       }
 
@@ -666,7 +674,6 @@ export async function installTranslation(
       console.log('[Installer] Installation paused by user');
       throw new PausedSignal();
     }
-    console.error('[Installer] Installation error:', error);
     handleInstallationError(error);
   }
 }

@@ -59,70 +59,38 @@ async function setHiddenAttribute(dirPath: string): Promise<void> {
   }
 }
 
-/**
- * Backup files that will be overwritten to a hidden .littlebit-backup directory
- * This keeps backups separate from game files to prevent detection issues
- */
-export async function backupFiles(
-  sourceDir: string,
-  targetDir: string,
-  backupDir?: string,
-  relativePath = '',
-  backupRootTarget?: string
+// Copies the originals the install will overwrite into the hidden .lbk-backup at the game root, once each
+export async function backupOriginals(
+  gamePath: string,
+  files: readonly string[],
+  ours: ReadonlySet<string>
 ): Promise<void> {
   try {
-    // `backupRootTarget` anchors `.lbk-backup` at the game root even when files
-    // go into a subfolder, so uninstall can find it.
-    const rootBackupDir = backupDir || findBackupDir(backupRootTarget ?? targetDir);
-
-    if (!backupDir) {
-      // First call - create backup directory if needed
-      if (!fs.existsSync(rootBackupDir)) {
-        await fs.promises.mkdir(rootBackupDir, { recursive: true });
-        await setHiddenAttribute(rootBackupDir);
-      }
-    }
-
-    // Read all files from source directory (files that will be installed)
-    const entries = await readdir(sourceDir, { withFileTypes: true });
+    const backupDir = findBackupDir(gamePath);
     let backedUpCount = 0;
-
-    for (const entry of entries) {
-      const sourcePath = path.join(sourceDir, entry.name);
-      const targetPath = path.join(targetDir, entry.name);
-      const entryRelativePath = relativePath
-        ? path.join(relativePath, entry.name)
-        : entry.name;
-
-      if (entry.isDirectory()) {
-        // Recursively backup subdirectory
-        await backupFiles(sourcePath, targetPath, rootBackupDir, entryRelativePath);
-      } else {
-        // Check if file exists in target directory
-        if (fs.existsSync(targetPath)) {
-          const backupPath = path.join(rootBackupDir, entryRelativePath);
-          const backupFileDir = path.dirname(backupPath);
-
-          // Only create backup if it doesn't exist (preserve original files)
-          if (!fs.existsSync(backupPath)) {
-            // Ensure backup subdirectory exists
-            if (!fs.existsSync(backupFileDir)) {
-              await fs.promises.mkdir(backupFileDir, { recursive: true });
-            }
-
-            await fs.promises.copyFile(targetPath, backupPath);
-            console.log(`[Backup] Backed up: ${entryRelativePath}`);
-            backedUpCount++;
-          } else {
-            console.log(`[Backup] Backup already exists, skipping: ${entryRelativePath}`);
-          }
-        }
+    for (const file of files) {
+      const target = path.join(gamePath, file);
+      // A file an earlier install wrote is ours on disk, never the game's original
+      if (
+        ours.has(path.normalize(file)) ||
+        !fs.existsSync(target) ||
+        hasBackupOf(gamePath, file, backupDir)
+      ) {
+        continue;
       }
+      if (!fs.existsSync(backupDir)) {
+        await fs.promises.mkdir(backupDir, { recursive: true });
+        await setHiddenAttribute(backupDir);
+      }
+      const backup = path.join(backupDir, file);
+      await fs.promises.mkdir(path.dirname(backup), { recursive: true });
+      await fs.promises.copyFile(target, backup);
+      console.log(`[Backup] Backed up: ${file}`);
+      backedUpCount++;
     }
-
-    if (backedUpCount > 0 && !backupDir) {
+    if (backedUpCount > 0) {
       console.log(
-        `[Backup] Backup completed: ${backedUpCount} files backed up to ${rootBackupDir}`
+        `[Backup] Backup completed: ${backedUpCount} files backed up to ${backupDir}`
       );
     }
   } catch (error) {
@@ -202,13 +170,46 @@ async function removeEmptyDirs(dir: string): Promise<void> {
   await fs.promises.rmdir(dir).catch(() => undefined);
 }
 
-export function hasBackupOf(gamePath: string, relativePath: string): boolean {
+export function hasBackupOf(
+  gamePath: string,
+  relativePath: string,
+  backupDir = findBackupDir(gamePath)
+): boolean {
   const target = path.join(gamePath, relativePath);
   return [
-    path.join(findBackupDir(gamePath), relativePath),
+    path.join(backupDir, relativePath),
     target + BACKUP_SUFFIX,
     target + KURIN_BACKUP_SUFFIX,
   ].some((backup) => fs.existsSync(backup));
+}
+
+// Older launchers kept the original beside the file as <file>_backup, Kurin as <file>.kbak
+async function restoreSidecars(targetDir: string, relativePath: string): Promise<number> {
+  const targetPath = path.join(targetDir, relativePath);
+  let restored = 0;
+  for (const [suffix, label] of [
+    [BACKUP_SUFFIX, 'legacy format'],
+    [KURIN_BACKUP_SUFFIX, 'kurin format'],
+  ]) {
+    const backupPath = targetPath + suffix;
+    if (fs.existsSync(backupPath)) {
+      await fs.promises.mkdir(path.dirname(targetPath), { recursive: true });
+      await fs.promises.copyFile(backupPath, targetPath);
+      await unlink(backupPath);
+      console.log(`[Restore] Restored: ${relativePath} (${label})`);
+      restored++;
+    }
+  }
+  return restored;
+}
+
+export async function restoreSidecarBackups(
+  targetDir: string,
+  installedFiles: readonly string[]
+): Promise<void> {
+  for (const relativePath of installedFiles) {
+    await restoreSidecars(targetDir, relativePath);
+  }
 }
 
 /**
@@ -247,37 +248,7 @@ export async function restoreBackupNew(
         }
       }
 
-      // Fall back to legacy format (file_backup suffix)
-      const legacyBackupPath = targetPath + BACKUP_SUFFIX;
-      if (fs.existsSync(legacyBackupPath)) {
-        // Ensure target directory exists (it may have been deleted during file cleanup)
-        const legacyTargetDir = path.dirname(targetPath);
-        if (!fs.existsSync(legacyTargetDir)) {
-          await fs.promises.mkdir(legacyTargetDir, { recursive: true });
-        }
-        // Restore the original file from legacy backup
-        await fs.promises.copyFile(legacyBackupPath, targetPath);
-        // Delete the backup file
-        await unlink(legacyBackupPath);
-        console.log(`[Restore] Restored: ${relativePath} (legacy format)`);
-        restoredCount++;
-      }
-
-      // Support kurin format (file_backup suffix)
-      const kurinBackupPath = targetPath + KURIN_BACKUP_SUFFIX;
-      if (fs.existsSync(kurinBackupPath)) {
-        // Ensure target directory exists (it may have been deleted during file cleanup)
-        const kurinTargetDir = path.dirname(targetPath);
-        if (!fs.existsSync(kurinTargetDir)) {
-          await fs.promises.mkdir(kurinTargetDir, { recursive: true });
-        }
-        // Restore the original file from legacy backup
-        await fs.promises.copyFile(kurinBackupPath, targetPath);
-        // Delete the backup file
-        await unlink(kurinBackupPath);
-        console.log(`[Restore] Restored: ${relativePath} (kurin format)`);
-        restoredCount++;
-      }
+      restoredCount += await restoreSidecars(targetDir, relativePath);
     }
 
     if (hasBackupDir) {

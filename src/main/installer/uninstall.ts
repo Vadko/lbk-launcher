@@ -13,6 +13,7 @@ import {
   findBackupDir,
   restoreBackupLegacy,
   restoreBackupNew,
+  restoreSidecarBackups,
 } from './backup';
 import {
   checkInstallation,
@@ -88,7 +89,9 @@ export async function uninstallTranslation(game: Game): Promise<void> {
 
     if (installInfo.hasBackup !== false) {
       if (fs.existsSync(backupDir)) {
+        // Copies only, and the folder goes once every original is back, so an uninstall that fails midway can run again
         await restoreBackupLegacy(backupDir, gamePath);
+        await restoreSidecarBackups(gamePath, allFilesToDelete);
         await deleteDirectory(backupDir);
       } else {
         await restoreBackupNew(gamePath, allFilesToDelete);

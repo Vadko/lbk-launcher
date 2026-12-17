@@ -121,7 +121,6 @@ export function setupInstallerHandlers(): void {
         if (error instanceof PausedSignal) {
           return { success: false, paused: true };
         }
-        console.error('Error installing translation:', error);
         // Return error info instead of throwing to preserve custom properties
         return {
           success: false,
