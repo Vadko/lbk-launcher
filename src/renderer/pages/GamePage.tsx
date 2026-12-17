@@ -356,7 +356,7 @@ export function GamePage() {
       // Don't abort if paused or already waiting — download is already stopped
       if (selectedGame && isInstalling && !isPaused && !isWaitingForNetwork) {
         console.log('[GamePage] Aborting download due to connection loss');
-        await window.electronAPI?.abortDownload('NETWORK_LOST');
+        await window.electronAPI?.abortDownload(selectedGame.id, 'NETWORK_LOST');
       }
     };
 

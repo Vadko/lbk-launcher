@@ -224,9 +224,10 @@ export interface InstallOptions {
 
 export interface PausedDownloadState {
   gameId: string;
-  archivePath: string;
+  // Both absent in a state paused by a launcher before 2.27
+  archivePath?: string;
   url: string;
-  urlExpiresAt: number;
+  urlExpiresAt?: number;
   outputPath: string;
   pausedAt: string;
   options: InstallOptions;

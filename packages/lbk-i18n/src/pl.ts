@@ -218,7 +218,6 @@ export const pl = {
     failedAfterRetries:
       'Nie udało się pobrać pliku po {{maxRetries}} próbach.\n\nOstatni błąd: {{error}}\n\nSprawdź połączenie z internetem i spróbuj ponownie.',
     rangeUnsupported: 'Serwer nie obsługuje wznawiania. Rozpoczynanie od nowa...',
-    fileChanged: 'Plik na serwerze uległ zmianie. Pobieranie trzeba rozpocząć od nowa',
     timeout: 'Przekroczono czas połączenia. Sprawdź połączenie z internetem.',
     failed: 'Nie udało się pobrać',
     httpError: 'Nie udało się pobrać: HTTP {{statusCode}} {{statusMessage}}',

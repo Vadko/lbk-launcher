@@ -217,7 +217,6 @@ export const en = {
     failedAfterRetries:
       'Could not download the file after {{maxRetries}} attempts.\n\nLast error: {{error}}\n\nCheck your internet connection and try again.',
     rangeUnsupported: 'The server does not support resuming. Restarting...',
-    fileChanged: 'The file on the server has changed. The download needs to restart',
     timeout: 'Connection timed out. Check your internet connection.',
     failed: 'Download failed',
     httpError: 'Download failed: HTTP {{statusCode}} {{statusMessage}}',

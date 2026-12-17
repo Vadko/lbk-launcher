@@ -13,10 +13,10 @@ import { extractArchive } from './archive';
 import {
   clearPausedDownloadState,
   downloadFile,
+  endDownload,
   getPartialFilePath,
   getPausedDownloadState,
-  setCurrentDownloadState,
-  setDownloadAbortController,
+  startDownload,
 } from './download';
 import { RateLimitError } from './errors';
 import { getAllFiles } from './files';
@@ -52,15 +52,17 @@ interface DownloadLink {
 const LINK_EXPIRY_MARGIN_MS = 5 * 60 * 1000;
 
 // The server counts each link to a large archive against a daily limit, so a resumed install keeps the one it has.
-function takePausedLink(gameId: string, archivePath: string): DownloadLink | null {
+// The saved state stays until the download completes, so a retry after a network failure keeps it too.
+function pausedLink(gameId: string, archivePath: string): DownloadLink | null {
   const paused = getPausedDownloadState(gameId);
-  if (!paused) {
+  if (!paused?.archivePath || paused.urlExpiresAt === undefined) {
+    // Paused by an older launcher: the .part goes on with a new link, and the hash check catches another archive
     return null;
   }
-  clearPausedDownloadState(gameId);
   if (paused.archivePath !== archivePath) {
     // A newer version came out during the pause, and its bytes must not continue the old archive
     fs.rmSync(getPartialFilePath(paused.outputPath), { force: true });
+    clearPausedDownloadState(gameId);
     return null;
   }
   return paused.urlExpiresAt - Date.now() > LINK_EXPIRY_MARGIN_MS
@@ -115,9 +117,12 @@ export async function downloadAndExtractArchive(
   const archiveExt = path.extname(archivePath) || '.zip';
   const archiveFilePath = path.join(downloadDir, `${game.id}_${type}${archiveExt}`);
 
-  onStatus?.({ message: t('archiveDownload.fetchingUrl'), phase: 'download' });
+  const saved = type === 'text' ? pausedLink(game.id, archivePath) : null;
+  if (!saved) {
+    onStatus?.({ message: t('archiveDownload.fetchingUrl'), phase: 'download' });
+  }
   const link =
-    (type === 'text' && takePausedLink(game.id, archivePath)) ||
+    saved ??
     (await requestLink({
       gameId: game.id,
       archivePath,
@@ -125,22 +130,20 @@ export async function downloadAndExtractArchive(
       isFirstSession,
     }));
 
-  const abortController = new AbortController();
-  setDownloadAbortController(abortController);
-
   // Pause tracking is only relevant for the main text archive.
-  if (downloadContext && type === 'text') {
-    setCurrentDownloadState({
-      gameId: game.id,
-      archivePath,
-      url: link.url,
-      urlExpiresAt: link.expiresAt,
-      outputPath: archiveFilePath,
-      options: downloadContext.options,
-      customGamePath: downloadContext.customGamePath,
-    });
-  }
-
+  const resumable =
+    downloadContext && type === 'text'
+      ? {
+          gameId: game.id,
+          archivePath,
+          url: link.url,
+          urlExpiresAt: link.expiresAt,
+          outputPath: archiveFilePath,
+          options: downloadContext.options,
+          customGamePath: downloadContext.customGamePath,
+        }
+      : null;
+  const controller = startDownload(game.id, resumable);
   try {
     await downloadFile(
       link.url,
@@ -148,13 +151,13 @@ export async function downloadAndExtractArchive(
       onDownloadProgress,
       onStatus,
       3,
-      abortController.signal
+      controller.signal
     );
   } finally {
-    setDownloadAbortController(null);
-    if (downloadContext && type === 'text') {
-      setCurrentDownloadState(null);
-    }
+    endDownload(game.id, controller);
+  }
+  if (type === 'text') {
+    clearPausedDownloadState(game.id);
   }
 
   if (archiveHash) {
