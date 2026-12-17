@@ -139,6 +139,7 @@ import { setupLikesHandlers } from './ipc/likes';
 import { setupLinksHandlers } from './ipc/links';
 import { setupPluginHostHandlers } from './ipc/plugin-host';
 import { setupTgNewsHandlers } from './ipc/tg-news';
+import { setupTranslationRequestsHandlers } from './ipc/translation-requests';
 import { initTray, setupWindowControls } from './ipc/window-controls';
 import { setupWineHandlers } from './ipc/wine';
 import { startLanguage } from './language';
@@ -252,6 +253,7 @@ if (!gotTheLock) {
   setupLikesHandlers();
   setupLinksHandlers();
   setupGameReviewsHandlers();
+  setupTranslationRequestsHandlers();
   setupAutoUpdater();
   setupChangelogHandlers();
   setupPluginHostHandlers();

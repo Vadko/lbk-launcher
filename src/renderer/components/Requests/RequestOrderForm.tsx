@@ -9,6 +9,7 @@ const HOW_IT_WORKS = ['funding', 'free', 'exists'] as const;
 interface RequestOrderFormProps {
   id: string;
   draft: OrderDraft;
+  error: string | null;
   onChange: (draft: OrderDraft) => void;
   onSubmit: () => void;
 }
@@ -16,6 +17,7 @@ interface RequestOrderFormProps {
 export function RequestOrderForm({
   id,
   draft,
+  error,
   onChange,
   onSubmit,
 }: RequestOrderFormProps) {
@@ -34,6 +36,7 @@ export function RequestOrderForm({
           onChange={(gameName) => onChange({ ...draft, gameName })}
           placeholder={t('translationRequests.orderModal.gameNamePlaceholder')}
           icon={<SearchIcon size={20} className="text-text-muted" />}
+          maxLength={200}
           required
           autoFocus
           data-gamepad-modal-item
@@ -46,6 +49,7 @@ export function RequestOrderForm({
           value={draft.storeUrl}
           onChange={(storeUrl) => onChange({ ...draft, storeUrl })}
           placeholder="https://store.steampowered.com/app/…"
+          maxLength={500}
           icon={<LinkIcon size={20} className="text-text-muted" />}
           data-gamepad-modal-item
         />
@@ -60,6 +64,7 @@ export function RequestOrderForm({
           value={draft.email}
           onChange={(email) => onChange({ ...draft, email })}
           placeholder="you@example.com"
+          maxLength={254}
           data-gamepad-modal-item
         />
       </RequestOrderField>
@@ -75,6 +80,12 @@ export function RequestOrderForm({
           ))}
         </ul>
       </div>
+
+      {error && (
+        <p role="alert" className="text-sm text-red-400">
+          {error}
+        </p>
+      )}
     </form>
   );
 }

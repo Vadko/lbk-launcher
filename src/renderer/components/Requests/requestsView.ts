@@ -1,47 +1,31 @@
-import type { TranslationRequest, TranslationRequestStatus } from './translationRequest';
+import type {
+  RequestStage,
+  RequestStats,
+  RequestsSort,
+} from '@/shared/translation-requests-types';
 
-export type RequestsTab = 'all' | TranslationRequestStatus;
-export type RequestsSort = 'votes' | 'newest';
+export type RequestsTab = 'all' | RequestStage;
 
 export const REQUESTS_TABS: readonly RequestsTab[] = [
   'all',
   'fundraising',
   'queued',
-  'in-work',
+  'in_progress',
+  'done',
 ];
 
-interface RequestsViewParams {
-  tab: RequestsTab;
-  query: string;
-  sort: RequestsSort;
-  votesOf: (request: TranslationRequest) => number;
-}
+export const NEXT_SORT: Record<RequestsSort, RequestsSort> = {
+  popular: 'newest',
+  newest: 'popular',
+};
 
-export function countByTab(
-  requests: readonly TranslationRequest[]
-): Record<RequestsTab, number> {
-  const count = (status: TranslationRequestStatus) =>
-    requests.filter((request) => request.status === status).length;
-  return {
-    all: requests.length,
-    fundraising: count('fundraising'),
-    queued: count('queued'),
-    'in-work': count('in-work'),
-  };
-}
-
-export function visibleRequests(
-  requests: readonly TranslationRequest[],
-  { tab, query, sort, votesOf }: RequestsViewParams
-): TranslationRequest[] {
-  const needle = query.trim().toLowerCase();
-  const compare = {
-    votes: (a: TranslationRequest, b: TranslationRequest) => votesOf(b) - votesOf(a),
-    newest: (a: TranslationRequest, b: TranslationRequest) =>
-      b.createdAt.localeCompare(a.createdAt),
-  }[sort];
-  return requests
-    .filter((request) => tab === 'all' || request.status === tab)
-    .filter((request) => !needle || request.name.toLowerCase().includes(needle))
-    .toSorted(compare);
+// Undefined while the stats have not said it, so the tab shows no number
+export function tabCount(
+  tab: RequestsTab,
+  stats: RequestStats | undefined
+): number | undefined {
+  if (!stats) {
+    return undefined;
+  }
+  return tab === 'all' ? stats.active + stats.done : stats.stages?.[tab];
 }

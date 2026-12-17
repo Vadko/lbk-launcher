@@ -1,17 +1,13 @@
-import { Trans } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
-import { perLocale } from '@/shared/i18n/locale';
 import { useResource } from '../../hooks/useResource';
 import { getGameImageUrl } from '../../utils/imageUrl';
-import { MOCK_REQUEST_STATS } from '../Requests/mockTranslationRequests';
 import { Button } from '../ui/Button';
 import { RequestCoverColumn } from './RequestCoverColumn';
+import { RequestsBannerStats } from './RequestsBannerStats';
 
 const COVER_COUNT = 6;
 const LEFT_COLUMN_COVERS = 4;
-
-const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
 
 export function TranslationRequestsBanner() {
   const navigate = useNavigate();
@@ -23,7 +19,6 @@ export function TranslationRequestsBanner() {
       id: game.id,
       url: getGameImageUrl(game.capsule_path, game.updated_at),
     }));
-  const format = numberFormat();
 
   return (
     <section className="glass-card-no-motion glass-card-gold @container overflow-hidden ">
@@ -53,30 +48,7 @@ export function TranslationRequestsBanner() {
               {t('translationRequestsBanner.subtitle')}
             </p>
           </div>
-          <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-text-main">
-            <span>
-              <Trans
-                i18nKey="translationRequestsBanner.activeRequests"
-                count={MOCK_REQUEST_STATS.activeRequests}
-                values={{ value: format.format(MOCK_REQUEST_STATS.activeRequests) }}
-                components={{ value: <span className="font-bold text-color-main" /> }}
-              />
-            </span>
-            <span>
-              <Trans
-                i18nKey="translationRequestsBanner.raised"
-                values={{ amount: format.format(MOCK_REQUEST_STATS.raised) }}
-                components={{ money: <span className="font-bold text-color-accent" /> }}
-              />
-            </span>
-            <span>
-              <Trans
-                i18nKey="translationRequestsBanner.translated"
-                values={{ value: format.format(MOCK_REQUEST_STATS.translated) }}
-                components={{ value: <span className="font-bold text-color-main" /> }}
-              />
-            </span>
-          </div>
+          <RequestsBannerStats />
         </div>
         <Button
           variant="primary"

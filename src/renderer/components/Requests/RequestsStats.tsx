@@ -1,31 +1,37 @@
+import { useQuery } from '@tanstack/react-query';
 import { t } from '@/shared/i18n/i18n';
 import { perLocale } from '@/shared/i18n/locale';
-import { MOCK_REQUEST_STATS } from './mockTranslationRequests';
+import { requestStatsQuery } from '../../queries/translationRequests';
 
 const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
+
+const UNKNOWN = '—';
 
 const VALUE =
   'bg-linear-to-r/srgb from-color-main to-color-accent whitespace-nowrap bg-clip-text font-head text-3xl font-black leading-none text-transparent @3xl:text-5xl';
 
 export function RequestsStats() {
+  const { data: stats } = useQuery(requestStatsQuery);
   const format = numberFormat();
   const cards = [
     {
       id: 'active',
-      value: format.format(MOCK_REQUEST_STATS.activeRequests),
-      label: t('translationRequests.stats.active'),
+      value: stats ? format.format(stats.active) : UNKNOWN,
+      label: t('translationRequests.stats.active', { count: stats?.active ?? 0 }),
     },
     {
       id: 'raised',
-      value: t('translationRequests.stats.raisedValue', {
-        amount: format.format(MOCK_REQUEST_STATS.raised),
-      }),
+      value: stats
+        ? t('translationRequests.stats.raisedValue', {
+            amount: format.format(stats.raised),
+          })
+        : UNKNOWN,
       label: t('translationRequests.stats.raised'),
     },
     {
       id: 'translated',
-      value: format.format(MOCK_REQUEST_STATS.translated),
-      label: t('translationRequests.stats.translated'),
+      value: stats ? format.format(stats.done) : UNKNOWN,
+      label: t('translationRequests.stats.translated', { count: stats?.done ?? 0 }),
     },
   ];
 

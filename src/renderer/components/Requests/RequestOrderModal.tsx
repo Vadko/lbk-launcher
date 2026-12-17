@@ -1,10 +1,15 @@
+import { useMutation } from '@tanstack/react-query';
+import { Send } from 'lucide';
 import { useId, useState } from 'react';
 import { t } from '@/shared/i18n/i18n';
+import { submitRequestOptions } from '../../queries/translationRequests';
 import { Modal } from '../Modal/Modal';
+import { AppActionIcon } from '../ui/AppActionIcon';
 import { Button } from '../ui/Button';
 import { canSubmitOrder, EMPTY_ORDER_DRAFT } from './orderDraft';
 import { RequestOrderForm } from './RequestOrderForm';
 import { RequestOrderSuccess } from './RequestOrderSuccess';
+import { requestOrderError } from './requestOrderError';
 
 const FOOTER_BUTTON = 'min-h-12! px-5! py-2! font-bold';
 
@@ -16,10 +21,10 @@ interface RequestOrderModalProps {
 export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
   const formId = useId();
   const [draft, setDraft] = useState(EMPTY_ORDER_DRAFT);
-  const [submittedName, setSubmittedName] = useState<string | null>(null);
+  const { mutate, data, variables, error, isPending } = useMutation(submitRequestOptions);
   const canSubmit = canSubmitOrder(draft);
 
-  if (submittedName) {
+  if (data && variables) {
     return (
       <Modal
         isOpen={isOpen}
@@ -41,7 +46,7 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
           </div>
         }
       >
-        <RequestOrderSuccess gameName={submittedName} />
+        <RequestOrderSuccess gameName={variables.name} request={data} />
       </Modal>
     );
   }
@@ -73,9 +78,16 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
             width="narrow"
             className={`${FOOTER_BUTTON} from-color-main! to-color-mixed!`}
             disabled={!canSubmit}
+            aria-busy={isPending}
             data-gamepad-confirm
             data-gamepad-modal-item
           >
+            <AppActionIcon
+              phase={isPending ? 'pending' : 'idle'}
+              icon={Send}
+              size={18}
+              inheritColor
+            />
             {t('translationRequests.orderModal.submit')}
           </Button>
         </div>
@@ -84,10 +96,15 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
       <RequestOrderForm
         id={formId}
         draft={draft}
+        error={error && requestOrderError(error.failure.code)}
         onChange={setDraft}
         onSubmit={() => {
-          if (canSubmit) {
-            setSubmittedName(draft.gameName.trim());
+          if (canSubmit && !isPending) {
+            mutate({
+              name: draft.gameName.trim(),
+              storeUrl: draft.storeUrl.trim(),
+              email: draft.email.trim(),
+            });
           }
         }}
       />
