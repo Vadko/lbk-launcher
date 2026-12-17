@@ -1,4 +1,5 @@
 import type { EventEmitter } from 'node:events';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 type FakeWindow = EventEmitter & { webContents: EventEmitter };
@@ -8,6 +9,7 @@ const state = vi.hoisted(() => ({
   destroyCaptchaWindow: vi.fn(),
   stopReviewEvents: vi.fn(),
   send: vi.fn(),
+  loadFile: vi.fn(),
 }));
 
 vi.mock('electron', async () => {
@@ -25,6 +27,7 @@ vi.mock('electron', async () => {
 
     isDestroyed = () => false;
     show = vi.fn();
+    loadFile = state.loadFile;
   }
   return {
     app: { getAppPath: () => '/app', isPackaged: true },
@@ -34,7 +37,6 @@ vi.mock('electron', async () => {
   };
 });
 vi.mock('@sentry/electron/main', () => ({ captureMessage: vi.fn() }));
-vi.mock('@/lib/electron-router-dom', () => ({ registerRoute: vi.fn() }));
 vi.mock('@/main/liquid-glass', () => ({
   applyLiquidGlass: vi.fn(),
   isLiquidGlassSupported: () => false,
@@ -71,6 +73,12 @@ afterEach(() => {
 });
 
 describe('createMainWindow', () => {
+  it('opens the packaged page on the route of the main window', () => {
+    expect(state.loadFile).toHaveBeenCalledWith(join('/app', 'out/renderer/index.html'), {
+      hash: '/main',
+    });
+  });
+
   // A hidden captcha window left alive would keep Windows and Linux from quitting
   it('destroys the captcha window as soon as the main window closes', () => {
     state.window?.emit('closed');

@@ -43,6 +43,8 @@ export default defineConfig({
     },
     build: {
       sourcemap: true,
+      // The licences of what is bundled; the packages themselves stay out of app.asar.
+      license: { fileName: 'licenses.md' },
       externalizeDeps: {
         // binarykvparser bundles `long`, which electron-builder drops from app.asar; the rest are ESM-only (bundled-dependencies.test.ts).
         exclude: [
@@ -112,6 +114,7 @@ export default defineConfig({
     ],
     build: {
       sourcemap: true,
+      license: { fileName: 'licenses.md' },
       outDir: path.resolve(__dirname, 'out/renderer'),
       rollupOptions: {
         input: {
