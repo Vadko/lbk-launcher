@@ -34,12 +34,7 @@ import { applyEglIntegration } from './installer/egl-integration';
 import { handleInstallationError } from './installer/error-handler';
 import { ManualSelectionError, PausedSignal } from './installer/errors';
 import { isExecutableInstaller } from './installer/executable';
-import {
-  cleanupDownloadDir,
-  copyDirectory,
-  getAllFiles,
-  partialDownloadBytes,
-} from './installer/files';
+import { cleanupDownloadDir, copyDirectory, getAllFiles } from './installer/files';
 import {
   keepInstalledText,
   withAchievementsComponent,
@@ -269,9 +264,8 @@ export async function installTranslation(
     }
 
     if (requiredSpace > 0) {
-      // 2x for archive + extracted (final copy uses rename, not copy, since same disk); a paused .part already holds its share
-      const neededSpace =
-        requiredSpace * 2 - (await partialDownloadBytes(downloadDir, game.id));
+      // 2x for archive + extracted (final copy uses rename, not copy, since same disk)
+      const neededSpace = requiredSpace * 2;
       const diskSpace = await checkDiskSpace(gamePath.path);
 
       if (diskSpace < neededSpace) {
@@ -288,8 +282,6 @@ export async function installTranslation(
     }
 
     const extractDir = path.join(downloadDir, `${game.id}_extract`);
-    // A failed install leaves its extracted files, which the copy below would take for this archive's
-    await fs.promises.rm(extractDir, { recursive: true, force: true });
 
     // Check if this is first session (for conversion tracking)
     const isFirstSession = isCurrentSessionFirstLaunch();
@@ -369,7 +361,7 @@ export async function installTranslation(
         isFirstSession,
         onDownloadProgress,
         onStatus,
-        downloadContext: { options, customGamePath },
+        downloadContext: { options, platform: gamePath.platform, customGamePath },
       });
     }
 
@@ -377,7 +369,6 @@ export async function installTranslation(
     let voiceFiles: string[] = [];
     if (installVoice && game.voice_archive_path) {
       const voiceExtractDir = path.join(downloadDir, `${game.id}_voice_extract`);
-      await fs.promises.rm(voiceExtractDir, { recursive: true, force: true });
       voiceFiles = await downloadAndExtractArchive({
         game,
         type: 'voice',

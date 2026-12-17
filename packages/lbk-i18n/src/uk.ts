@@ -54,8 +54,10 @@ export const uk = {
     archiveNotFound: 'Архів {{type}} не знайдено',
     fetchingUrl: 'Отримання посилання для завантаження...',
     urlFailed: 'Не вдалося отримати посилання: {{error}}',
+    refreshingUrl: 'Оновлення посилання на завантаження...',
     verifying: 'Перевірка цілісності файлу...',
     corrupted: 'Файл пошкоджено. Спробуйте завантажити ще раз.',
+    completed: 'Завантаження завершено!',
   },
   authorSubscription: {
     title: 'Стежити за авторами',
@@ -224,6 +226,7 @@ export const uk = {
     failedAfterRetries:
       'Не вдалося завантажити файл після {{maxRetries}} спроб.\n\nОстання помилка: {{error}}\n\nПеревірте підключення до інтернету та спробуйте ще раз.',
     rangeUnsupported: 'Сервер не підтримує продовження. Завантаження почнеться спочатку…',
+    fileChanged: 'Файл на сервері змінився. Завантаження потрібно почати спочатку.',
     timeout: 'Час очікування вичерпано. Перевірте підключення до інтернету.',
     failed: 'Помилка завантаження',
     httpError: 'Помилка завантаження: HTTP {{statusCode}} {{statusMessage}}',
@@ -672,6 +675,7 @@ export const uk = {
     pickFolderTitle: 'Виберіть теку з грою',
     pickFolderButton: 'Вибрати',
     noActiveDownload: 'Немає активного завантаження для призупинення',
+    noPausedDownload: 'Немає призупиненого завантаження',
   },
   installNetwork: {
     interruptedTitle: "З'єднання перервано",

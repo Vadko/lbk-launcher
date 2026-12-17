@@ -29,10 +29,11 @@ export interface InstallerAPI {
     callback: (request: RunInstallerRequest) => void
   ) => () => void;
   respondRunInstaller: (gameId: string, decision: RunInstallerDecision) => void;
-  abortDownload: (gameId: string, reason?: string) => Promise<{ success: boolean }>;
+  abortDownload: (reason?: string) => Promise<{ success: boolean }>;
   pauseDownload: (
     gameId: string
   ) => Promise<{ success: boolean; state?: PausedDownloadState; error?: string }>;
+  resumeDownload: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   getPausedDownload: (gameId: string) => Promise<PausedDownloadState | null>;
   cancelPausedDownload: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   checkInstallation: (game: Game) => Promise<InstallationInfo | null>;

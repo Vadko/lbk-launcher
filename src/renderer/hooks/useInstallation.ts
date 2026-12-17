@@ -34,15 +34,6 @@ import { openOfferTarget } from '../utils/openOfferTarget';
 import { type ActionPhase, useActionPhase } from './useActionPhase';
 import { useIsWorkshopChangePending } from './useInstalledTranslations';
 
-// What started the install: a resume and a network retry go on with the .part file of the earlier run
-type InstallStart = 'player' | 'network-retry' | 'resume';
-
-const START_STATUS = {
-  player: null,
-  'network-retry': 'installNetwork.resuming',
-  resume: 'download.resuming',
-} as const satisfies Record<InstallStart, string | null>;
-
 interface UseInstallationParams {
   selectedGame: Game | null;
   isUpdateAvailable: boolean;
@@ -148,15 +139,11 @@ export function useInstallation({
   const isTechImprovement = selectedGame?.status === 'tech-improvement';
 
   const performInstallation = useCallback(
-    (
-      customGamePath?: string,
-      options?: InstallOptions,
-      start: InstallStart = 'player'
-    ) => {
+    (customGamePath?: string, options?: InstallOptions, isRetry = false) => {
       async function run(
         customGamePath?: string,
         options?: InstallOptions,
-        start: InstallStart = 'player'
+        isRetry = false
       ): Promise<void> {
         if (!selectedGame) {
           return;
@@ -201,21 +188,19 @@ export function useInstallation({
             progress: 0,
             downloadProgress: null,
             statusMessage: null,
-            statusKey: START_STATUS[start],
+            statusKey: isRetry ? 'installNetwork.resuming' : null,
           });
 
-          // The paused run already tracked this start
-          if (start !== 'resume') {
-            trackEvent('Actions', {
-              'Game Id': selectedGame.id,
-              'Game Name': selectedGame.name,
-              'Install Text': effectiveOptions.installText,
-              'Install Voice': effectiveOptions.installVoice,
-              'Install Achievements': effectiveOptions.installAchievements,
-              Team: selectedGame.team || 'Unknown',
-              Type: 'install',
-            });
-          }
+          // Track download start event
+          trackEvent('Actions', {
+            'Game Id': selectedGame.id,
+            'Game Name': selectedGame.name,
+            'Install Text': effectiveOptions.installText,
+            'Install Voice': effectiveOptions.installVoice,
+            'Install Achievements': effectiveOptions.installAchievements,
+            Team: selectedGame.team || 'Unknown',
+            Type: 'install',
+          });
 
           const result: InstallResult = await window.electronAPI.installTranslation(
             selectedGame,
@@ -230,10 +215,6 @@ export function useInstallation({
           }
 
           if (!result.success && result.error) {
-            // The player cancelled: the progress is already cleared, and the abort is no error to them
-            if (!useStore.getState().installationProgress.has(selectedGame.id)) {
-              return;
-            }
             if (result.error.needsManualSelection) {
               showConfirm({
                 title: t('installGameNotFound.title'),
@@ -394,7 +375,7 @@ export function useInstallation({
         }
       }
 
-      return run(customGamePath, options, start);
+      return run(customGamePath, options, isRetry);
     },
     [
       selectedGame,
@@ -422,11 +403,7 @@ export function useInstallation({
         isWaitingForNetwork: false,
         networkRetry: { ...networkRetry, autoRetried: true },
       });
-      void performInstallation(
-        networkRetry.customGamePath,
-        networkRetry.options,
-        'network-retry'
-      );
+      void performInstallation(networkRetry.customGamePath, networkRetry.options, true);
     }, 2000);
 
     return () => clearTimeout(timer);
@@ -800,33 +777,26 @@ export function useInstallation({
       return;
     }
 
-    if (!isOnline) {
-      showModal({
-        title: t('installNetwork.offlineTitle'),
-        message: t('installNetwork.offlineMessage'),
-        type: 'error',
-      });
+    if (!window.electronAPI?.resumeDownload) {
+      console.warn('[useInstallation] resumeDownload not available');
       return;
     }
 
-    // Before the await, so a cancel clicked meanwhile takes the running-download path
     setInstallationProgress(selectedGame.id, {
       isPaused: false,
       statusKey: 'download.resuming',
     });
-    const paused = await window.electronAPI.getPausedDownload(selectedGame.id);
-    if (!paused) {
+
+    const result = await window.electronAPI.resumeDownload(selectedGame.id);
+
+    if (!result.success) {
       showModal({
         title: t('common.error'),
-        message: t('download.resumeFailed'),
+        message: result.error || t('download.resumeFailed'),
         type: 'error',
       });
       clearInstallationProgress(selectedGame.id);
-      return;
     }
-
-    // Not awaited: the progress card stays busy until this handler returns
-    void performInstallation(paused.customGamePath, paused.options, 'resume');
   };
 
   const handleCancelDownload = async () => {
@@ -841,7 +811,7 @@ export function useInstallation({
       await window.electronAPI.cancelPausedDownload(selectedGame.id);
     } else if (isInstalling) {
       // Abort active download
-      await window.electronAPI.abortDownload(selectedGame.id);
+      await window.electronAPI.abortDownload();
     }
 
     clearInstallationProgress(selectedGame.id);
