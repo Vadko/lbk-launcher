@@ -33,7 +33,6 @@ export interface InstallerAPI {
   pauseDownload: (
     gameId: string
   ) => Promise<{ success: boolean; state?: PausedDownloadState; error?: string }>;
-  resumeDownload: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   getPausedDownload: (gameId: string) => Promise<PausedDownloadState | null>;
   cancelPausedDownload: (gameId: string) => Promise<{ success: boolean; error?: string }>;
   checkInstallation: (game: Game) => Promise<InstallationInfo | null>;

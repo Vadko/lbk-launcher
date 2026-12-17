@@ -36,7 +36,6 @@ import {
   RateLimitError,
 } from '../installer/errors';
 import { checkPlatformCompatibility, rerunInstaller } from '../installer/platform';
-import { resumeDownload } from '../installer/resume';
 import { answerRunInstaller, askRunInstaller } from '../installer/run-decisions';
 import { setInstalledSteamArtwork } from '../installer/steam-integration';
 import { removeComponents, uninstallTranslation } from '../installer/uninstall';
@@ -235,31 +234,6 @@ export function setupInstallerHandlers(): void {
       return state
         ? { success: true, state }
         : { success: false, error: t('installIpc.noActiveDownload') };
-    },
-    orFailure
-  );
-
-  handleOr(
-    'resume-download',
-    (gameId: string) => {
-      const state = getPausedDownloadState(gameId);
-      if (!state) {
-        return { success: false, error: t('installIpc.noPausedDownload') };
-      }
-      // Runs in the background, reporting through the progress and status pushes
-      resumeDownload(
-        state,
-        (downloadProgress) =>
-          sendToRenderer('download-progress', gameId, downloadProgress),
-        (status) => sendToRenderer('installation-status', gameId, status)
-      ).catch((error) => {
-        console.error('[Installer] Resumed download failed:', error);
-        sendToRenderer('installation-status', gameId, {
-          message: errorMessage(error, t('download.failed')),
-          tone: 'error',
-        });
-      });
-      return { success: true };
     },
     orFailure
   );

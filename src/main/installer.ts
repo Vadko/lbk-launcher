@@ -361,7 +361,7 @@ export async function installTranslation(
         isFirstSession,
         onDownloadProgress,
         onStatus,
-        downloadContext: { options, platform: gamePath.platform, customGamePath },
+        downloadContext: { options, customGamePath },
       });
     }
 

@@ -54,10 +54,8 @@ export const uk = {
     archiveNotFound: 'Архів {{type}} не знайдено',
     fetchingUrl: 'Отримання посилання для завантаження...',
     urlFailed: 'Не вдалося отримати посилання: {{error}}',
-    refreshingUrl: 'Оновлення посилання на завантаження...',
     verifying: 'Перевірка цілісності файлу...',
     corrupted: 'Файл пошкоджено. Спробуйте завантажити ще раз.',
-    completed: 'Завантаження завершено!',
   },
   authorSubscription: {
     title: 'Стежити за авторами',
@@ -675,7 +673,6 @@ export const uk = {
     pickFolderTitle: 'Виберіть теку з грою',
     pickFolderButton: 'Вибрати',
     noActiveDownload: 'Немає активного завантаження для призупинення',
-    noPausedDownload: 'Немає призупиненого завантаження',
   },
   installNetwork: {
     interruptedTitle: "З'єднання перервано",

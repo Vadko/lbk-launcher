@@ -53,10 +53,8 @@ export const be = {
     archiveNotFound: 'Архіў {{type}} не знойдзены',
     fetchingUrl: 'Атрыманне спасылкі для спампоўвання...',
     urlFailed: 'Не ўдалося атрымаць спасылку: {{error}}',
-    refreshingUrl: 'Абнаўленне спасылкі для спампоўвання...',
     verifying: 'Праверка цэласнасці файла...',
     corrupted: 'Файл пашкоджаны. Паспрабуйце спампаваць яшчэ раз.',
-    completed: 'Спампоўванне завершанае!',
   },
   authorSubscription: {
     title: 'Сачыць за аўтарамі',
@@ -645,7 +643,6 @@ export const be = {
     pickFolderTitle: 'Выберыце папку з гульнёй',
     pickFolderButton: 'Выбраць',
     noActiveDownload: 'Няма актыўнага спампоўвання для прыпынення',
-    noPausedDownload: 'Няма прыпыненага спампоўвання',
   },
   installNetwork: {
     interruptedTitle: 'Злучэнне перарванае',
