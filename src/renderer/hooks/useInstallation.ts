@@ -230,6 +230,10 @@ export function useInstallation({
           }
 
           if (!result.success && result.error) {
+            // The player cancelled: the progress is already cleared, and the abort is no error to them
+            if (!useStore.getState().installationProgress.has(selectedGame.id)) {
+              return;
+            }
             if (result.error.needsManualSelection) {
               showConfirm({
                 title: t('installGameNotFound.title'),
@@ -796,6 +800,20 @@ export function useInstallation({
       return;
     }
 
+    if (!isOnline) {
+      showModal({
+        title: t('installNetwork.offlineTitle'),
+        message: t('installNetwork.offlineMessage'),
+        type: 'error',
+      });
+      return;
+    }
+
+    // Before the await, so a cancel clicked meanwhile takes the running-download path
+    setInstallationProgress(selectedGame.id, {
+      isPaused: false,
+      statusKey: 'download.resuming',
+    });
     const paused = await window.electronAPI.getPausedDownload(selectedGame.id);
     if (!paused) {
       showModal({
@@ -807,7 +825,6 @@ export function useInstallation({
       return;
     }
 
-    setInstallationProgress(selectedGame.id, { isPaused: false });
     // Not awaited: the progress card stays busy until this handler returns
     void performInstallation(paused.customGamePath, paused.options, 'resume');
   };
@@ -824,7 +841,7 @@ export function useInstallation({
       await window.electronAPI.cancelPausedDownload(selectedGame.id);
     } else if (isInstalling) {
       // Abort active download
-      await window.electronAPI.abortDownload();
+      await window.electronAPI.abortDownload(selectedGame.id);
     }
 
     clearInstallationProgress(selectedGame.id);

@@ -23,11 +23,11 @@ import {
   removeOrphanedInstallationMetadata,
 } from '../installer/cache';
 import {
-  abortCurrentDownload,
+  abortDownload,
   clearPausedDownloadState,
   getPartialFilePath,
   getPausedDownloadState,
-  pauseCurrentDownload,
+  pauseDownload,
 } from '../installer/download';
 import {
   ManualSelectionError,
@@ -220,8 +220,8 @@ export function setupInstallerHandlers(): void {
 
   handleOr(
     'abort-download',
-    (reason?: string) => {
-      abortCurrentDownload(reason);
+    (gameId: string, reason?: string) => {
+      abortDownload(gameId, reason);
       return { success: true };
     },
     () => ({ success: false })
@@ -230,7 +230,7 @@ export function setupInstallerHandlers(): void {
   handleOr(
     'pause-download',
     (gameId: string) => {
-      const state = pauseCurrentDownload(gameId);
+      const state = pauseDownload(gameId);
       return state
         ? { success: true, state }
         : { success: false, error: t('installIpc.noActiveDownload') };
