@@ -8,7 +8,6 @@ import { t } from '@/shared/i18n/i18n';
 import type {
   DownloadProgress,
   InstallationStatus,
-  InstallOptions,
   PausedDownloadState,
 } from '../../shared/types';
 import { classifyDownloadError } from './download-error';
@@ -54,16 +53,7 @@ async function getFileSizeViaHead(url: string): Promise<number> {
 let currentDownloadAbortController: AbortController | null = null;
 
 // Current download state tracking for pause functionality
-let currentDownloadState: {
-  gameId: string;
-  url: string;
-  outputPath: string;
-  downloadedBytes: number;
-  totalBytes: number;
-  options: InstallOptions;
-  platform: string;
-  customGamePath?: string;
-} | null = null;
+let currentDownloadState: Omit<PausedDownloadState, 'pausedAt'> | null = null;
 
 /**
  * Abort current download
@@ -88,16 +78,6 @@ export function setDownloadAbortController(controller: AbortController | null): 
  */
 export function setCurrentDownloadState(state: typeof currentDownloadState): void {
   currentDownloadState = state;
-}
-
-/**
- * Update downloaded bytes in current state
- */
-function updateCurrentDownloadedBytes(bytes: number, totalBytes: number): void {
-  if (currentDownloadState) {
-    currentDownloadState.downloadedBytes = bytes;
-    currentDownloadState.totalBytes = totalBytes;
-  }
 }
 
 /**
@@ -175,15 +155,8 @@ export function pauseCurrentDownload(gameId: string): PausedDownloadState | null
   }
 
   const state: PausedDownloadState = {
-    gameId: currentDownloadState.gameId,
-    url: currentDownloadState.url,
-    outputPath: currentDownloadState.outputPath,
-    downloadedBytes: currentDownloadState.downloadedBytes,
-    totalBytes: currentDownloadState.totalBytes,
+    ...currentDownloadState,
     pausedAt: new Date().toISOString(),
-    options: currentDownloadState.options,
-    platform: currentDownloadState.platform,
-    customGamePath: currentDownloadState.customGamePath,
   };
 
   // Save state to disk
@@ -239,15 +212,14 @@ export async function downloadFile(
   onProgress?: (progress: DownloadProgress) => void,
   onStatus?: (status: InstallationStatus) => void,
   maxRetries = 3,
-  signal?: AbortSignal,
-  startByte = 0
+  signal?: AbortSignal
 ): Promise<void> {
   let lastError: Error | null = null;
   const partialPath = getPartialFilePath(outputPath);
 
   // Check for existing partial file
-  let currentStartByte = startByte;
-  if (startByte === 0 && fs.existsSync(partialPath)) {
+  let currentStartByte = 0;
+  if (fs.existsSync(partialPath)) {
     currentStartByte = fs.statSync(partialPath).size;
     console.log(`[Downloader] Found partial file with ${currentStartByte} bytes`);
   }
@@ -473,9 +445,6 @@ async function downloadFileAttempt(
         : transferred;
       const actualTotal = actualTotalBytes;
       const actualPercent = actualTotal > 0 ? actualTransferred / actualTotal : 0;
-
-      // Update current download state for pause functionality
-      updateCurrentDownloadedBytes(actualTransferred, actualTotal);
 
       if (onProgress && actualTotal) {
         const elapsedTime = (now - startTime) / 1000; // in seconds

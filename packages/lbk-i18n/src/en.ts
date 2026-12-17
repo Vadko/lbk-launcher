@@ -53,10 +53,8 @@ export const en = {
     archiveNotFound: '{{type}} archive not found',
     fetchingUrl: 'Getting download link...',
     urlFailed: 'Could not get the download link: {{error}}',
-    refreshingUrl: 'Refreshing download link...',
     verifying: 'Verifying file integrity...',
     corrupted: 'The file is corrupted. Try downloading it again.',
-    completed: 'Download complete!',
   },
   authorSubscription: {
     title: 'Follow creators',
@@ -644,7 +642,6 @@ export const en = {
     pickFolderTitle: 'Select the game folder',
     pickFolderButton: 'Select',
     noActiveDownload: 'No active download to pause',
-    noPausedDownload: 'No paused download',
   },
   installNetwork: {
     interruptedTitle: 'Connection interrupted',

@@ -53,10 +53,8 @@ export const pl = {
     archiveNotFound: 'Nie znaleziono archiwum: {{type}}',
     fetchingUrl: 'Uzyskiwanie linku do pobrania...',
     urlFailed: 'Nie udało się uzyskać linku do pobrania: {{error}}',
-    refreshingUrl: 'Odświeżanie linku do pobrania...',
     verifying: 'Sprawdzanie integralności pliku...',
     corrupted: 'Plik jest uszkodzony. Spróbuj pobrać go ponownie.',
-    completed: 'Pobieranie zakończone!',
   },
   authorSubscription: {
     title: 'Obserwuj twórców',
@@ -646,7 +644,6 @@ export const pl = {
     pickFolderTitle: 'Wybierz folder gry',
     pickFolderButton: 'Wybierz',
     noActiveDownload: 'Brak aktywnego pobierania do wstrzymania',
-    noPausedDownload: 'Brak wstrzymanego pobierania',
   },
   installNetwork: {
     interruptedTitle: 'Połączenie przerwane',
