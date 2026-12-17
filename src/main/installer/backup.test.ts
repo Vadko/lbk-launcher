@@ -4,7 +4,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Game, InstallationInfo } from '@/shared/types';
 
-const state = vi.hoisted(() => ({ userData: '', game: '' }));
+const state = vi.hoisted(() => ({ root: '', userData: '', game: '' }));
 
 vi.mock('electron', () => ({ app: { getPath: () => state.userData } }));
 vi.mock('@/main/installer/cache', async () => {
@@ -43,9 +43,6 @@ const { uninstallTranslation } = await import('./uninstall');
 
 type Files = Record<string, string>;
 
-let root: string;
-let game: string;
-
 function write(dir: string, files: Files): void {
   for (const [file, body] of Object.entries(files)) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -71,7 +68,7 @@ function contents(dir: string): Files {
 
 const gameFiles = () =>
   Object.fromEntries(
-    Object.entries(contents(game)).filter(([file]) => !file.startsWith('.lbk-'))
+    Object.entries(contents(state.game)).filter(([file]) => !file.startsWith('.lbk-'))
   );
 
 // The file-based steps of installTranslation, with the real helpers it calls
@@ -80,19 +77,24 @@ async function install(
   { recordFile = '.lbk-translation.json', createBackup = true } = {}
 ): Promise<void> {
   const files = Object.keys(archive).map((file) => path.normalize(file));
-  let existing = readInstallationInfo(game);
-  if (existing) {
-    const dropped = droppedFiles(
-      game,
-      existing,
-      { installText: true, installVoice: false },
-      files
-    );
-    existing = (await revertDroppedFiles(game, existing, dropped)).record;
-  }
+  const previous = readInstallationInfo(state.game);
+  const existing = previous
+    ? (
+        await revertDroppedFiles(
+          state.game,
+          previous,
+          droppedFiles(
+            state.game,
+            previous,
+            { installText: true, installVoice: false },
+            files
+          )
+        )
+      ).record
+    : null;
   if (createBackup) {
     await backupOriginals(
-      game,
+      state.game,
       files,
       new Set(
         existing?.hasBackup === false
@@ -101,17 +103,17 @@ async function install(
       )
     );
   }
-  const extracted = fs.mkdtempSync(path.join(root, 'extract-'));
+  const extracted = fs.mkdtempSync(path.join(state.root, 'extract-'));
   write(extracted, archive);
-  await copyDirectory(extracted, game);
-  fs.rmSync(path.join(game, '.lbk-translation.json'), { force: true });
+  await copyDirectory(extracted, state.game);
+  fs.rmSync(path.join(state.game, '.lbk-translation.json'), { force: true });
   fs.writeFileSync(
-    path.join(game, recordFile),
+    path.join(state.game, recordFile),
     JSON.stringify({
       gameId: 'g',
       version: '1',
       installedAt: '2026-01-01T00:00:00.000Z',
-      gamePath: game,
+      gamePath: state.game,
       hasBackup: createBackup,
       installedFiles: files,
       components: { text: { installed: true, files } },
@@ -125,16 +127,15 @@ const ORIGINALS = { 'game.exe': 'EXE', 'data/locale.pak': 'ORIGINAL' };
 const V1 = { 'data/locale.pak': 'UA-1', 'data/ua.pak': 'ADDED-1' };
 
 beforeEach(() => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-backup-'));
-  game = path.join(root, 'game');
-  state.game = game;
-  state.userData = path.join(root, 'user-data');
+  state.root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-backup-'));
+  state.game = path.join(state.root, 'game');
+  state.userData = path.join(state.root, 'user-data');
   fs.mkdirSync(path.join(state.userData, 'installation-cache'), { recursive: true });
-  write(game, ORIGINALS);
+  write(state.game, ORIGINALS);
 });
 
 afterEach(() => {
-  fs.rmSync(root, { recursive: true, force: true });
+  fs.rmSync(state.root, { recursive: true, force: true });
 });
 
 describe('a reinstalled translation', () => {
@@ -142,7 +143,7 @@ describe('a reinstalled translation', () => {
     await install(V1);
     await install(V1);
 
-    expect(contents(path.join(game, '.lbk-backup'))).toEqual({
+    expect(contents(path.join(state.game, '.lbk-backup'))).toEqual({
       'data/locale.pak': 'ORIGINAL',
     });
   });
@@ -165,11 +166,14 @@ describe('a reinstalled translation', () => {
     await uninstall();
 
     expect(gameFiles()).toEqual(ORIGINALS);
-    expect(fs.existsSync(path.join(game, '.lbk-backup'))).toBe(false);
+    expect(fs.existsSync(path.join(state.game, '.lbk-backup'))).toBe(false);
   });
 
   it('restores an original an older launcher kept as <file>_backup', async () => {
-    write(game, { 'data/locale.pak': 'UA-OLD', 'data/locale.pak_backup': 'ORIGINAL' });
+    write(state.game, {
+      'data/locale.pak': 'UA-OLD',
+      'data/locale.pak_backup': 'ORIGINAL',
+    });
     await install(V1, { recordFile: '.littlebit-translation.json' });
     await install(V1);
 
@@ -181,7 +185,7 @@ describe('a reinstalled translation', () => {
   // Without its backups the record cannot tell its files from an original a game update put back, so all are kept
   it('keeps an original a game update put back after an install without backups', async () => {
     await install(V1, { createBackup: false });
-    write(game, { 'data/locale.pak': 'ORIGINAL-1.1' });
+    write(state.game, { 'data/locale.pak': 'ORIGINAL-1.1' });
     await install(V1);
 
     await uninstall();
@@ -205,6 +209,6 @@ describe('a reinstalled translation', () => {
     await uninstall();
 
     expect(gameFiles()).toEqual(ORIGINALS);
-    expect(fs.existsSync(path.join(game, '.lbk-backup'))).toBe(false);
+    expect(fs.existsSync(path.join(state.game, '.lbk-backup'))).toBe(false);
   });
 });

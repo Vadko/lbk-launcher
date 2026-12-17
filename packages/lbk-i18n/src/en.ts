@@ -53,10 +53,8 @@ export const en = {
     archiveNotFound: '{{type}} archive not found',
     fetchingUrl: 'Getting download link...',
     urlFailed: 'Could not get the download link: {{error}}',
-    refreshingUrl: 'Refreshing download link...',
     verifying: 'Verifying file integrity...',
     corrupted: 'The file is corrupted. Try downloading it again.',
-    completed: 'Download complete!',
   },
   authorSubscription: {
     title: 'Follow creators',
@@ -219,7 +217,6 @@ export const en = {
     failedAfterRetries:
       'Could not download the file after {{maxRetries}} attempts.\n\nLast error: {{error}}\n\nCheck your internet connection and try again.',
     rangeUnsupported: 'The server does not support resuming. Restarting...',
-    fileChanged: 'The file on the server has changed. The download needs to restart',
     timeout: 'Connection timed out. Check your internet connection.',
     failed: 'Download failed',
     httpError: 'Download failed: HTTP {{statusCode}} {{statusMessage}}',
@@ -644,7 +641,6 @@ export const en = {
     pickFolderTitle: 'Select the game folder',
     pickFolderButton: 'Select',
     noActiveDownload: 'No active download to pause',
-    noPausedDownload: 'No paused download',
   },
   installNetwork: {
     interruptedTitle: 'Connection interrupted',

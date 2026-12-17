@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@/shared/i18n/i18n';
 import { classifyDownloadError } from './download-error';
-import { CancelledByPlayerError, NetworkError } from './errors';
+import { CancelledByPlayerError, NetworkError, PausedSignal } from './errors';
 
 function withCode(message: string, code: string): Error {
   return Object.assign(new Error(message), { code });
@@ -80,7 +80,7 @@ describe('classifyDownloadError', () => {
   });
 
   it.each([
-    ['the pause itself', new Error('PAUSED')],
+    ['the pause itself', new PausedSignal()],
     [
       'the reset the pause causes',
       withCode('The server aborted pending request', 'ECONNRESET'),
@@ -90,7 +90,7 @@ describe('classifyDownloadError', () => {
       error,
       abortedSignal('PAUSED')
     );
-    expect(classified.message).toBe('PAUSED');
+    expect(classified).toBeInstanceOf(PausedSignal);
     expect(status).toBeUndefined();
   });
 

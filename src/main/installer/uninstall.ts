@@ -21,7 +21,11 @@ import {
   saveInstallationInfo,
 } from './cache';
 import { deleteDirectory, deleteFileAndCleanupDirs } from './files';
-import { findInstallationInfoFile, withComponentChoices } from './installation-info';
+import {
+  findInstallationInfoFile,
+  recordedFiles,
+  withComponentChoices,
+} from './installation-info';
 import { resignMacBundles } from './mac-codesign';
 import { runUninstaller } from './platform';
 import { removeSteamLaunchOptions } from './remove-steam-launch-options';
@@ -58,25 +62,15 @@ export async function uninstallTranslation(game: Game): Promise<void> {
 
     const backupDir = findBackupDir(gamePath);
 
-    let allFilesToDelete: string[] = [];
+    const allFilesToDelete = recordedFiles(installInfo);
 
-    if (installInfo.components) {
-      if (installInfo.components.text?.installed) {
-        allFilesToDelete.push(...installInfo.components.text.files);
-      }
-      if (installInfo.components.voice?.installed) {
-        allFilesToDelete.push(...installInfo.components.voice.files);
-      }
-      // Achievements live in userData (legacy installs: Steam's appcache), not the game dir.
-      if (installInfo.components.achievements?.installed) {
-        await removeInstalledAchievements(
-          installInfo.gameId,
-          installInfo.components.achievements
-        );
-        void syncAchievementsToPlugin();
-      }
-    } else if (installInfo.installedFiles?.length) {
-      allFilesToDelete = installInfo.installedFiles;
+    // Achievements live in userData (legacy installs: Steam's appcache), not the game dir.
+    if (installInfo.components?.achievements?.installed) {
+      await removeInstalledAchievements(
+        installInfo.gameId,
+        installInfo.components.achievements
+      );
+      void syncAchievementsToPlugin();
     }
 
     if (allFilesToDelete.length > 0) {
