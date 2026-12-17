@@ -77,19 +77,21 @@ export function TranslationRequestsPage() {
             >
               {t(`translationRequests.sort.${sort}`)}
             </Button>
-            <SlidingTabs
-              tabs={REQUESTS_TABS}
-              active={tab}
-              onChange={setTab}
-              label={(id, isActive) => (
-                <span className="flex items-center gap-1.5">
-                  {t(`translationRequests.tab.${id}`)}
-                  <span className={isActive ? 'opacity-60' : 'text-text-muted'}>
-                    {tabCount(id, stats)}
+            <div role="group" aria-label={t('translationRequests.column.status')}>
+              <SlidingTabs
+                tabs={REQUESTS_TABS}
+                active={tab}
+                onChange={setTab}
+                label={(id, isActive) => (
+                  <span className="flex items-center gap-1.5">
+                    {t(`translationRequests.tab.${id}`)}
+                    <span className={isActive ? 'opacity-60' : 'text-text-muted'}>
+                      {tabCount(id, stats)}
+                    </span>
                   </span>
-                </span>
-              )}
-            />
+                )}
+              />
+            </div>
           </div>
 
           <div

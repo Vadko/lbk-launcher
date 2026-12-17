@@ -41,8 +41,16 @@ export const requestStatsSchema = z.object({
   active: z.number(),
   raised: z.number(),
   done: z.number(),
-  // Absent until lbk-admin's stats with the count of every stage is deployed
-  stages: z.record(z.enum(REQUEST_STAGES), z.number()).optional(),
+  // Optional and partial, so a server with other stages, or none, never blanks the stats
+  stages: z
+    .object({
+      queued: z.number(),
+      fundraising: z.number(),
+      in_progress: z.number(),
+      done: z.number(),
+    } satisfies Record<RequestStage, z.ZodNumber>)
+    .partial()
+    .optional(),
 });
 
 export type RequestStats = z.infer<typeof requestStatsSchema>;

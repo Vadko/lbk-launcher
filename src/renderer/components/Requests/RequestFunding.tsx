@@ -10,21 +10,22 @@ interface RequestFundingProps {
 
 export function RequestFunding({ raised, goal }: RequestFundingProps) {
   const format = numberFormat();
+  const amounts = t('translationRequests.funding', {
+    raised: format.format(raised),
+    goal: format.format(goal),
+  });
   const percent = Math.min(100, Math.round((raised / goal) * 100));
 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center justify-between gap-2 text-sm font-semibold">
-        <span className="text-text-main">
-          {t('translationRequests.funding', {
-            raised: format.format(raised),
-            goal: format.format(goal),
-          })}
-        </span>
+        <span className="text-text-main">{amounts}</span>
         <span className="text-color-main">{percent}%</span>
       </div>
       <div
         role="progressbar"
+        aria-label={t('translationRequests.progress.fundraising')}
+        aria-valuetext={amounts}
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}

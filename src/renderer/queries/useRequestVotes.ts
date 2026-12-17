@@ -5,21 +5,31 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type { TranslationRequest } from '@/shared/translation-requests-types';
-import { type RequestLikeWrite, requestVote } from '../components/Requests/requestVote';
+import {
+  type RequestLikeClick,
+  type RequestLikeWrite,
+  requestVote,
+} from '../components/Requests/requestVote';
 import {
   likedRequestsQuery,
   requestLikeOptions,
   requestLikesKey,
+  TranslationRequestError,
 } from './translationRequests';
 
 export function useRequestVotes() {
   const { data: likedIds = [] } = useQuery(likedRequestsQuery);
   const { mutate } = useMutation(requestLikeOptions(useQueryClient()));
-  const pending = useMutationState({
-    filters: { mutationKey: requestLikesKey, status: 'pending' },
-    select: (mutation) => mutation.state.variables as RequestLikeWrite,
+  const writes = useMutationState({
+    filters: { mutationKey: requestLikesKey },
+    select: ({ state }): RequestLikeWrite => ({
+      ...(state.variables as RequestLikeClick),
+      isPending: state.status === 'pending',
+      failure:
+        state.error instanceof TranslationRequestError ? state.error.failure.code : null,
+    }),
   });
-  const voteOf = (request: TranslationRequest) => requestVote(request, likedIds, pending);
+  const voteOf = (request: TranslationRequest) => requestVote(request, likedIds, writes);
 
   return {
     voteOf,

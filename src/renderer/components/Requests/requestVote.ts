@@ -1,22 +1,29 @@
+import type { ReviewFailure } from '@/shared/game-reviews-api-types';
 import type { RequestLikeInput } from '@/shared/translation-requests-types';
 
 // What the row shows until the server has answered and the list is read again
-export interface RequestLikeWrite extends RequestLikeInput {
+export interface RequestLikeClick extends RequestLikeInput {
   votes: number;
+}
+
+export interface RequestLikeWrite extends RequestLikeClick {
+  isPending: boolean;
+  failure: ReviewFailure['code'] | null;
 }
 
 interface RequestVote {
   isVoted: boolean;
   votes: number;
+  failure: ReviewFailure['code'] | null;
 }
 
 export function requestVote(
   { id, likes }: { id: string; likes: number },
   likedIds: readonly string[],
-  pending: readonly RequestLikeWrite[]
+  writes: readonly RequestLikeWrite[]
 ): RequestVote {
-  const write = pending.findLast(({ requestId }) => requestId === id);
-  return write
-    ? { isVoted: write.liked, votes: write.votes }
-    : { isVoted: likedIds.includes(id), votes: likes };
+  const write = writes.findLast(({ requestId }) => requestId === id);
+  return write?.isPending
+    ? { isVoted: write.liked, votes: write.votes, failure: null }
+    : { isVoted: likedIds.includes(id), votes: likes, failure: write?.failure ?? null };
 }

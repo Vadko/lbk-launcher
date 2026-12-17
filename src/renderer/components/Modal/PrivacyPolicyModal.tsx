@@ -386,6 +386,12 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
             <li>{t('privacyPolicy.sections.feedback.feedback6')}</li>
           </ul>
           <h5 className="text-sm font-semibold text-text-main">
+            {t('privacyPolicy.sections.feedback.requestsTitle')}
+          </h5>
+          <p className="text-sm text-text-muted leading-relaxed">
+            {t('privacyPolicy.sections.feedback.requestsText')}
+          </p>
+          <h5 className="text-sm font-semibold text-text-main">
             {t('privacyPolicy.sections.feedback.screenshotsTitle')}
           </h5>
           <p className="text-sm text-text-muted leading-relaxed">

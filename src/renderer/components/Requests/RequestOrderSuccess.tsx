@@ -13,7 +13,7 @@ export function RequestOrderSuccess({ gameName, request }: RequestOrderSuccessPr
       <div className="flex size-16 items-center justify-center rounded-full border border-color-main/60 bg-color-main/10">
         <CheckIcon size={28} className="text-color-main" />
       </div>
-      <div className="flex flex-col gap-3">
+      <div role="alert" className="flex flex-col gap-3">
         <h2 className="font-head text-2xl font-bold text-text-main">
           {t('translationRequests.orderModal.successTitle')}
         </h2>

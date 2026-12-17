@@ -89,6 +89,19 @@ describe('fetchRequestStats', () => {
 
     expect(await fetchRequestStats()).toEqual({ ok: true, data: stats });
   });
+
+  it.each([
+    ['a stage newer than this build', { queued: 1, testing: 2 }],
+    ['no count of some stages', { queued: 1 }],
+  ])('keeps the stats with %s', async (_label, stages) => {
+    const totals = { active: 2, raised: 150, done: 3 };
+    state.invoke.mockResolvedValue(answered({ ...totals, stages }));
+
+    expect(await fetchRequestStats()).toEqual({
+      ok: true,
+      data: { ...totals, stages: { queued: 1 } },
+    });
+  });
 });
 
 describe('fetchLikedRequestIds', () => {

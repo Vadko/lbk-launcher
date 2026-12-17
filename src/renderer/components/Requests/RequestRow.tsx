@@ -1,5 +1,7 @@
 import { HeartIcon } from 'lucide-react';
+import { useId } from 'react';
 import { useNavigate } from 'react-router-dom';
+import type { ReviewFailure } from '@/shared/game-reviews-api-types';
 import { t } from '@/shared/i18n/i18n';
 import { perLocale } from '@/shared/i18n/locale';
 import type { TranslationRequest } from '@/shared/translation-requests-types';
@@ -10,6 +12,7 @@ import { openRequest } from './openRequest';
 import { RequestProgressCell } from './RequestProgressCell';
 import { RequestThumbnail } from './RequestThumbnail';
 import { REQUEST_ROW_STYLE } from './requestRowStyle';
+import { requestVoteError } from './requestVoteError';
 
 const dateFormat = perLocale(
   (locale) => new Intl.DateTimeFormat(locale, { dateStyle: 'long' })
@@ -19,19 +22,32 @@ interface RequestRowProps {
   request: TranslationRequest;
   votes: number;
   isVoted: boolean;
+  voteFailure: ReviewFailure['code'] | null;
   onToggleVote: () => void;
 }
 
-export function RequestRow({ request, votes, isVoted, onToggleVote }: RequestRowProps) {
+export function RequestRow({
+  request,
+  votes,
+  isVoted,
+  voteFailure,
+  onToggleVote,
+}: RequestRowProps) {
+  const id = useId();
+  const nameId = `${id}-name`;
+  const openId = `${id}-open`;
   const navigate = useNavigate();
   const isFundraising = request.stage === 'fundraising' && request.translation !== null;
 
   return (
-    <div className={`${REQUEST_ROW_STYLE} glass-card-no-motion gap-y-3 p-4!`}>
+    <li className={`${REQUEST_ROW_STYLE} glass-card-no-motion gap-y-3 p-4!`}>
       <div className="flex min-w-0 items-center gap-4">
         <RequestThumbnail request={request} />
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="truncate font-head text-lg font-bold leading-tight text-text-main">
+          <p
+            id={nameId}
+            className="truncate font-head text-lg font-bold leading-tight text-text-main"
+          >
             {request.name}
           </p>
           <p className="truncate text-xs text-text-muted">
@@ -70,6 +86,7 @@ export function RequestRow({ request, votes, isVoted, onToggleVote }: RequestRow
         }
         onClick={onToggleVote}
         aria-pressed={isVoted}
+        aria-label={t('translationRequests.voteLabel', { name: request.name, votes })}
         title={t(isVoted ? 'translationRequests.unvote' : 'translationRequests.vote')}
         data-gamepad-action
         className="min-h-12! min-w-[84px] gap-1! py-2!"
@@ -78,6 +95,9 @@ export function RequestRow({ request, votes, isVoted, onToggleVote }: RequestRow
       </Button>
       {(request.translation || request.storeUrl) && (
         <Button
+          id={openId}
+          // Every row has the same button, so its name adds the game
+          aria-labelledby={`${openId} ${nameId}`}
           variant={isFundraising ? 'accent' : 'secondary_simple'}
           width="narrow"
           className="min-h-12! w-[150px] py-2! font-bold"
@@ -89,6 +109,11 @@ export function RequestRow({ request, votes, isVoted, onToggleVote }: RequestRow
           )}
         </Button>
       )}
-    </div>
+      {voteFailure && (
+        <p role="alert" className="order-last col-span-full text-sm text-red-400">
+          {requestVoteError(voteFailure)}
+        </p>
+      )}
+    </li>
   );
 }

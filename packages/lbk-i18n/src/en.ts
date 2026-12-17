@@ -647,9 +647,15 @@ export const en = {
     },
     vote: 'Vote',
     unvote: 'Take back your vote',
+    voteLabel: 'Vote for {{name}}, votes in total: {{votes}}',
+    voteFailed: {
+      limit: 'Too many votes in the last hour. Try again a bit later.',
+      other: 'Couldn’t save your vote. Check your connection and try again.',
+    },
     support: 'Support',
     details: 'Details',
     empty: 'No requests found',
+    loading: 'Loading requests…',
     loadFailed: 'Couldn’t load the requests. Check your connection and try again.',
     retry: 'Try again',
     pages: 'Request pages',
@@ -678,6 +684,12 @@ export const en = {
         'We got request #{{number}} for {{name}}. It appears on the requests board once we review it.',
       successText_joined:
         '{{name}} is already on the requests board as #{{number}}, so we added your request to it.',
+      invalidField: {
+        gameName: 'Enter the game title.',
+        storeUrl:
+          'Enter a link to the game’s store page, such as store.steampowered.com/app/367520.',
+        email: 'Check the address: it should look like you@example.com.',
+      },
       failed: {
         limit: 'Too many requests were sent from your network today. Try again tomorrow.',
         invalid: 'Check the game title, the store link and the email.',
@@ -1708,7 +1720,7 @@ export const en = {
   },
   privacyPolicy: {
     title: 'Privacy policy',
-    updated: 'Updated: 9 November 2026',
+    updated: 'Updated: 17 December 2026',
     intro:
       'LBK Launcher is a service for finding, installing and updating Ukrainian localizations.',
     openSource:
@@ -1831,7 +1843,7 @@ export const en = {
           '<b>Time played</b> — only for games with an installed localization: game ID, additional time played in minutes and MachineID.',
       },
       feedback: {
-        title: '7. Feedback, screenshots and logs',
+        title: '7. Feedback, requests, screenshots and logs',
         intro: 'These data are sent only after an explicit user action.',
         feedbackTitle: 'Localization feedback',
         feedbackIntro: 'When you submit feedback, the following may be sent:',
@@ -1841,6 +1853,9 @@ export const en = {
         feedback4: 'app version;',
         feedback5: 'operating system/platform and architecture;',
         feedback6: 'MachineID, used to deliver the reply to your specific request.',
+        requestsTitle: 'Translation requests and votes',
+        requestsText:
+          'A request contains the game title and, if you provide them, a store link and an email address. The email is used only to contact you about the request, and only LBK Team can see it. MachineID is not sent with a request. When you view requests or vote for them, the app sends MachineID to show your votes and count one vote per device. To prevent abuse, the server stores a hash of the IP address a request or vote was sent from; the address itself cannot be recovered from it.',
         screenshotsTitle: 'Screenshots',
         screenshotsText:
           'Screenshots are attached only when you explicitly select them. Before uploading, you can see which file will be sent. A screenshot may accidentally include personal information; LBK Team is not responsible for its contents. Screenshots are sent unchanged: the app does not compress or resize them, or remove metadata (additional information stored in the file). You can attach up to five screenshots to a request.',
@@ -1898,7 +1913,8 @@ export const en = {
           develop:
             'Support clicks, unsuccessful searches, localization removals and time played',
           diagnostics: 'Automatic diagnostics',
-          feedback: 'Feedback, screenshots and logs',
+          feedback:
+            'Feedback, translation requests and votes for them, screenshots and logs',
           account: 'Account operation',
         },
         categories: {
@@ -1930,7 +1946,7 @@ export const en = {
         title: '13. Recipients and infrastructure',
         infraTitle: 'LBK infrastructure',
         supabase:
-          "<b>Supabase-based backend</b> — LBK's database, file storage and service functions, hosted on our own servers. These store server-side download and subscription records, feedback, screenshots, diagnostic logs and statistics collected on LBK infrastructure. External services are described separately below.",
+          "<b>Supabase-based backend</b> — LBK's database, file storage and service functions, hosted on our own servers. These store server-side download and subscription records, feedback, translation requests and votes for them, screenshots, diagnostic logs and statistics collected on LBK infrastructure. External services are described separately below.",
         glitchTip:
           "<b>GlitchTip</b> — error and crash reports. The service runs on LBK's own servers, where these reports are stored.",
         coolify: 'Coolify is used to manage service deployments.',

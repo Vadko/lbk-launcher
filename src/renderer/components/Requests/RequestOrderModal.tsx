@@ -6,7 +6,7 @@ import { submitRequestOptions } from '../../queries/translationRequests';
 import { Modal } from '../Modal/Modal';
 import { AppActionIcon } from '../ui/AppActionIcon';
 import { Button } from '../ui/Button';
-import { canSubmitOrder, EMPTY_ORDER_DRAFT } from './orderDraft';
+import { EMPTY_ORDER_DRAFT } from './orderDraft';
 import { RequestOrderForm } from './RequestOrderForm';
 import { RequestOrderSuccess } from './RequestOrderSuccess';
 import { requestOrderError } from './requestOrderError';
@@ -22,13 +22,13 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
   const formId = useId();
   const [draft, setDraft] = useState(EMPTY_ORDER_DRAFT);
   const { mutate, data, variables, error, isPending } = useMutation(submitRequestOptions);
-  const canSubmit = canSubmitOrder(draft);
 
   if (data && variables) {
     return (
       <Modal
         isOpen={isOpen}
         onClose={onClose}
+        label={t('translationRequests.orderModal.successTitle')}
         showCloseButton={false}
         classNames="max-w-160!"
         footer={
@@ -77,7 +77,6 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
             variant="gradient"
             width="narrow"
             className={`${FOOTER_BUTTON} from-color-main! to-color-mixed!`}
-            disabled={!canSubmit}
             aria-busy={isPending}
             data-gamepad-confirm
             data-gamepad-modal-item
@@ -99,7 +98,7 @@ export function RequestOrderModal({ isOpen, onClose }: RequestOrderModalProps) {
         error={error && requestOrderError(error.failure.code)}
         onChange={setDraft}
         onSubmit={() => {
-          if (canSubmit && !isPending) {
+          if (!isPending) {
             mutate({
               name: draft.gameName.trim(),
               storeUrl: draft.storeUrl.trim(),
