@@ -28,6 +28,7 @@ const {
   startDownload,
 } = await import('./download');
 const { downloadAndExtractArchive } = await import('./download-and-extract');
+const { PausedSignal } = await import('./errors');
 const { partialDownloadBytes } = await import('./files');
 const { sha256File } = await import('@/main/utils/hash');
 
@@ -38,14 +39,16 @@ const CHUNK = 64 * 1024;
 // How the server answers each GET in turn; past the list it serves the requested range in full
 type Answer = 'stall' | 'reset' | 'whole-file' | 'missing';
 
-let root: string;
-let server: http.Server;
-let archive: string;
-let archiveHash: string;
-let ranges: (string | undefined)[];
-let answers: Answer[];
+const ctx: {
+  root: string;
+  server: http.Server | null;
+  archive: string;
+  archiveHash: string;
+  ranges: (string | undefined)[];
+  answers: Answer[];
+} = { root: '', server: null, archive: '', archiveHash: '', ranges: [], answers: [] };
 
-const partFile = () => path.join(root, 'temp', 'game-1_text.zip.part');
+const partFile = () => path.join(ctx.root, 'temp', 'game-1_text.zip.part');
 const pausedFile = () => path.join(state.userData, 'paused-downloads', 'game-1.json');
 
 function download(archivePath = 'v1/archive.zip') {
@@ -53,42 +56,42 @@ function download(archivePath = 'v1/archive.zip') {
     game: GAME,
     type: 'text',
     archivePath,
-    archiveHash,
-    downloadDir: path.join(root, 'temp'),
-    extractDir: path.join(root, 'temp', 'game-1_extract'),
+    archiveHash: ctx.archiveHash,
+    downloadDir: path.join(ctx.root, 'temp'),
+    extractDir: path.join(ctx.root, 'temp', 'game-1_extract'),
     downloadContext: { options: OPTIONS, customGamePath: '/games/one' },
   });
 }
 
 async function pauseMidway(): Promise<void> {
-  answers = ['stall'];
-  const paused = expect(download()).rejects.toThrow('PAUSED');
+  ctx.answers = ['stall'];
+  const paused = expect(download()).rejects.toBeInstanceOf(PausedSignal);
   await vi.waitFor(() => expect(fs.statSync(partFile()).size).toBe(CHUNK));
   pauseDownload(GAME.id);
   await paused;
 }
 
 beforeEach(async () => {
-  root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-download-'));
-  state.userData = path.join(root, 'user-data');
-  fs.mkdirSync(path.join(root, 'temp'));
-  fs.mkdirSync(path.join(root, 'files'));
-  fs.writeFileSync(path.join(root, 'files', 'text.bin'), randomBytes(CHUNK * 8));
-  archive = path.join(root, 'archive.zip');
-  await createZip(path.join(root, 'files'), archive);
-  archiveHash = await sha256File(archive);
+  ctx.root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-download-'));
+  state.userData = path.join(ctx.root, 'user-data');
+  fs.mkdirSync(path.join(ctx.root, 'temp'));
+  fs.mkdirSync(path.join(ctx.root, 'files'));
+  fs.writeFileSync(path.join(ctx.root, 'files', 'text.bin'), randomBytes(CHUNK * 8));
+  ctx.archive = path.join(ctx.root, 'archive.zip');
+  await createZip(path.join(ctx.root, 'files'), ctx.archive);
+  ctx.archiveHash = await sha256File(ctx.archive);
 
-  ranges = [];
-  answers = [];
-  server = http.createServer((request, response) => {
-    const body = fs.readFileSync(archive);
+  ctx.ranges = [];
+  ctx.answers = [];
+  const server = http.createServer((request, response) => {
+    const body = fs.readFileSync(ctx.archive);
     if (request.method === 'HEAD') {
       response.writeHead(200, { 'Content-Length': body.length }).end();
       return;
     }
     const { range } = request.headers;
-    ranges.push(range);
-    const answer = answers.shift();
+    ctx.ranges.push(range);
+    const answer = ctx.answers.shift();
     if (answer === 'missing') {
       response.writeHead(404).end();
       return;
@@ -110,6 +113,7 @@ beforeEach(async () => {
     }
     response.end(body.subarray(from));
   });
+  ctx.server = server;
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address() as AddressInfo;
   state.getSignedDownloadUrl.mockReset().mockResolvedValue({
@@ -121,12 +125,24 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.useRealTimers();
-  server.closeAllConnections();
-  server.close();
-  fs.rmSync(root, { recursive: true, force: true });
+  ctx.server?.closeAllConnections();
+  ctx.server?.close();
+  fs.rmSync(ctx.root, { recursive: true, force: true });
 });
 
 describe('an install run again after a pause', () => {
+  it('logs the pause as no failure', async () => {
+    vi.mocked(console.warn).mockClear();
+    vi.mocked(console.error).mockClear();
+
+    await pauseMidway();
+
+    expect([
+      vi.mocked(console.warn).mock.calls,
+      vi.mocked(console.error).mock.calls,
+    ]).toEqual([[], []]);
+  });
+
   it('saves what the resume needs', async () => {
     await pauseMidway();
 
@@ -141,7 +157,7 @@ describe('an install run again after a pause', () => {
     await pauseMidway();
 
     await expect(download()).resolves.toEqual([path.join('files', 'text.bin')]);
-    expect(ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
+    expect(ctx.ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
     expect(state.getSignedDownloadUrl).toHaveBeenCalledTimes(1);
     expect(getPausedDownloadState(GAME.id)).toBeNull();
   });
@@ -151,7 +167,7 @@ describe('an install run again after a pause', () => {
     vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 56 * 60 * 1000 });
 
     await expect(download()).resolves.toHaveLength(1);
-    expect(ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
+    expect(ctx.ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
     expect(state.getSignedDownloadUrl).toHaveBeenCalledTimes(2);
   });
 
@@ -159,7 +175,7 @@ describe('an install run again after a pause', () => {
     await pauseMidway();
 
     await expect(download('v2/archive.zip')).resolves.toHaveLength(1);
-    expect(ranges).toEqual([undefined, undefined]);
+    expect(ctx.ranges).toEqual([undefined, undefined]);
     expect(state.getSignedDownloadUrl).toHaveBeenCalledTimes(2);
   });
 
@@ -173,13 +189,13 @@ describe('an install run again after a pause', () => {
     fs.writeFileSync(pausedFile(), JSON.stringify(older));
 
     await expect(download()).resolves.toHaveLength(1);
-    expect(ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
+    expect(ctx.ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
     expect(state.getSignedDownloadUrl).toHaveBeenCalledTimes(2);
   });
 
   it('keeps the saved link when the resumed download fails, for the next try', async () => {
     await pauseMidway();
-    answers = ['missing'];
+    ctx.answers = ['missing'];
 
     await expect(download()).rejects.toThrow();
     expect(getPausedDownloadState(GAME.id)).toMatchObject({
@@ -191,23 +207,23 @@ describe('an install run again after a pause', () => {
 describe('a download that goes on from a partial file', () => {
   it('continues from the bytes the failed attempt appended', async () => {
     await pauseMidway();
-    answers = ['reset'];
+    ctx.answers = ['reset'];
 
     await expect(download()).resolves.toHaveLength(1);
-    expect(ranges).toEqual([undefined, `bytes=${CHUNK}-`, `bytes=${CHUNK * 2}-`]);
+    expect(ctx.ranges).toEqual([undefined, `bytes=${CHUNK}-`, `bytes=${CHUNK * 2}-`]);
   });
 
   it('starts the file over when the server ignores the range', async () => {
     await pauseMidway();
-    answers = ['whole-file'];
+    ctx.answers = ['whole-file'];
 
     await expect(download()).resolves.toHaveLength(1);
-    expect(ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
+    expect(ctx.ranges).toEqual([undefined, `bytes=${CHUNK}-`]);
   });
 
   it('ends as a pause when the pause lands while a failed attempt waits to retry', async () => {
-    answers = ['reset'];
-    const run = expect(download()).rejects.toThrow('PAUSED');
+    ctx.answers = ['reset'];
+    const run = expect(download()).rejects.toBeInstanceOf(PausedSignal);
     await vi.waitFor(() => expect(fs.statSync(partFile()).size).toBe(CHUNK));
     await new Promise((resolve) => setTimeout(resolve, 300));
     expect(pauseDownload(GAME.id)).not.toBeNull();
@@ -219,9 +235,9 @@ describe('a download that goes on from a partial file', () => {
   it('counts its bytes toward the space the install needs', async () => {
     await pauseMidway();
 
-    await expect(partialDownloadBytes(path.join(root, 'temp'), GAME.id)).resolves.toBe(
-      CHUNK
-    );
+    await expect(
+      partialDownloadBytes(path.join(ctx.root, 'temp'), GAME.id)
+    ).resolves.toBe(CHUNK);
   });
 });
 

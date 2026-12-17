@@ -670,10 +670,9 @@ export async function installTranslation(
     console.log(`[Installer] Translation for ${game.id} installed successfully`);
     return result;
   } catch (error) {
-    // Handle pause specially - throw PausedSignal for IPC handler
-    if (error instanceof Error && error.message === 'PAUSED') {
-      console.log('[Installer] Installation paused by user');
-      throw new PausedSignal();
+    if (error instanceof PausedSignal) {
+      console.log('[Installer] Installation paused by the player');
+      throw error;
     }
     console.error('[Installer] Installation error:', error);
     handleInstallationError(error);

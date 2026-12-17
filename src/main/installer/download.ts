@@ -15,9 +15,16 @@ import type {
 } from '../../shared/types';
 import { readJsonFile } from '../utils/json-file';
 import { classifyDownloadError } from './download-error';
-import { NetworkError } from './errors';
+import { NetworkError, PausedSignal } from './errors';
 
 const unlink = promisify(fs.unlink);
+
+// A pause unwinds the download as PausedSignal, not as a failure; the classifier tells the other aborts apart
+function abortError(signal: AbortSignal | undefined): Error {
+  return signal?.reason === 'PAUSED'
+    ? new PausedSignal()
+    : new Error(t('download.cancelled'));
+}
 
 /**
  * Get file size via HEAD request
@@ -241,7 +248,7 @@ export async function downloadFile(
           lastError = new NetworkError(t('download.connectionLost'));
           break;
         }
-        throw new Error(signal.reason === 'PAUSED' ? 'PAUSED' : t('download.cancelled'));
+        throw abortError(signal);
       }
 
       await downloadFileAttempt(
@@ -263,16 +270,15 @@ export async function downloadFile(
 
       return; // Success
     } catch (error) {
+      // A pause is no failed attempt: it leaves the .part as it is
+      if (error instanceof PausedSignal) {
+        throw error;
+      }
       lastError = error instanceof Error ? error : new Error('Unknown error');
       console.error(
         `[Downloader] Attempt ${attempt}/${maxRetries} failed:`,
         lastError.message
       );
-
-      // Check if this is a pause (don't treat as error)
-      if (error instanceof Error && error.message === 'PAUSED') {
-        throw error; // Rethrow pause without cleanup
-      }
 
       // Show user that error occurred
       if (error instanceof NetworkError && attempt < maxRetries) {
@@ -405,7 +411,7 @@ async function downloadFileAttempt(
     // If already cancelled - stop immediately
     if (signal?.aborted) {
       downloadStream.destroy();
-      throw new Error(signal.reason || t('download.cancelled'));
+      throw abortError(signal);
     }
 
     downloadStream.on('downloadProgress', (progress) => {
@@ -442,24 +448,26 @@ async function downloadFileAttempt(
     });
 
     await new Promise<void>((resolve, reject) => {
-      // Opened on the response: a server that ignores Range sends the whole file, which must not follow the bytes on disk
-      let file: fs.WriteStream | undefined;
       const fail = (error: Error) => {
         signal?.removeEventListener('abort', onAbort);
         downloadStream.destroy();
-        file?.close();
         reject(error);
       };
-      const onAbort = () => fail(new Error(signal?.reason || t('download.cancelled')));
+      const onAbort = () => fail(abortError(signal));
       signal?.addEventListener('abort', onAbort);
 
+      // Opened on the response: a server that ignores Range sends the whole file, which must not follow the bytes on disk
       downloadStream.on('response', () => {
-        file = fs.createWriteStream(outputPath, {
+        const file = fs.createWriteStream(outputPath, {
           flags: startByte > 0 && serverSupportsRange ? 'a' : 'w',
         });
+        const closeFile = () => file.close();
+        signal?.addEventListener('abort', closeFile, { once: true });
+        downloadStream.once('error', closeFile);
         file.on('error', fail);
         file.on('finish', () => {
           signal?.removeEventListener('abort', onAbort);
+          signal?.removeEventListener('abort', closeFile);
           resolve();
         });
         downloadStream.pipe(file);
@@ -469,6 +477,9 @@ async function downloadFileAttempt(
 
     console.log(`[Downloader] Download completed: ${outputPath}`);
   } catch (error) {
+    if (error instanceof PausedSignal) {
+      throw error;
+    }
     console.error(
       `[Downloader] Download error:`,
       error instanceof HTTPError ? `HTTP ${error.response.statusCode}` : error
