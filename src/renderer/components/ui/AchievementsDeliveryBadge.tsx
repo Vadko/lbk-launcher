@@ -25,6 +25,7 @@ const BADGE_TONES: Record<AchievementsBadge['state'], BadgeTone> = {
   'after-restart': 'neutral',
   'needs-millennium': 'warning',
   'needs-decky-plugin': 'warning',
+  'needs-decky-update': 'warning',
   'needs-decky': 'warning',
   unsupported: 'muted',
   'setting-off': 'muted',

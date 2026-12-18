@@ -60,6 +60,8 @@ export function deckyPluginView({
           <SetupCloseButton onClose={onClose} />
         </SetupFooter>
       );
+    case 'loader-outdated':
+      return textView([t('deckyLoader.update')]);
     case 'plugin-disabled':
       return textView([t('pluginEntries.deckyPluginDisabled')]);
     case 'plugin-ready':

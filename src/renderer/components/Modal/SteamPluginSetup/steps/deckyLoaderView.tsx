@@ -17,13 +17,35 @@ import { closeFooter, setupView } from './setupView';
 const RETRYABLE: ReadonlySet<LoaderFailure> = new Set([
   'not-installed',
   'not-running',
+  'not-updated',
   'download-failed',
 ]);
 
+type LoaderMode = 'install' | 'repair' | 'update';
+
 export type LoaderStage =
-  | { kind: 'offer'; repair: boolean; gameMode: boolean }
-  | { kind: 'installing' }
+  | { kind: 'offer'; mode: LoaderMode; gameMode: boolean }
+  // Decky's installer lists other options when it finds a Decky Loader.
+  | { kind: 'installing'; overExisting: boolean }
   | { kind: 'failed'; reason: LoaderFailure };
+
+const OFFER_TEXT: Record<LoaderMode, () => string[]> = {
+  install: () => [
+    t('deckyLoader.offerIntro'),
+    t('deckyLoader.offerBenefits'),
+    t('deckyLoader.offerWithout'),
+    t('deckyLoader.offerInstaller'),
+    t('deckyLoader.offerCaveat'),
+  ],
+  repair: () => [t('deckyLoader.repair')],
+  update: () => [t('deckyLoader.update'), t('deckyLoader.updateInstaller')],
+};
+
+const GAME_MODE_TEXT: Record<LoaderMode, () => string> = {
+  install: () => t('deckyLoader.gameMode'),
+  repair: () => t('deckyLoader.gameMode'),
+  update: () => t('deckyLoader.gameModeUpdate'),
+};
 
 export const deckySiteButton = (primary: boolean): React.ReactNode => (
   <SetupButton
@@ -64,36 +86,34 @@ export function deckyLoaderView({
 
   switch (stage.kind) {
     case 'offer': {
-      const offer = stage.repair
-        ? [t('deckyLoader.repair')]
-        : [
-            t('deckyLoader.offerIntro'),
-            t('deckyLoader.offerBenefits'),
-            t('deckyLoader.offerWithout'),
-            t('deckyLoader.offerInstaller'),
-            t('deckyLoader.offerCaveat'),
-          ];
+      const offer = OFFER_TEXT[stage.mode]();
       return setupView(
         t('deckySetup.title'),
         <SetupText
-          paragraphs={stage.gameMode ? [...offer, t('deckyLoader.gameMode')] : offer}
+          paragraphs={stage.gameMode ? [...offer, GAME_MODE_TEXT[stage.mode]()] : offer}
         />,
         <SetupFooter>
-          {!stage.gameMode &&
-            installButton(
-              stage.repair
-                ? t('deckyLoader.repairAction')
-                : t('deckyLoader.installAction')
-            )}
+          {!stage.gameMode && installButton(t(`deckyLoader.${stage.mode}Action`))}
           {deckySiteButton(stage.gameMode)}
-          <OfferDismissButtons source={source} onClose={onClose} onDecline={onDecline} />
+          <OfferDismissButtons
+            source={source}
+            onClose={onClose}
+            onDecline={stage.mode === 'update' ? undefined : onDecline}
+          />
         </SetupFooter>
       );
     }
     case 'installing':
       return setupView(
         t('deckySetup.title'),
-        <SetupProgress text={t('deckyLoader.installing')} percent={null} />,
+        <SetupProgress
+          text={
+            stage.overExisting
+              ? t('deckyLoader.installingOver')
+              : t('deckyLoader.installing')
+          }
+          percent={null}
+        />,
         closeFooter(onClose)
       );
     case 'failed': {

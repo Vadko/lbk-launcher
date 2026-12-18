@@ -10,6 +10,7 @@ export const be = {
     'after-restart': 'З’явяцца пасля перазапуску Steam',
     'needs-millennium': 'Патрэбны Millennium',
     'needs-decky-plugin': 'Патрэбны LBK Bridge для Decky Loader',
+    'needs-decky-update': 'Трэба абнавіць Decky Loader',
     'needs-decky': 'Патрэбны Decky Loader',
   },
   achievementsNote: {
@@ -19,6 +20,8 @@ export const be = {
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Каб бачыць іх у бібліятэцы, апавяшчэннях і аверлэі Steam, усталюйце плагін «LBK Bridge» для Decky Loader. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
     deckyPluginDisabled:
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Іх паказвае плагін «LBK Bridge», але ён выключаны ў Decky Loader — уключыце яго ў наладах Decky. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
+    needsDeckyUpdate:
+      'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Іх паказвае плагін «LBK Bridge» для Decky Loader, але ўсталяваная версія Decky Loader не працуе з новым Steam. Абнавіце Decky Loader, каб бачыць пераклад дасягненняў.',
     needsDecky:
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. На Steam Deck іх паказвае плагін «LBK Bridge», якому патрэбны Decky Loader. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
     settingOff:
@@ -161,10 +164,18 @@ export const be = {
       'Звярніце ўвагу: пасля буйных абнаўленняў SteamOS Decky Loader часам трэба ўсталёўваць паўторна.',
     repair:
       'Decky Loader усталяваны, але не працуе — падобна, папярэдняе ўсталяванне не завяршылася. Лаўнчар можа яшчэ раз запусціць афіцыйны ўсталёўшчык Decky Loader.',
+    update:
+      'Усталяваная версія Decky Loader не працуе з новым Steam: меню Decky і ўсе яго плагіны, у тым ліку «LBK Bridge», не запускаюцца. Каб яны запрацавалі, абнавіце Decky Loader.',
+    updateInstaller:
+      'Лаўнчар спампуе з GitHub афіцыйны ўсталёўшчык Decky Loader і запусціць яго. Пароль адміністратара (sudo) вы ўвядзяце ў акне ўсталёўшчыка — LBK Launcher не мае да яго доступу. Потым пакіньце выбраным «update to latest release». Не выбірайце «uninstall» і «wipe»: яны выдаляюць Decky Loader.',
     gameMode:
       'Усталёўшчык Decky Loader працуе толькі ў рэжыме працоўнага стала (Desktop Mode). Перайдзіце ў яго праз меню сілкавання Steam, адкрыйце LBK Launcher і зноў націсніце «Усталяваць Decky Loader».',
+    gameModeUpdate:
+      'Усталёўшчык Decky Loader працуе толькі ў рэжыме працоўнага стала (Desktop Mode). Перайдзіце ў яго праз меню сілкавання Steam, адкрыйце LBK Launcher і зноў націсніце «Абнавіць Decky Loader».',
     installing:
       'Усталёўшчык Decky Loader адкрыты. У акне «Decky Installer» увядзіце пароль адміністратара і выберыце канал «Release». Калі акна не відаць, знайдзіце яго на панэлі задач.',
+    installingOver:
+      'Усталёўшчык Decky Loader адкрыты. У акне «Decky Installer» увядзіце пароль адміністратара і пакіньце выбраным «update to latest release». Калі акна не відаць, знайдзіце яго на панэлі задач.',
     failure: {
       'download-failed':
         'Не ўдалося спампаваць усталёўшчык Decky Loader. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.',
@@ -174,11 +185,14 @@ export const be = {
         'На гэтай сістэме лаўнчар не можа ўсталяваць Decky Loader. Усталюйце яго паводле інструкцыі на сайце Decky Loader.',
       'not-running':
         'Decky Loader усталяваны, але не запусціўся. Паспрабуйце яшчэ раз — усталёўшчык пераўсталюе яго.',
+      'not-updated':
+        'Decky Loader не абноўлены. Калі акно ўсталёўшчыка закрытае або пароль не падышоў, паспрабуйце яшчэ раз.',
       'not-installed':
         'Decky Loader не ўсталяваны. Калі акно ўсталёўшчыка закрытае або пароль не падышоў, паспрабуйце яшчэ раз.',
     },
     whatIs: 'Што такое Decky Loader',
     repairAction: 'Аднавіць Decky Loader',
+    updateAction: 'Абнавіць Decky Loader',
     installAction: 'Усталяваць Decky Loader',
   },
   deckyPlugin: {
@@ -783,6 +797,8 @@ export const be = {
       'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, усталюйце плагін «LBK Bridge» для Decky Loader.',
     deckyPluginDisabled:
       'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, уключыце плагін «LBK Bridge» у наладах Decky Loader.',
+    needsDeckyUpdate:
+      'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, абнавіце Decky Loader: усталяваная версія не працуе з новым Steam.',
     needsDecky:
       'Пераклад дасягненняў захаваны. На Steam Deck яго паказвае плагін «LBK Bridge» для Decky Loader — лаўнчар можа ўсталяваць Decky Loader сам.',
     unavailable:
@@ -1113,6 +1129,8 @@ export const be = {
       'Пераклад дасягненняў у Steam паказвае плагін «LBK Bridge» для Decky Loader. Спачатку ўсталюйце Decky Loader.',
     deckyPlugin:
       'Плагін «LBK Bridge» для Decky Loader паказвае ў Steam перакладзеныя дасягненні.',
+    deckyLoaderOutdated:
+      'Усталяваная версія Decky Loader не працуе з новым Steam, таму яго плагіны не запускаюцца. Абнавіце Decky Loader.',
     deckyOutdated: 'Даступнае абнаўленне плагіна «LBK Bridge» для Decky Loader.',
     pending: {
       activate: 'Millennium усталюецца, як толькі вы закрыеце Steam.',
@@ -1132,6 +1150,7 @@ export const be = {
     millenniumSite: 'Адкрыць сайт Millennium',
     installDeckyLoader: 'Усталяваць Decky Loader',
     installDeckyPlugin: 'Усталяваць плагін для Decky Loader',
+    updateDeckyLoader: 'Абнавіць Decky Loader',
     updateDeckyPlugin: 'Абнавіць плагін для Decky Loader',
     deckyInfo: 'Што такое Decky Loader',
     openSettings: 'Адкрыць налады',

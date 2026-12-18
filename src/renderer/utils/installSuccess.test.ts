@@ -40,6 +40,7 @@ describe('needsBridgeStatus', () => {
     [{ launchOptionsQueued: false, delivery: 'needs-millennium' }, true],
     [{ launchOptionsQueued: false, delivery: 'unavailable' }, true],
     [{ launchOptionsQueued: false, delivery: 'needs-decky-plugin' }, true],
+    [{ launchOptionsQueued: false, delivery: 'needs-decky-update' }, false],
     [{ launchOptionsQueued: false, delivery: 'needs-decky' }, false],
   ] as const)('%o → %s', (value, expected) => {
     expect(needsBridgeStatus(value)).toBe(expected);

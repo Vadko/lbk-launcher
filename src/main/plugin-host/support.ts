@@ -139,10 +139,12 @@ export function deckyLoaderOffer(f: {
   host: PluginHostState['host'];
   deckyInstalled: boolean;
   deckyRunning: boolean;
+  deckyOutdated: boolean;
   gamescope: boolean;
   installing: boolean;
 }): PluginHostState['deckyLoader'] {
-  if (f.host !== 'decky' || (f.deckyInstalled && f.deckyRunning && !f.installing)) {
+  const works = f.deckyInstalled && f.deckyRunning && !f.deckyOutdated;
+  if (f.host !== 'decky' || (works && !f.installing)) {
     return null;
   }
   return {
@@ -169,6 +171,7 @@ export interface AchievementsFacts {
   decky: null | {
     installed: boolean;
     running: boolean;
+    loaderOutdated: boolean;
     pluginInstalled: boolean;
     pluginDisabled: boolean;
   };
@@ -190,6 +193,9 @@ export function computeAchievementsBadge(f: AchievementsFacts): AchievementsBadg
   if (f.host === 'decky') {
     if (!f.decky?.installed || !f.decky.running) {
       return badge('needs-decky');
+    }
+    if (f.decky.loaderOutdated) {
+      return badge('needs-decky-update');
     }
     if (!f.decky.pluginInstalled || f.decky.pluginDisabled) {
       return badge('needs-decky-plugin');
@@ -224,7 +230,14 @@ export function deliveryFromBadge(
       () => 'plugin-next-start'
     )
     .with(
-      { state: P.union('needs-millennium', 'needs-decky-plugin', 'needs-decky') },
+      {
+        state: P.union(
+          'needs-millennium',
+          'needs-decky-plugin',
+          'needs-decky-update',
+          'needs-decky'
+        ),
+      },
       ({ state }) => state
     )
     .with({ state: 'unsupported' }, () => 'unavailable')
