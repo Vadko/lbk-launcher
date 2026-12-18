@@ -624,8 +624,11 @@ export const en = {
       'For emulators, you need to select the game folder manually.\n\nSelect the game folder now?',
   },
   installFailure: {
+    filesInUse:
+      'Could not replace the game files: another program seems to be using them.\n\nClose the game and try again.',
     network: 'Could not connect to the server.\n\nCheck your internet connection.',
-    permission: 'Insufficient permissions to install.\n\nRun the app as administrator.',
+    permission:
+      'No permission to write to the game folder.\n\nRun the app as administrator, or ask whoever manages this computer for access to the folder.',
     diskSpace: 'Not enough disk space.\n\nFree up some space and try again.',
     notFound: 'File or folder not found.\n\nMake sure the game is installed.',
     unknown: 'Unknown installation error.\n\nTry again.',

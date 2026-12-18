@@ -682,6 +682,6 @@ export async function installTranslation(
       console.log('[Installer] Installation paused by the player');
       throw error;
     }
-    handleInstallationError(error);
+    return handleInstallationError(error);
   }
 }

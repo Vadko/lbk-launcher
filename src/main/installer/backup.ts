@@ -91,11 +91,11 @@ export async function backupOriginals(
       `[Backup] Backup completed: ${originals.length} files backed up to ${backupDir}`
     );
   } catch (error) {
-    console.error('[Backup] Error creating backup:', error);
     throw new Error(
       t('installBackup.backupFailed', {
         error: error instanceof Error ? error.message : 'Unknown error',
-      })
+      }),
+      { cause: error }
     );
   }
 }
