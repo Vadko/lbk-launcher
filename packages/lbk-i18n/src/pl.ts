@@ -1592,6 +1592,8 @@ export const pl = {
     notInstalled: 'Ukraińska lokalizacja nie jest zainstalowana',
     failed: 'Nie udało się odinstalować: {{error}}',
     removeComponentsFailed: 'Nie udało się usunąć komponentów: {{error}}',
+    filesInUse:
+      'Nie udało się usunąć {{files}}: pliki są w użyciu. Zamknij grę i spróbuj ponownie.',
   },
   updateNotice: {
     downloaded: 'Aktualizacja została pobrana i jest gotowa do instalacji',

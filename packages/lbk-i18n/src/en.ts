@@ -1573,6 +1573,8 @@ export const en = {
     notInstalled: 'Ukrainian patch is not installed',
     failed: 'Uninstallation failed: {{error}}',
     removeComponentsFailed: 'Could not remove components: {{error}}',
+    filesInUse:
+      'Could not delete {{files}}: the files are in use. Close the game and try again.',
   },
   updateNotice: {
     downloaded: 'The update is downloaded and ready to install',

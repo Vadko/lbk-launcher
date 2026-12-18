@@ -167,17 +167,52 @@ async function removeEmptyDirs(dir: string): Promise<void> {
   await fs.promises.rmdir(dir).catch(() => undefined);
 }
 
-export function hasBackupOf(
-  gamePath: string,
-  relativePath: string,
-  backupDir = findBackupDir(gamePath)
-): boolean {
+// Every copy of a file's original, the one in .lbk-backup first, then those older launchers kept beside it
+function backupsOf(gamePath: string, relativePath: string, backupDir: string): string[] {
   const target = path.join(gamePath, relativePath);
   return [
     path.join(backupDir, relativePath),
     target + BACKUP_SUFFIX,
     target + KURIN_BACKUP_SUFFIX,
-  ].some((backup) => fs.existsSync(backup));
+  ].filter((backup) => fs.existsSync(backup));
+}
+
+export function hasBackupOf(
+  gamePath: string,
+  relativePath: string,
+  backupDir = findBackupDir(gamePath)
+): boolean {
+  return backupsOf(gamePath, relativePath, backupDir).length > 0;
+}
+
+// Copies the originals back and keeps every backup, so a removal that fails partway can run again
+export async function copyBackupsBack(
+  gamePath: string,
+  files: readonly string[]
+): Promise<void> {
+  const backupDir = findBackupDir(gamePath);
+  for (const file of files) {
+    const [backup] = backupsOf(gamePath, file, backupDir);
+    if (backup) {
+      const target = path.join(gamePath, file);
+      await fs.promises.mkdir(path.dirname(target), { recursive: true });
+      await fs.promises.copyFile(backup, target);
+      console.log(`[Restore] Restored: ${file}`);
+    }
+  }
+}
+
+export async function dropBackups(
+  gamePath: string,
+  files: readonly string[]
+): Promise<void> {
+  const backupDir = findBackupDir(gamePath);
+  for (const backup of files.flatMap((file) => backupsOf(gamePath, file, backupDir))) {
+    await fs.promises.rm(backup, { force: true });
+  }
+  if (fs.existsSync(backupDir)) {
+    await removeEmptyDirs(backupDir);
+  }
 }
 
 // Older launchers kept the original beside the file as <file>_backup, Kurin as <file>.kbak

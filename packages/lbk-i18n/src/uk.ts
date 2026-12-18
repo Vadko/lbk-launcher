@@ -1940,6 +1940,8 @@ export const uk = {
     notInstalled: 'Українізатор не встановлено',
     failed: 'Помилка видалення: {{error}}',
     removeComponentsFailed: 'Помилка видалення компонентів: {{error}}',
+    filesInUse:
+      'Не вдалося видалити {{files}}: файли зайняті. Закрийте гру й спробуйте ще раз.',
   },
   updateNotice: {
     downloaded: 'Оновлення завантажено та готове до встановлення',
