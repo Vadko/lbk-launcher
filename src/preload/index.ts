@@ -9,10 +9,12 @@ import { gameReviewsAPI } from './game-reviews-api';
 import { invoke, listen, send } from './ipc';
 import { resourcesAPI } from './resources-api';
 import { systemNotificationAPI } from './system-notification-api';
+import { translationRequestsAPI } from './translation-requests-api';
 
 const electronAPI: ElectronAPI = {
   ...gameReviewsAPI,
   ...resourcesAPI,
+  ...translationRequestsAPI,
   fetchGames: invoke('fetch-games'),
   fetchSearchMatchIds: invoke('fetch-search-match-ids'),
   checkStoreLibraries: invoke('check-store-libraries'),

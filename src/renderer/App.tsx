@@ -10,6 +10,7 @@ import { HomePage } from './pages/HomePage';
 import { NewsPage } from './pages/NewsPage';
 import { RatingsPage } from './pages/RatingsPage';
 import { SitePage } from './pages/SitePage';
+import { TranslationRequestsPage } from './pages/TranslationRequestsPage';
 import { useGamepadModeStore } from './store/useGamepadModeStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useStore } from './store/useStore';
@@ -409,6 +410,7 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
+          <Route path="/requests" element={<TranslationRequestsPage />} />
           <Route path="/site/:page" element={<SitePage />} />
           <Route path="/game/:gameId" element={<GamePage />} />
         </Route>

@@ -595,6 +595,124 @@ export const pl = {
     noGames: 'Nie znaleziono gier',
     back: 'Wstecz',
   },
+  translationRequestsBanner: {
+    title: 'Wybierz, co przetłumaczymy jako następne',
+    subtitle: 'Głosuj na gry — najpopularniejsze przetłumaczymy w pierwszej kolejności.',
+    activeRequests_one: '<value>{{value}}</value> aktywne zgłoszenie',
+    activeRequests_few: '<value>{{value}}</value> aktywne zgłoszenia',
+    activeRequests_many: '<value>{{value}}</value> aktywnych zgłoszeń',
+    activeRequests_other: '<value>{{value}}</value> aktywnego zgłoszenia',
+    raised: '<money>₴ {{amount}}</money> zebrano',
+    translated: '<value>{{value}}</value> przetłumaczono',
+    viewRequests: 'Zobacz zgłoszenia',
+  },
+  translationRequests: {
+    title: 'Zamówione tłumaczenia',
+    subtitle:
+      'Gry, o które poprosiła społeczność. Wesprzyj zbiórkę lub zagłosuj — głosy ustalają kolejkę.',
+    stats: {
+      active_one: 'aktywne zgłoszenie',
+      active_few: 'aktywne zgłoszenia',
+      active_many: 'aktywnych zgłoszeń',
+      active_other: 'aktywnego zgłoszenia',
+      raised: 'zebrano łącznie',
+      raisedValue: '₴ {{amount}}',
+      translated_one: 'tłumaczenie wykonane ze zgłoszeń',
+      translated_few: 'tłumaczenia wykonane ze zgłoszeń',
+      translated_many: 'tłumaczeń wykonanych ze zgłoszeń',
+      translated_other: 'tłumaczenia wykonanego ze zgłoszeń',
+    },
+    tab: {
+      all: 'Wszystkie',
+      fundraising: 'Zbiórka',
+      queued: 'W kolejce',
+      in_progress: 'W trakcie',
+      done: 'Gotowe',
+    },
+    status: {
+      fundraising: 'Zbiórka',
+      queued: 'W kolejce',
+      in_progress: 'W trakcie',
+      done: 'Gotowe',
+    },
+    column: {
+      game: 'Gra',
+      status: 'Status',
+      progress: 'Postęp',
+      votes: 'Głosy',
+    },
+    sort: {
+      popular: 'Według głosów',
+      newest: 'Najpierw nowe',
+    },
+    sortBy: 'Zmień sortowanie',
+    search: 'Szukaj zgłoszenia…',
+    meta: 'Zgłoszenie nr {{number}} · {{date}}',
+    funding: '{{raised}} / {{goal}} UAH',
+    progress: {
+      queued: 'Czeka w kolejce',
+      fundraising: 'Zbieramy pieniądze',
+      in_progress: 'Tłumaczymy',
+      done: 'Tłumaczenie gotowe',
+      percent: 'Tłumaczymy · {{percent}}%',
+    },
+    vote: 'Zagłosuj',
+    unvote: 'Wycofaj głos',
+    voteLabel: 'Głos na {{name}}, łącznie głosów: {{votes}}',
+    voteFailed: {
+      limit: 'Zbyt wiele głosów w ciągu ostatniej godziny. Spróbuj nieco później.',
+      other: 'Nie udało się zapisać głosu. Sprawdź połączenie i spróbuj ponownie.',
+    },
+    support: 'Wesprzyj',
+    details: 'Szczegóły',
+    empty: 'Nie znaleziono zgłoszeń',
+    loading: 'Wczytujemy zgłoszenia…',
+    loadFailed: 'Nie udało się wczytać zgłoszeń. Sprawdź połączenie i spróbuj ponownie.',
+    retry: 'Spróbuj ponownie',
+    pages: 'Strony zgłoszeń',
+    orderModal: {
+      title: 'Zamów tłumaczenie',
+      text: 'Podaj grę — po sprawdzeniu zgłoszenie pojawi się na tablicy zamówień, a społeczność będzie mogła je wesprzeć.',
+      close: 'Zamknij',
+      optional: '(opcjonalnie)',
+      gameName: 'Nazwa gry',
+      gameNamePlaceholder: 'Na przykład Hollow Knight',
+      storeUrl: 'Link do sklepu',
+      email: 'Email do kontaktu',
+      emailHint: 'Widzi go tylko zespół LBK',
+      howTitle: 'Jak to działa',
+      how: {
+        funding:
+          'Jeśli tłumaczenia nie ma w naszej bibliotece, najpierw zbieramy pieniądze na tłumaczenie.',
+        free: 'Tłumaczenie jest darmowe i pojawi się w LBK Launcher dla wszystkich.',
+        exists:
+          'Jeśli tłumaczenie jest już w bibliotece — zbiórka nie jest potrzebna, a zgłoszenie zostanie odrzucone.',
+      },
+      cancel: 'Anuluj',
+      submit: 'Wyślij zgłoszenie',
+      successTitle: 'Zgłoszenie wysłane!',
+      successText_new:
+        'Przyjęliśmy zgłoszenie nr {{number}} na {{name}}. Pojawi się na tablicy zamówień po sprawdzeniu.',
+      successText_joined:
+        '{{name}} jest już na tablicy zamówień pod nr {{number}}, więc dołączyliśmy do niego Twoje zgłoszenie.',
+      invalidField: {
+        gameName: 'Podaj nazwę gry.',
+        storeUrl:
+          'Podaj link do strony gry w sklepie, na przykład store.steampowered.com/app/367520.',
+        email: 'Sprawdź adres: powinien wyglądać jak you@example.com.',
+      },
+      failed: {
+        limit: 'Z Twojej sieci wysłano dziś zbyt wiele zgłoszeń. Spróbuj jutro.',
+        invalid: 'Sprawdź nazwę gry, link do sklepu i email.',
+        other: 'Nie udało się wysłać zgłoszenia. Sprawdź połączenie i spróbuj ponownie.',
+      },
+    },
+    order: {
+      title: 'Nie znalazłeś swojej gry?',
+      text: 'Zostaw zgłoszenie — po sprawdzeniu pojawi się na tablicy, a inni będą mogli na nie głosować.',
+      action: 'Zamów tłumaczenie',
+    },
+  },
   install: { rateLimitTitle: 'Limit pobrań' },
   installArchive: {
     extracting: 'Rozpakowywanie plików... {{percent}}%',
@@ -1640,7 +1758,7 @@ export const pl = {
   },
   privacyPolicy: {
     title: 'Polityka prywatności',
-    updated: 'Zaktualizowano: 9 listopada 2026',
+    updated: 'Zaktualizowano: 17 grudnia 2026',
     intro:
       'LBK Launcher to usługa do wyszukiwania, instalowania i aktualizowania ukraińskich lokalizacji.',
     openSource:
@@ -1764,7 +1882,7 @@ export const pl = {
           '<b>Czas gry</b> — tylko dla gier z zainstalowaną lokalizacją: identyfikator gry, dodatkowy czas gry w minutach i MachineID.',
       },
       feedback: {
-        title: '7. Opinie, zrzuty ekranu i logi',
+        title: '7. Opinie, zgłoszenia, zrzuty ekranu i logi',
         intro: 'Te dane są wysyłane wyłącznie po wyraźnym działaniu użytkownika.',
         feedbackTitle: 'Opinie o lokalizacji',
         feedbackIntro: 'Podczas wysyłania opinii mogą zostać przesłane:',
@@ -1775,6 +1893,9 @@ export const pl = {
         feedback5: 'system operacyjny/platforma i architektura;',
         feedback6:
           'MachineID, używany do dostarczenia odpowiedzi na Twoje konkretne zgłoszenie.',
+        requestsTitle: 'Zgłoszenia tłumaczeń i głosy',
+        requestsText:
+          'Zgłoszenie zawiera nazwę gry oraz, jeśli je podasz, link do sklepu i adres email. Email służy wyłącznie do kontaktu w sprawie zgłoszenia i widzi go tylko LBK Team. MachineID nie jest przesyłany razem ze zgłoszeniem. Gdy przeglądasz zgłoszenia lub na nie głosujesz, aplikacja przesyła MachineID, aby pokazać Twoje głosy i liczyć jeden głos z urządzenia. W celu ochrony przed nadużyciami serwer przechowuje hash adresu IP, z którego wysłano zgłoszenie lub głos; samego adresu nie da się z niego odtworzyć.',
         screenshotsTitle: 'Zrzuty ekranu',
         screenshotsText:
           'Zrzuty ekranu są dołączane tylko wtedy, gdy wyraźnie je wybierzesz. Przed przesłaniem możesz zobaczyć, który plik zostanie wysłany. Zrzut ekranu może przypadkowo zawierać dane osobowe; LBK Team nie odpowiada za jego zawartość. Zrzuty ekranu są wysyłane bez zmian: aplikacja nie kompresuje ich, nie zmienia ich rozmiaru ani nie usuwa metadanych (dodatkowych informacji zapisanych w pliku). Do jednego zgłoszenia możesz dołączyć do pięciu zrzutów ekranu.',
@@ -1833,7 +1954,7 @@ export const pl = {
           develop:
             'Kliknięcia Wesprzyj, nieudane wyszukiwania, usunięcia lokalizacji i czas gry',
           diagnostics: 'Automatyczna diagnostyka',
-          feedback: 'Opinie, zrzuty ekranu i logi',
+          feedback: 'Opinie, zgłoszenia tłumaczeń i głosy na nie, zrzuty ekranu i logi',
           account: 'Działanie konta',
         },
         categories: {
@@ -1865,7 +1986,7 @@ export const pl = {
         title: '13. Odbiorcy i infrastruktura',
         infraTitle: 'Infrastruktura LBK',
         supabase:
-          '<b>Zaplecze oparte na Supabase</b> — baza danych, magazyn plików i funkcje usługowe LBK, hostowane na naszych własnych serwerach. Przechowują one po stronie serwera zapisy pobrań i subskrypcji, opinie, zrzuty ekranu, logi diagnostyczne i statystyki zbierane w infrastrukturze LBK. Usługi zewnętrzne opisano osobno poniżej.',
+          '<b>Zaplecze oparte na Supabase</b> — baza danych, magazyn plików i funkcje usługowe LBK, hostowane na naszych własnych serwerach. Przechowują one po stronie serwera zapisy pobrań i subskrypcji, opinie, zgłoszenia tłumaczeń i głosy na nie, zrzuty ekranu, logi diagnostyczne i statystyki zbierane w infrastrukturze LBK. Usługi zewnętrzne opisano osobno poniżej.',
         glitchTip:
           '<b>GlitchTip</b> — raporty o błędach i awariach. Usługa działa na własnych serwerach LBK, gdzie te raporty są przechowywane.',
         coolify: 'Do zarządzania wdrożeniami usługi używamy Coolify.',

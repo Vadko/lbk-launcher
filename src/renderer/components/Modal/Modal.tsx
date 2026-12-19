@@ -2,12 +2,15 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { XIcon } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { t } from '@/shared/i18n/i18n';
 import { getTopDialog } from '../../utils/getTopDialog';
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  // The name a screen reader gives a dialog without a title
+  label?: string;
   // A line under the title in the header
   description?: string;
   // The header runs into the body with no divider, as one card
@@ -24,6 +27,7 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  label,
   description,
   seamlessHeader = false,
   children,
@@ -79,6 +83,7 @@ export function Modal({
             role="dialog"
             aria-modal="true"
             aria-labelledby={styleModal === 'normal' && title ? titleId : undefined}
+            aria-label={label}
             aria-describedby={hasDescription ? descriptionId : undefined}
             className={`relative max-w-200 w-full mx-4 max-h-[90vh] flex flex-col backdrop-blur-xl modal-content
             ${classNames}
@@ -118,6 +123,7 @@ export function Modal({
                     {showCloseButton && (
                       <button
                         onClick={onClose}
+                        aria-label={t('common.close')}
                         data-gamepad-cancel
                         // B closes the dialog, so the gamepad never stops on the X
                         data-gamepad-skip
@@ -146,6 +152,7 @@ export function Modal({
                 {showCloseButton && (
                   <button
                     onClick={onClose}
+                    aria-label={t('common.close')}
                     data-gamepad-cancel
                     className="absolute top-8 right-8 w-8 h-8 flex items-center justify-center rounded-lg hover:bg-glass-hover transition-colors"
                   >

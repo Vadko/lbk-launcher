@@ -13,6 +13,7 @@ import type {
   SteamPluginHostAPI,
 } from './plugin-host-types';
 import type { ResourcesAPI } from './resources';
+import type { TranslationRequestsAPI } from './translation-requests-types';
 import type { UpdaterAPI } from './updater-api-types';
 import type { WineAPI, WinePrefixRef } from './wine-types';
 
@@ -293,6 +294,7 @@ export type SteamCollectionSyncFailure =
 export interface ElectronAPI
   extends SteamPluginHostAPI,
     GameReviewsAPI,
+    TranslationRequestsAPI,
     InstallerAPI,
     UpdaterAPI,
     ResourcesAPI,
