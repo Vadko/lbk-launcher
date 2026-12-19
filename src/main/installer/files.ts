@@ -87,7 +87,8 @@ export async function copyDirectory(source: string, destination: string): Promis
     throw new Error(
       t('installFailure.copyFailed', {
         error: error instanceof Error ? error.message : 'Unknown error',
-      })
+      }),
+      { cause: error }
     );
   }
 }

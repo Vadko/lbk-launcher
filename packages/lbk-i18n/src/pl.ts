@@ -638,9 +638,11 @@ export const pl = {
       'W przypadku emulatorów folder gry trzeba wybrać ręcznie.\n\nWybrać folder gry teraz?',
   },
   installFailure: {
+    filesInUse:
+      'Nie udało się zastąpić plików gry: wygląda na to, że używa ich inny program.\n\nZamknij grę i spróbuj ponownie.',
     network: 'Nie udało się połączyć z serwerem.\n\nSprawdź połączenie z internetem.',
     permission:
-      'Niewystarczające uprawnienia do instalacji.\n\nUruchom aplikację jako administrator.',
+      'Brak uprawnień do zapisu w folderze gry.\n\nUruchom aplikację jako administrator albo poproś osobę, która zarządza tym komputerem, o dostęp do folderu.',
     diskSpace: 'Za mało miejsca na dysku.\n\nZwolnij trochę miejsca i spróbuj ponownie.',
     notFound:
       'Nie znaleziono pliku lub folderu.\n\nUpewnij się, że gra jest zainstalowana.',
@@ -1611,6 +1613,8 @@ export const pl = {
     notInstalled: 'Ukraińska lokalizacja nie jest zainstalowana',
     failed: 'Nie udało się odinstalować: {{error}}',
     removeComponentsFailed: 'Nie udało się usunąć komponentów: {{error}}',
+    filesInUse:
+      'Nie udało się usunąć {{files}}: pliki są w użyciu. Zamknij grę i spróbuj ponownie.',
   },
   updateNotice: {
     downloaded: 'Aktualizacja została pobrana i jest gotowa do instalacji',

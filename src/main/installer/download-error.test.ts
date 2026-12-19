@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { t } from '@/shared/i18n/i18n';
 import { classifyDownloadError } from './download-error';
-import { NetworkError, PausedSignal } from './errors';
+import { CancelledByPlayerError, NetworkError, PausedSignal } from './errors';
 
 function withCode(message: string, code: string): Error {
   return Object.assign(new Error(message), { code });
@@ -54,15 +54,19 @@ describe('classifyDownloadError', () => {
     expect(classified.message).toBe(message);
   });
 
-  it('keeps a cancel by the player as it is', () => {
-    const error = new Error(t('download.cancelled'));
+  it.each([
+    ['the abort itself', new Error(t('download.cancelled'))],
+    [
+      'the reset the abort causes',
+      withCode('The server aborted pending request', 'ECONNRESET'),
+    ],
+  ])('turns %s of a cancel by the player into a cancel', (_label, error) => {
     const { error: classified, status } = classifyDownloadError(
       error,
       abortedSignal(t('download.cancelled'))
     );
-    expect(classified).toBe(error);
-    expect(classified).not.toBeInstanceOf(NetworkError);
-    expect(status).toEqual({ message: error.message, tone: 'error' });
+    expect(classified).toBeInstanceOf(CancelledByPlayerError);
+    expect(status).toEqual({ message: t('download.cancelled'), tone: 'error' });
   });
 
   it('turns a lost connection abort into a network error', () => {
@@ -71,6 +75,7 @@ describe('classifyDownloadError', () => {
       abortedSignal('NETWORK_LOST')
     );
     expect(classified).toBeInstanceOf(NetworkError);
+    expect((classified as InstanceType<typeof NetworkError>).offline).toBe(true);
     expect(status).toBeUndefined();
   });
 

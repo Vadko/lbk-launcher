@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { D } from '@mobily/ts-belt';
+import { D, G } from '@mobily/ts-belt';
 import { app } from 'electron';
 import { z } from 'zod';
 import { Constants } from '@/lib/database.types';
@@ -56,6 +56,23 @@ const getInstallationCacheDir = (): string =>
  * @param gamePath The path to the game installation directory.
  * @returns The path to the installation info file.
  */
+type Component = { installed: boolean; files: string[] } | undefined;
+
+export const componentFiles = (component: Component) =>
+  component?.installed ? component.files : [];
+
+// The files an install wrote into the folder, as its record lists them; Kurin imports put booleans in `files`.
+export function recordedFiles(info: InstallationInfo | null): string[] {
+  if (!info) {
+    return [];
+  }
+  const { components } = info;
+  const files = components
+    ? [...componentFiles(components.text), ...componentFiles(components.voice)]
+    : (info.installedFiles ?? []);
+  return files.filter(G.isString);
+}
+
 export function findInstallationInfoFile(gamePath: string) {
   const oldFormatPath = path.join(gamePath, '.littlebit-translation.json');
   const newFormatPath = path.join(gamePath, INSTALLATION_INFO_FILE);

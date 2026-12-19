@@ -34,9 +34,21 @@ export class PausedSignal extends Error {
 export class NetworkError extends Error {
   public readonly isNetworkError = true;
 
-  constructor(message: string) {
+  // `offline`: the player's own connection went away, not a failure of the download
+  constructor(
+    message: string,
+    public readonly offline = false
+  ) {
     super(message);
     this.name = 'NetworkError';
+  }
+}
+
+// The player's own choice to stop (a cancelled download, a declined installer), kept apart from a failure so it is not reported as one
+export class CancelledByPlayerError extends Error {
+  constructor(message: string = t('download.cancelled')) {
+    super(message);
+    this.name = 'CancelledByPlayerError';
   }
 }
 

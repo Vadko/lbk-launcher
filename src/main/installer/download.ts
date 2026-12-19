@@ -15,15 +15,13 @@ import type {
 } from '../../shared/types';
 import { readJsonFile } from '../utils/json-file';
 import { classifyDownloadError } from './download-error';
-import { NetworkError, PausedSignal } from './errors';
+import { CancelledByPlayerError, NetworkError, PausedSignal } from './errors';
 
 const unlink = promisify(fs.unlink);
 
-// A pause unwinds the download as PausedSignal, not as a failure; the classifier tells the other aborts apart
+// A pause unwinds the download as PausedSignal, any other abort as the player's cancel (the classifier tells a lost network apart)
 function abortError(signal: AbortSignal | undefined): Error {
-  return signal?.reason === 'PAUSED'
-    ? new PausedSignal()
-    : new Error(t('download.cancelled'));
+  return signal?.reason === 'PAUSED' ? new PausedSignal() : new CancelledByPlayerError();
 }
 
 /**
@@ -245,7 +243,7 @@ export async function downloadFile(
       // Check if cancelled/network lost before starting attempt
       if (signal?.aborted) {
         if (signal.reason === 'NETWORK_LOST') {
-          lastError = new NetworkError(t('download.connectionLost'));
+          lastError = new NetworkError(t('download.connectionLost'), true);
           break;
         }
         throw abortError(signal);
@@ -275,7 +273,8 @@ export async function downloadFile(
         throw error;
       }
       lastError = error instanceof Error ? error : new Error('Unknown error');
-      console.error(
+      // The outcome is reported once, by the installer; a failed attempt is only context
+      console.warn(
         `[Downloader] Attempt ${attempt}/${maxRetries} failed:`,
         lastError.message
       );
@@ -480,7 +479,7 @@ async function downloadFileAttempt(
     if (error instanceof PausedSignal) {
       throw error;
     }
-    console.error(
+    console.warn(
       `[Downloader] Download error:`,
       error instanceof HTTPError ? `HTTP ${error.response.statusCode}` : error
     );

@@ -8,11 +8,15 @@ import { removeInstalledAchievements } from '../achievements/install';
 import { removeSteamArtwork } from '../utils/steam-artwork';
 import { artworkTargetForGame } from '../wine/bottle-steam';
 import {
-  BACKUP_SUFFIX,
+  BACKUP_DIR_NAME,
+  BACKUP_DIR_NAME_LEGACY,
   cleanupEmptyDirectories,
+  copyBackupsBack,
+  dropBackups,
   findBackupDir,
   restoreBackupLegacy,
   restoreBackupNew,
+  restoreSidecarBackups,
 } from './backup';
 import {
   checkInstallation,
@@ -20,7 +24,12 @@ import {
   saveInstallationInfo,
 } from './cache';
 import { deleteDirectory, deleteFileAndCleanupDirs } from './files';
-import { findInstallationInfoFile, withComponentChoices } from './installation-info';
+import {
+  componentFiles,
+  findInstallationInfoFile,
+  recordedFiles,
+  withComponentChoices,
+} from './installation-info';
 import { resignMacBundles } from './mac-codesign';
 import { runUninstaller } from './platform';
 import { removeSteamLaunchOptions } from './remove-steam-launch-options';
@@ -57,42 +66,30 @@ export async function uninstallTranslation(game: Game): Promise<void> {
 
     const backupDir = findBackupDir(gamePath);
 
-    let allFilesToDelete: string[] = [];
+    const allFilesToDelete = recordedFiles(installInfo);
 
-    if (installInfo.components) {
-      if (installInfo.components.text?.installed) {
-        allFilesToDelete.push(...installInfo.components.text.files);
-      }
-      if (installInfo.components.voice?.installed) {
-        allFilesToDelete.push(...installInfo.components.voice.files);
-      }
-      // Achievements live in userData (legacy installs: Steam's appcache), not the game dir.
-      if (installInfo.components.achievements?.installed) {
-        await removeInstalledAchievements(
-          installInfo.gameId,
-          installInfo.components.achievements
-        );
-        void syncAchievementsToPlugin();
-      }
-    } else if (installInfo.installedFiles?.length) {
-      allFilesToDelete = installInfo.installedFiles;
+    // Achievements live in userData (legacy installs: Steam's appcache), not the game dir.
+    if (installInfo.components?.achievements?.installed) {
+      await removeInstalledAchievements(
+        installInfo.gameId,
+        installInfo.components.achievements
+      );
+      void syncAchievementsToPlugin();
     }
 
-    if (allFilesToDelete.length > 0) {
-      console.log(`[Installer] Deleting ${allFilesToDelete.length} installed files...`);
-      for (const relativePath of allFilesToDelete) {
-        const filePath = path.join(gamePath, relativePath);
-        await deleteFileAndCleanupDirs(filePath, gamePath);
-      }
-    }
+    await deleteInstalledFiles(gamePath, allFilesToDelete);
 
-    if (installInfo.hasBackup !== false) {
-      if (fs.existsSync(backupDir)) {
-        await restoreBackupLegacy(backupDir, gamePath);
-        await deleteDirectory(backupDir);
-      } else {
-        await restoreBackupNew(gamePath, allFilesToDelete);
-      }
+    // The folder is read whatever the record says: a reinstall with backups off records none, yet the originals an earlier install kept are there
+    if (fs.existsSync(backupDir)) {
+      // Copies only, so an uninstall that fails midway can run again
+      await restoreBackupLegacy(backupDir, gamePath);
+      await restoreSidecarBackups(gamePath, allFilesToDelete);
+      // Every original is back: a folder that will not go must not fail the uninstall, whose retry would delete them again
+      await deleteDirectory(backupDir).catch((error) => {
+        console.warn('[Uninstall] Could not delete the backup folder:', error);
+      });
+    } else if (installInfo.hasBackup !== false) {
+      await restoreBackupNew(gamePath, allFilesToDelete);
     }
 
     await cleanupEmptyDirectories(gamePath, gamePath);
@@ -149,13 +146,21 @@ export async function removeComponents(
 
     const gamePath = installInfo.gamePath;
 
+    // A file the text also ships stays as it is with its backup: removing the translation restores it
+    const textFiles = new Set(
+      componentFiles(installInfo.components?.text).map((file) => path.normalize(file))
+    );
+    const voiceFiles =
+      componentsToRemove.voice && installInfo.components?.voice?.installed
+        ? installInfo.components.voice.files.filter(
+            (file) => !textFiles.has(path.normalize(file))
+          )
+        : [];
     if (componentsToRemove.voice && installInfo.components?.voice?.installed) {
-      for (const relativePath of installInfo.components.voice.files) {
-        const filePath = path.join(gamePath, relativePath);
-        await restoreOrDeleteFile(filePath);
-      }
+      await deleteInstalledFiles(gamePath, voiceFiles);
+      await copyBackupsBack(gamePath, voiceFiles);
       try {
-        await resignMacBundles(gamePath, installInfo.components.voice.files);
+        await resignMacBundles(gamePath, voiceFiles);
       } catch (error) {
         console.warn('[Uninstall] Could not re-sign macOS bundle after restore:', error);
       }
@@ -178,6 +183,10 @@ export async function removeComponents(
       gamePath,
       withComponentChoices(installInfo, choices, installInfo)
     );
+    // Spent only once the record no longer lists the voice, so a failure before this point can run again
+    await dropBackups(gamePath, voiceFiles).catch((error) => {
+      console.warn('[Uninstall] Could not delete the restored backups:', error);
+    });
     console.log(`[Installer] Components removed successfully for ${game.id}`);
   } catch (error) {
     console.error('[Installer] Error removing components:', error);
@@ -193,42 +202,26 @@ export async function removeComponents(
  * Restore a file from backup (new `.lbk-backup/` dir or legacy `_backup`
  * suffix) or delete it if no backup exists.
  */
-async function restoreOrDeleteFile(
-  filePath: string,
-  backupBaseDir?: string
+
+// A file the running game keeps open stays: the record and every backup are kept, so closing the game and removing again finishes the job
+async function deleteInstalledFiles(
+  gamePath: string,
+  files: readonly string[]
 ): Promise<void> {
-  const fileName = path.basename(filePath);
-  const fileDir = path.dirname(filePath);
-
-  const newBackupDir = backupBaseDir || findBackupDir(fileDir);
-  const newBackupPath = path.join(newBackupDir, fileName);
-
-  const legacyBackupPath = filePath + BACKUP_SUFFIX;
-
-  try {
-    if (fs.existsSync(newBackupPath)) {
-      if (fs.existsSync(filePath)) {
-        await unlink(filePath);
-      }
-      await fs.promises.rename(newBackupPath, filePath);
-      console.log(`[Installer] Restored from backup dir: ${fileName}`);
-      return;
-    }
-
-    if (fs.existsSync(legacyBackupPath)) {
-      if (fs.existsSync(filePath)) {
-        await unlink(filePath);
-      }
-      await fs.promises.rename(legacyBackupPath, filePath);
-      console.log(`[Installer] Restored from legacy backup: ${fileName}`);
-      return;
-    }
-
-    if (fs.existsSync(filePath)) {
-      await unlink(filePath);
-      console.log(`[Installer] Deleted (no backup): ${fileName}`);
-    }
-  } catch (error) {
-    console.warn(`[Installer] Failed to restore/delete ${filePath}:`, error);
+  console.log(`[Installer] Deleting ${files.length} installed files...`);
+  for (const relativePath of files) {
+    await deleteFileAndCleanupDirs(path.join(gamePath, relativePath), gamePath);
+  }
+  // Only a file the delete step owns can block: a directory or a backup path in a foreign record never goes
+  const left = files.filter((file) => {
+    const target = path.join(gamePath, file);
+    return (
+      !target.includes(BACKUP_DIR_NAME) &&
+      !target.includes(BACKUP_DIR_NAME_LEGACY) &&
+      fs.lstatSync(target, { throwIfNoEntry: false })?.isFile() === true
+    );
+  });
+  if (left.length > 0) {
+    throw new Error(t('uninstall.filesInUse', { files: left.slice(0, 3).join(', ') }));
   }
 }
