@@ -1,7 +1,6 @@
 import * as Sentry from '@sentry/electron/main';
 import { app, BrowserWindow, ipcMain, nativeTheme } from 'electron';
 import { join } from 'path';
-import { registerRoute } from '../lib/electron-router-dom';
 import { declinePendingRunInstallers } from './installer/run-decisions';
 import {
   applyLiquidGlass,
@@ -21,6 +20,16 @@ let liquidGlassId: number | null = null;
 let isPageReady = false;
 // The latest push per channel that came while the page was not ready
 const heldForPage = new Map<string, unknown[]>();
+
+// lib/electron-router-dom.ts reads the window id `main` from this hash; importing it here would load React in main
+function loadMainPage(window: BrowserWindow): void {
+  const devServerUrl = process.env.ELECTRON_RENDERER_URL;
+  if (!app.isPackaged && devServerUrl) {
+    window.loadURL(`${devServerUrl}/#/main`);
+  } else {
+    window.loadFile(join(app.getAppPath(), 'out/renderer/index.html'), { hash: '/main' });
+  }
+}
 
 export async function createMainWindow(): Promise<BrowserWindow> {
   console.log('[Window] Creating main window...');
@@ -67,13 +76,7 @@ export async function createMainWindow(): Promise<BrowserWindow> {
     mainWindow.setWindowButtonVisibility(true);
   }
 
-  // Register electron-router-dom route
-  // This automatically handles loadURL/loadFile for both dev and production
-  registerRoute({
-    id: 'main',
-    browserWindow: mainWindow,
-    htmlFile: join(app.getAppPath(), 'out/renderer/index.html'),
-  });
+  loadMainPage(mainWindow);
 
   // Open DevTools in development
   if (!app.isPackaged) {

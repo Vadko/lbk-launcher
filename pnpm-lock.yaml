@@ -193,39 +193,15 @@ importers:
 
   .:
     dependencies:
-      '@fontsource-variable/inter':
-        specifier: 5.3.0
-        version: 5.3.0
-      '@fontsource-variable/space-grotesk':
-        specifier: 5.3.0
-        version: 5.3.0
       '@mobily/ts-belt':
         specifier: 3.13.1
         version: 3.13.1
-      '@number-flow/react':
-        specifier: ^0.6.2
-        version: 0.6.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@sentry/electron':
         specifier: 8.2.0
         version: 8.2.0
-      '@sentry/react':
-        specifier: 11.7.0
-        version: 11.7.0(react-router@7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      '@tanstack/react-query':
-        specifier: 5.104.0
-        version: 5.104.0(react@19.3.0)
-      '@tanstack/react-virtual':
-        specifier: ^3.14.13
-        version: 3.14.13(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@xstate/react':
-        specifier: 6.1.0
-        version: 6.1.0(@types/react@19.3.0)(react@19.3.0)(xstate@5.33.2)
       better-sqlite3:
         specifier: 13.0.3
         version: 13.0.3
-      binarykvparser:
-        specifier: 2.2.0
-        version: 2.2.0
       chance:
         specifier: 1.1.13
         version: 1.1.13
@@ -238,87 +214,21 @@ importers:
       cyrillic-to-translit-js:
         specifier: 3.2.1
         version: 3.2.1
-      electron-router-dom:
-        specifier: ^2.1.1
-        version: 2.1.1(electron@44.9.1(supports-color@8.1.1))(react-router-dom@7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
-      electron-store:
-        specifier: 11.0.2
-        version: 11.0.2
-      embla-carousel-autoplay:
-        specifier: ^8.6.0
-        version: 8.6.0(embla-carousel@8.6.0)
-      embla-carousel-react:
-        specifier: ^8.6.0
-        version: 8.6.0(react@19.3.0)
-      fast-vdf:
-        specifier: 3.1.1
-        version: 3.1.1
-      framer-motion:
-        specifier: 13.4.6
-        version: 13.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      got:
-        specifier: 16.0.0
-        version: 16.0.0
       i18next:
         specifier: 26.4.6
         version: 26.4.6(typescript@6.0.3)
       lru-cache:
         specifier: 11.5.3
         version: 11.5.3
-      mixpanel-browser:
-        specifier: 2.83.0
-        version: 2.83.0
       node-7z:
         specifier: 3.0.0
         version: 3.0.0(patch_hash=d93511282465a215cd2241388048c9c3941d2f25dba95b70297fea2eab258f5f)(supports-color@8.1.1)
       node-machine-id:
         specifier: 1.1.12
         version: 1.1.12
-      p-limit:
-        specifier: 7.3.3
-        version: 7.3.3
-      p-memoize:
-        specifier: 8.0.0
-        version: 8.0.0
-      p-timeout:
-        specifier: 7.0.2
-        version: 7.0.2
-      p-wait-for:
-        specifier: 6.0.0
-        version: 6.0.0
-      pbf:
-        specifier: 5.2.1
-        version: 5.2.1
-      react:
-        specifier: 19.3.0
-        version: 19.3.0
-      react-dom:
-        specifier: 19.3.0
-        version: 19.3.0(react@19.3.0)
-      react-i18next:
-        specifier: 17.0.18
-        version: 17.0.18(i18next@26.4.6(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
-      react-lazy-load-image-component:
-        specifier: ^1.6.3
-        version: 1.6.3(react@19.3.0)
-      react-lite-youtube-embed:
-        specifier: ^3.7.0
-        version: 3.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      react-markdown:
-        specifier: ^10.1.0
-        version: 10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
-      react-router-dom:
-        specifier: ^7.18.4
-        version: 7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       registry-js:
         specifier: 1.16.1
         version: 1.16.1
-      remark-breaks:
-        specifier: ^4.0.0
-        version: 4.0.0
-      resedit:
-        specifier: 3.1.0
-        version: 3.1.0
       semver:
         specifier: 7.8.6
         version: 7.8.6
@@ -343,9 +253,6 @@ importers:
       zod:
         specifier: 4.6.6
         version: 4.6.6
-      zustand:
-        specifier: 5.0.15
-        version: 5.0.15(@types/react@19.3.0)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
     devDependencies:
       7zip-bin-full:
         specifier: 26.3.1
@@ -356,6 +263,12 @@ importers:
       '@eslint/js':
         specifier: 10.0.1
         version: 10.0.1(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))
+      '@fontsource-variable/inter':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource-variable/space-grotesk':
+        specifier: 5.3.0
+        version: 5.3.0
       '@lbk/bridge-core':
         specifier: workspace:*
         version: link:packages/lbk-bridge-core
@@ -365,9 +278,15 @@ importers:
       '@lbklauncher/dicebear-vyshyvanka':
         specifier: 2.0.0
         version: 2.0.0
+      '@number-flow/react':
+        specifier: ^0.6.2
+        version: 0.6.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@playwright/test':
         specifier: 1.63.0
         version: 1.63.0
+      '@sentry/react':
+        specifier: 11.7.0
+        version: 11.7.0(react-router@7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       '@sentry/vite-plugin':
         specifier: 11.8.0
         version: 11.8.0(@babel/core@7.29.7(supports-color@8.1.1))(rollup@4.62.4)
@@ -377,6 +296,12 @@ importers:
       '@tailwindcss/postcss':
         specifier: 4.3.3
         version: 4.3.3
+      '@tanstack/react-query':
+        specifier: 5.104.0
+        version: 5.104.0(react@19.3.0)
+      '@tanstack/react-virtual':
+        specifier: ^3.14.13
+        version: 3.14.13(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@types/better-sqlite3':
         specifier: 9.6.0
         version: 9.6.0
@@ -416,6 +341,12 @@ importers:
       '@vitejs/plugin-react':
         specifier: 6.2.1
         version: 6.2.1(oxc-transform-react@0.156.0)(vite@8.3.7(@types/node@24.19.0)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.105.2)(terser@5.51.4)(yaml@2.9.1))
+      '@xstate/react':
+        specifier: 6.1.0
+        version: 6.1.0(@types/react@19.3.0)(react@19.3.0)(xstate@5.33.2)
+      binarykvparser:
+        specifier: 2.2.0
+        version: 2.2.0
       electron:
         specifier: 44.9.1
         version: 44.9.1(supports-color@8.1.1)
@@ -425,12 +356,24 @@ importers:
       electron-devtools-installer:
         specifier: 4.0.0
         version: 4.0.0
+      electron-router-dom:
+        specifier: ^2.1.1
+        version: 2.1.1(electron@44.9.1(supports-color@8.1.1))(react-router-dom@7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
+      electron-store:
+        specifier: 11.0.2
+        version: 11.0.2
       electron-updater:
         specifier: 6.8.9
         version: 6.8.9(supports-color@8.1.1)
       electron-vite:
         specifier: 6.0.0
         version: 6.0.0(supports-color@8.1.1)(vite@8.3.7(@types/node@24.19.0)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.105.2)(terser@5.51.4)(yaml@2.9.1))
+      embla-carousel-autoplay:
+        specifier: ^8.6.0
+        version: 8.6.0(embla-carousel@8.6.0)
+      embla-carousel-react:
+        specifier: ^8.6.0
+        version: 8.6.0(react@19.3.0)
       env-cmd:
         specifier: 11.0.0
         version: 11.0.0
@@ -446,6 +389,15 @@ importers:
       eslint-plugin-unused-imports:
         specifier: 4.4.1
         version: 4.4.1(@typescript-eslint/eslint-plugin@8.71.0(@typescript-eslint/parser@8.71.0(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))
+      fast-vdf:
+        specifier: 3.1.1
+        version: 3.1.1
+      framer-motion:
+        specifier: 13.4.6
+        version: 13.4.6(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      got:
+        specifier: 16.0.0
+        version: 16.0.0
       husky:
         specifier: 9.1.7
         version: 9.1.7
@@ -461,15 +413,60 @@ importers:
       lucide-react:
         specifier: 1.49.0
         version: 1.49.0(@types/react@19.3.0)(react@19.3.0)
+      mixpanel-browser:
+        specifier: 2.83.0
+        version: 2.83.0
       morphicons:
         specifier: ^1.7.1
         version: 1.7.1(react@19.3.0)
       oxc-transform-react:
         specifier: 0.156.0
         version: 0.156.0
+      p-limit:
+        specifier: 7.3.3
+        version: 7.3.3
+      p-memoize:
+        specifier: 8.0.0
+        version: 8.0.0
+      p-timeout:
+        specifier: 7.0.2
+        version: 7.0.2
+      p-wait-for:
+        specifier: 6.0.0
+        version: 6.0.0
+      pbf:
+        specifier: 5.2.1
+        version: 5.2.1
       postcss:
         specifier: 8.5.28
         version: 8.5.28
+      react:
+        specifier: 19.3.0
+        version: 19.3.0
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
+      react-i18next:
+        specifier: 17.0.18
+        version: 17.0.18(i18next@26.4.6(typescript@6.0.3))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(typescript@6.0.3)
+      react-lazy-load-image-component:
+        specifier: ^1.6.3
+        version: 1.6.3(react@19.3.0)
+      react-lite-youtube-embed:
+        specifier: ^3.7.0
+        version: 3.7.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      react-markdown:
+        specifier: ^10.1.0
+        version: 10.1.0(@types/react@19.3.0)(react@19.3.0)(supports-color@8.1.1)
+      react-router-dom:
+        specifier: ^7.18.4
+        version: 7.18.4(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      remark-breaks:
+        specifier: ^4.0.0
+        version: 4.0.0
+      resedit:
+        specifier: 3.1.0
+        version: 3.1.0
       tailwindcss:
         specifier: 4.3.3
         version: 4.3.3
@@ -491,6 +488,9 @@ importers:
       wireit:
         specifier: 0.14.13
         version: 0.14.13
+      zustand:
+        specifier: 5.0.15
+        version: 5.0.15(@types/react@19.3.0)(react@19.3.0)(use-sync-external-store@1.7.0(react@19.3.0))
     optionalDependencies:
       electron-liquid-glass:
         specifier: 1.1.1

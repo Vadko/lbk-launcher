@@ -14,14 +14,39 @@ const BRIDGE_FILES = {
   },
 };
 
+const SEVEN_ZIP_BINARIES = { win: ['7z.exe', '7z.dll'], mac: ['7zz'], linux: ['7zz'] };
+
 // A platform `files` replaces the root list as the app matcher, and a list of only exclusions packs the whole repo.
-function appFiles(foreignPrebuilds) {
+function appFiles(prebuildOs) {
   return [
     'out/**/*',
+    // Sentry gets our maps during `pnpm build`; nothing reads them in the packaged app.
+    '!**/*.map',
+    '!node_modules/**/*.{ts,mts,cts,flow}',
     '!node_modules/7zip-bin-full/**',
     '!node_modules/better-sqlite3/{deps,src,build}/**',
-    `!node_modules/better-sqlite3/prebuilds/{${foreignPrebuilds}}-*.node`,
+    `!node_modules/better-sqlite3/prebuilds/!(${prebuildOs}-\${arch}).node`,
+    // Headers only, but compiled into the native modules we ship, so their licence stays.
+    '!**/node_modules/node-addon-api/!(LICENSE.md|package.json)',
+    '!**/node_modules/node-addon-api/!(LICENSE.md|package.json)/**',
+    '!node_modules/chance/{docs,dist}/**',
+    '!node_modules/chrome-remote-interface/chrome-remote-interface.js',
   ];
+}
+
+// archive.ts runs the one binary of process.arch; the package carries every arch and two variants of each.
+function sevenZipResources(os, arches) {
+  const filter = [...SEVEN_ZIP_BINARIES[os], 'License.txt', 'readme.txt'];
+  for (const file of arches.flatMap((arch) => filter.map((name) => `${arch}/${name}`))) {
+    if (!fs.existsSync(path.join(__dirname, 'node_modules/7zip-bin-full', os, file))) {
+      throw new Error(`7zip-bin-full has no ${os}/${file}`);
+    }
+  }
+  return {
+    from: `node_modules/7zip-bin-full/${os}/\${arch}`,
+    to: `7zip/${os}/\${arch}`,
+    filter,
+  };
 }
 
 function bridgeResources(host) {
@@ -95,7 +120,7 @@ module.exports = {
   ],
 
   win: {
-    files: appFiles('darwin,linux,linuxmusl'),
+    files: appFiles('win32'),
     target: [
       {
         target: 'nsis',
@@ -128,11 +153,7 @@ module.exports = {
     signExts: ['.dll', '.node'],
     legalTrademarks: '© 2026 LBK UA',
     extraResources: [
-      {
-        from: 'node_modules/7zip-bin-full/win',
-        to: '7zip/win',
-        filter: ['**/*'],
-      },
+      sevenZipResources('win', ['x64']),
       {
         from: 'resources/extensions/spellfix.dll',
         to: 'extensions/spellfix.dll',
@@ -145,7 +166,7 @@ module.exports = {
   },
 
   linux: {
-    files: appFiles('darwin,win32,linuxmusl'),
+    files: appFiles('linux'),
     target: ['AppImage', 'rpm'],
     artifactName: 'LBK-Launcher-${os}.${ext}',
     category: 'Utility',
@@ -155,11 +176,7 @@ module.exports = {
     // Steam Deck compatibility
     executableArgs: ['--no-sandbox', '--disable-gpu-sandbox'],
     extraResources: [
-      {
-        from: 'node_modules/7zip-bin-full/linux',
-        to: '7zip/linux',
-        filter: ['**/*'],
-      },
+      sevenZipResources('linux', ['x64']),
       {
         from: 'resources/extensions/spellfix.so',
         to: 'extensions/spellfix.so',
@@ -199,7 +216,9 @@ module.exports = {
   },
 
   mac: {
-    files: appFiles('win32,linux,linuxmusl'),
+    // The root 'store' would ship the zip and dmg uncompressed.
+    compression: 'normal',
+    files: appFiles('darwin'),
     target: [
       {
         target: 'dmg',
@@ -221,11 +240,7 @@ module.exports = {
     entitlementsInherit: 'resources/entitlements.mac.plist',
     notarize: !!process.env.CI,
     extraResources: [
-      {
-        from: 'node_modules/7zip-bin-full/mac',
-        to: '7zip/mac',
-        filter: ['**/*'],
-      },
+      sevenZipResources('mac', ['x64', 'arm64']),
       {
         from: 'resources/extensions/spellfix.dylib',
         to: 'extensions/spellfix.dylib',
@@ -234,6 +249,7 @@ module.exports = {
   },
 
   dmg: {
+    format: 'ULFO',
     contents: [
       {
         x: 410,
