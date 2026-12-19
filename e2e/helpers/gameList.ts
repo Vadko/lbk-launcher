@@ -1,7 +1,8 @@
 import type { Page } from '@playwright/test';
 
-// The sidebar renders only the rows on screen, so the list size comes from aria-setsize
-export async function gameListSize(page: Page): Promise<number> {
-  const row = page.locator('[role="listitem"][aria-setsize]').first();
-  return (await row.count()) === 0 ? 0 : Number(await row.getAttribute('aria-setsize'));
+// The size comes from aria-setsize (only rows on screen render), in one call: getAttribute() would wait for a row a search removed after count()
+export function gameListSize(page: Page): Promise<number> {
+  return page
+    .locator('[role="listitem"][aria-setsize]')
+    .evaluateAll((rows) => Number(rows[0]?.getAttribute('aria-setsize') ?? 0));
 }
