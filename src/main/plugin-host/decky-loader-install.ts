@@ -5,6 +5,7 @@ import * as path from 'node:path';
 import pMemoize from 'p-memoize';
 import pWaitFor from 'p-wait-for';
 import { syncBridgePluginSetup } from '@/main/plugin-host/bridge-plugin-setup';
+import { isDeckyLoaderOutdated } from '@/main/plugin-host/decky-loader-version';
 import { watchDeckyPlugins } from '@/main/plugin-host/decky-watcher';
 import {
   deckyLoaderStateFor,
@@ -78,6 +79,9 @@ async function runOnHost(
   }
 }
 
+const deckyWorks = (decky: DeckyInfo | null): boolean =>
+  decky?.running === true && !isDeckyLoaderOutdated(decky);
+
 // The script's exit code says nothing: it re-runs itself under sudo and always exits 1 afterwards.
 function waitForDecky(): Promise<DeckyInfo | null> {
   let decky: DeckyInfo | null = null;
@@ -98,15 +102,15 @@ function waitForDecky(): Promise<DeckyInfo | null> {
 }
 
 // Run on a working Decky, the installer offers uninstall and wipe, so its guard never reads detectDecky()'s 30 s cache.
-async function deckyRunningNow(): Promise<boolean> {
+async function deckyWorksNow(): Promise<boolean> {
   resetDeckyDetectCache();
-  return (await detectDecky().catch(() => null))?.running === true;
+  return deckyWorks(await detectDecky().catch(() => null));
 }
 
 async function runInstall(): Promise<DeckyLoaderInstallResult> {
   resetHostFacts();
   const snapshot = await getHostSnapshot();
-  if (snapshot.decky?.installed && snapshot.decky.running) {
+  if (deckyWorks(snapshot.decky)) {
     return { success: true };
   }
   const offer = deckyLoaderStateFor(snapshot);
@@ -137,7 +141,7 @@ async function runInstall(): Promise<DeckyLoaderInstallResult> {
       };
     }
 
-    if (await deckyRunningNow()) {
+    if (await deckyWorksNow()) {
       console.log(
         '[Decky] Decky Loader came up during the download, not running the installer'
       );
@@ -157,6 +161,11 @@ async function runInstall(): Promise<DeckyLoaderInstallResult> {
         reason: decky?.installed ? 'not-running' : 'not-installed',
         error: tail ?? undefined,
       };
+    }
+    // Closing the installer leaves the old loader running, which is no success.
+    if (isDeckyLoaderOutdated(decky)) {
+      console.warn(`[Decky] Still on Decky Loader ${decky.loaderVersion}`);
+      return { success: false, reason: 'not-updated' };
     }
     console.log('[Decky] Decky Loader installed and running');
     return { success: true };

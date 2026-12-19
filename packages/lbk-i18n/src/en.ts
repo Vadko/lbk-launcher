@@ -10,6 +10,7 @@ export const en = {
     'after-restart': 'Available after restarting Steam',
     'needs-millennium': 'Requires Millennium',
     'needs-decky-plugin': 'Requires LBK Bridge for Decky Loader',
+    'needs-decky-update': 'Requires a Decky Loader update',
     'needs-decky': 'Requires Decky Loader',
   },
   achievementsNote: {
@@ -19,6 +20,8 @@ export const en = {
       'Steam does not read translated achievement names from ordinary game files. Install the LBK Bridge plugin for Decky Loader to see them in the Steam library, notifications and overlay. Achievements in the game’s own interface may remain in the developer’s language.',
     deckyPluginDisabled:
       'Steam does not read translated achievement names from ordinary game files. The LBK Bridge plugin displays them, but it is disabled in Decky Loader. Enable it in Decky settings. Achievements in the game’s own interface may remain in the developer’s language.',
+    needsDeckyUpdate:
+      'Steam does not read translated achievement names from ordinary game files. LBK Bridge for Decky Loader displays them, but your version of Decky Loader does not work with the new Steam. Update Decky Loader to see translated achievements.',
     needsDecky:
       'Steam does not read translated achievement names from ordinary game files. On Steam Deck, these are displayed by the LBK Bridge plugin, which requires Decky Loader. Achievements in the game’s own interface may remain in the developer’s language.',
     settingOff:
@@ -160,10 +163,18 @@ export const en = {
       'Please note: major SteamOS updates may require you to reinstall Decky Loader.',
     repair:
       'Decky Loader is installed but not working. Its previous installation may not have finished. The launcher can run the official Decky Loader installer again.',
+    update:
+      'Your version of Decky Loader does not work with the new Steam: the Decky menu and all its plugins, including LBK Bridge, do not start. Update Decky Loader to get them working again.',
+    updateInstaller:
+      'The launcher will download and run the official Decky Loader installer from GitHub. The installer asks for your administrator (sudo) password in its own window; the launcher cannot see it. Then keep “update to latest release” selected. Do not choose “uninstall” or “wipe”: they remove Decky Loader.',
     gameMode:
       'The Decky Loader installer only works in Desktop Mode. Switch to it from Steam’s power menu, open the launcher and select “Install Decky Loader” again.',
+    gameModeUpdate:
+      'The Decky Loader installer only works in Desktop Mode. Switch to it from Steam’s power menu, open the launcher and select “Update Decky Loader” again.',
     installing:
       'The Decky Loader installer is open. Enter your administrator password in the “Decky Installer” window and select “release”. If you cannot see the window, look for it on the taskbar.',
+    installingOver:
+      'The Decky Loader installer is open. Enter your administrator password in the “Decky Installer” window and keep “update to latest release” selected. If you cannot see the window, look for it on the taskbar.',
     failure: {
       'download-failed':
         'Could not download the Decky Loader installer. Check your internet connection and try again.',
@@ -173,11 +184,14 @@ export const en = {
         'The launcher cannot install Decky Loader on this system. Follow the instructions on the Decky Loader website to install it.',
       'not-running':
         'Decky Loader is installed but did not start. Try again to reinstall it.',
+      'not-updated':
+        'Decky Loader was not updated. If the installer window was closed or the password was incorrect, try again.',
       'not-installed':
         'Decky Loader was not installed. If the installer window was closed or the password was incorrect, try again.',
     },
     whatIs: 'What is Decky Loader?',
     repairAction: 'Repair Decky Loader',
+    updateAction: 'Update Decky Loader',
     installAction: 'Install Decky Loader',
   },
   deckyPlugin: {
@@ -781,6 +795,8 @@ export const en = {
       'Achievement translations have been saved. Install LBK Bridge for Decky Loader to display them in Steam.',
     deckyPluginDisabled:
       'Achievement translations have been saved. Enable LBK Bridge in Decky Loader settings to display them in Steam.',
+    needsDeckyUpdate:
+      'Achievement translations have been saved. To see them in Steam, update Decky Loader: your version does not work with the new Steam.',
     needsDecky:
       'Achievement translations have been saved. On Steam Deck, LBK Bridge for Decky Loader displays them. The launcher can install Decky Loader for you.',
     unavailable:
@@ -1109,6 +1125,8 @@ export const en = {
     noDecky:
       'LBK Bridge for Decky Loader displays achievement translations in Steam. Install Decky Loader first.',
     deckyPlugin: 'LBK Bridge for Decky Loader displays translated achievements in Steam.',
+    deckyLoaderOutdated:
+      'Your version of Decky Loader does not work with the new Steam, so its plugins do not start. Update Decky Loader.',
     deckyOutdated: 'An update is available for LBK Bridge for Decky.',
     pending: {
       activate: 'Millennium will be installed when you close Steam.',
@@ -1128,6 +1146,7 @@ export const en = {
     millenniumSite: 'Open Millennium website',
     installDeckyLoader: 'Install Decky Loader',
     installDeckyPlugin: 'Install Decky plugin',
+    updateDeckyLoader: 'Update Decky Loader',
     updateDeckyPlugin: 'Update Decky plugin',
     deckyInfo: 'What is Decky Loader?',
     openSettings: 'Open settings',

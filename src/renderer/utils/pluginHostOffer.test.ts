@@ -48,6 +48,7 @@ describe('deckyOffer', () => {
   it.each([
     [null, 'no-decky'],
     [deckyState({}, false), 'no-decky'],
+    [{ ...deckyState({ disabled: true }), loaderOutdated: true }, 'loader-outdated'],
     [deckyState({ disabled: true }), 'plugin-disabled'],
     [deckyState({ installed: false, disabled: true }), 'plugin-missing'],
     [deckyState({ outdated: true }), 'plugin-outdated'],
@@ -109,6 +110,13 @@ describe('deliveryNote', () => {
     expect(deliveryNote(badge('needs-decky-plugin'), decky)).toEqual(expected);
   });
 
+  it('offers the update of a Decky Loader that is too old for Steam', () => {
+    expect(deliveryNote(badge('needs-decky-update'), null)).toEqual({
+      text: t('achievementsNote.needsDeckyUpdate'),
+      actions: [offerAction('updateDeckyLoader')],
+    });
+  });
+
   it('links the Millennium site only for an outdated Millennium', () => {
     expect(deliveryNote(badge('unsupported', 'millennium-v2'), null)?.actions).toEqual([
       offerAction('millenniumSite'),
@@ -132,6 +140,7 @@ describe('successOffer', () => {
     ['plugin-next-start', null],
     ['needs-millennium', 'install'],
     ['needs-decky-plugin', 'decky-install'],
+    ['needs-decky-update', 'decky-loader-update'],
     ['needs-decky', 'decky-loader-install'],
     ['unavailable', null],
     ['disabled', 'settings'],
@@ -143,6 +152,7 @@ describe('successOffer', () => {
     const declined = { millennium: true, decky: true };
     expect(offer('needs-millennium', declined)).toBe('site');
     expect(offer('needs-decky-plugin', declined)).toBeNull();
+    expect(offer('needs-decky-update', declined)).toBeNull();
     expect(offer('needs-decky', declined)).toBe('decky-site');
     expect(offer('needs-millennium', undefined, false)).toBe('site');
   });
@@ -186,6 +196,12 @@ describe('pluginHostEntries', () => {
       actions: ['decky-loader-install', 'decky-site'],
     });
     expect(keys({ host: 'decky' }).actions).toEqual(['decky-site']);
+    expect(
+      keys({ host: 'decky', decky: { ...deckyState(), loaderOutdated: true } })
+    ).toEqual({
+      lines: ['loader-outdated'],
+      actions: ['decky-loader-update'],
+    });
     expect(keys({ host: 'decky', decky: deckyState({ disabled: true }) })).toEqual({
       lines: ['disabled'],
       actions: [],

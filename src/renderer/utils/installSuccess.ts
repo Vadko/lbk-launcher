@@ -47,6 +47,7 @@ const DELIVERY_TEXT: Record<
     deckyPluginDisabled(status?.decky ?? null)
       ? t('installSuccess.deckyPluginDisabled')
       : t('installSuccess.needsDeckyPlugin'),
+  'needs-decky-update': () => t('installSuccess.needsDeckyUpdate'),
   'needs-decky': () => t('installSuccess.needsDecky'),
   unavailable: (status) =>
     t('installSuccess.unavailable', {

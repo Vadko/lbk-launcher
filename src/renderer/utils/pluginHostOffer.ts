@@ -52,6 +52,11 @@ const OFFER_ACTIONS = {
     icon: 'download',
     target: 'decky-install',
   },
+  updateDeckyLoader: {
+    key: 'decky-loader-update',
+    icon: 'update',
+    target: 'decky-install',
+  },
   installDeckyPlugin: { key: 'decky-install', icon: 'download', target: 'decky-install' },
   updateDeckyPlugin: { key: 'decky-update', icon: 'update', target: 'decky-install' },
   deckyInfo: { key: 'decky-site', icon: 'external', target: 'decky-site' },
@@ -108,6 +113,7 @@ export function millenniumOffer(host: PluginHostState): MillenniumOffer {
 
 export type DeckyOffer =
   | { kind: 'no-decky'; canInstallLoader: boolean }
+  | { kind: 'loader-outdated' }
   | { kind: 'plugin-disabled' }
   | { kind: 'plugin-missing' }
   | { kind: 'plugin-outdated' }
@@ -120,6 +126,7 @@ export function deckyOffer(host: PluginHostState): DeckyOffer {
       kind: 'no-decky',
       canInstallLoader: host.deckyLoader !== null,
     }))
+    .with({ loaderOutdated: true }, () => ({ kind: 'loader-outdated' }))
     .with({ plugin: { installed: true, disabled: true } }, () => ({
       kind: 'plugin-disabled',
     }))
@@ -163,6 +170,10 @@ const DELIVERY_NOTES: Record<
           text: t('achievementsNote.needsDeckyPlugin'),
           actions: [offerAction('installDeckyPlugin')],
         },
+  'needs-decky-update': () => ({
+    text: t('achievementsNote.needsDeckyUpdate'),
+    actions: [offerAction('updateDeckyLoader')],
+  }),
   'needs-decky': () => ({
     text: t('achievementsNote.needsDecky'),
     actions: [offerAction('installDeckyLoader'), offerAction('deckyInfo')],
@@ -208,6 +219,8 @@ const SUCCESS_OFFERS: Record<
       : offerAction('millenniumInfo'),
   'needs-decky-plugin': ({ deckyPluginDisabled, declined }) =>
     declined.decky || deckyPluginDisabled ? null : offerAction('installDeckyPlugin'),
+  'needs-decky-update': ({ declined }) =>
+    declined.decky ? null : offerAction('updateDeckyLoader'),
   'needs-decky': ({ declined }) =>
     declined.decky ? offerAction('deckyInfo') : offerAction('installDeckyLoader'),
   unavailable: () => null,

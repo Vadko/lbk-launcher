@@ -54,6 +54,7 @@ import { currentLinuxSteamType } from '@/main/utils/steam-launcher';
 import { isCefDebuggingEnabledInSettings } from '@/main/utils/store-storage';
 import type { AchievementsBadge, PluginHostState } from '@/shared/plugin-host-types';
 import { compareVersions } from '@/shared/version';
+import { isDeckyLoaderOutdated } from './decky-loader-version';
 import {
   computeAchievementsBadge,
   deckyLoaderOffer,
@@ -256,6 +257,7 @@ export function deckyStateFor(decky: DeckyInfo | null): PluginHostState['decky']
   return {
     installed: decky.installed,
     running: decky.running,
+    loaderOutdated: isDeckyLoaderOutdated(decky),
     plugin: {
       installed: decky.plugin.installed,
       version,
@@ -280,6 +282,7 @@ export function deckyLoaderStateFor(
     host: snapshot.host,
     deckyInstalled: snapshot.decky?.installed === true,
     deckyRunning: snapshot.decky?.running === true,
+    deckyOutdated: isDeckyLoaderOutdated(snapshot.decky),
     gamescope: isGamescopeSession(),
     installing: deckyLoaderInstalling,
   });
@@ -332,6 +335,7 @@ export async function getAchievementsBadge(
       ? {
           installed: snapshot.decky.installed,
           running: snapshot.decky.running,
+          loaderOutdated: isDeckyLoaderOutdated(snapshot.decky),
           pluginInstalled: snapshot.decky.plugin.installed,
           pluginDisabled: snapshot.decky.plugin.disabled,
         }
