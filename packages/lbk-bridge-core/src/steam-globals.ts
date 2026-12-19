@@ -65,6 +65,7 @@ export interface SteamGlobals {
   NotificationStore?: object | null;
   appActivityStore?: unknown;
   webpackChunksteamui?: unknown[];
+  document?: { getElementById(id: string): object | null };
   DeckyBackend?: DeckyBackend | null;
   localStorage?: Pick<Storage, 'getItem' | 'setItem'>;
   __LBK_BRIDGE__?: BridgeHandle;

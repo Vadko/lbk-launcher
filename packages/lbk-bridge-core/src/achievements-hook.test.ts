@@ -1,6 +1,8 @@
+import { QueryClient } from '@tanstack/query-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { type AchievementsHook, installAchievementsHook } from './achievements-hook';
 import type { SteamGlobals } from './steam-globals';
+import { steamDocument } from './steam-vite.fixture';
 
 const APP = 1912410;
 const KEY = 'achievements';
@@ -263,6 +265,113 @@ describe('achievements in activity cards', () => {
     ] as const) {
       expect(Object.hasOwn(target, key)).toBe(false);
     }
+  });
+});
+
+describe('a Steam build without webpack', () => {
+  const SCHEMA = ['achievements', APP, 'schema_v2'];
+  const schema = () => ({
+    appid: APP,
+    groups: [
+      {
+        id: 0,
+        achievements: [
+          { api_name: 'WITCH', name: 'Witch Hunter', description: 'Defeat the witch' },
+        ],
+      },
+    ],
+  });
+  const translated = {
+    groups: [{ achievements: [{ name: UK.name, description: UK.desc }] }],
+  };
+
+  // Steam's protobuf message (chunk~5ad53110ba.js, y1t).
+  class FakeToastData {
+    constructor(
+      private readonly app: number,
+      private readonly id: string
+    ) {}
+    getClassName() {
+      return 'CClientNotificationAchievement';
+    }
+    appid() {
+      return this.app;
+    }
+    achievement_id() {
+      return this.id;
+    }
+    name() {
+      return 'Witch Hunter';
+    }
+    description() {
+      return 'Defeat the witch';
+    }
+  }
+
+  class FakeNotificationStore {
+    shown: unknown[] = [];
+    OnNewNotificationReceived(notification: { data: unknown }) {
+      this.shown.push(notification.data);
+    }
+    BShowToast(_config: object, notification: { data: unknown }) {
+      this.shown.push(notification.data);
+      return true;
+    }
+  }
+
+  function makeViteSteam() {
+    const client = new QueryClient();
+    const store = new FakeNotificationStore();
+    const steam: SteamGlobals = {
+      NotificationStore: store,
+      document: steamDocument(client),
+    };
+    const warn = vi.spyOn(console, 'warn');
+    const hook = installAchievementsHook(steam);
+    hooks.push(hook);
+    const warnings = warn.mock.calls.length;
+    warn.mockRestore();
+    return { client, store, hook, warnings };
+  }
+
+  it('translates the queries of the client the React tree provides', async () => {
+    const { client, hook, warnings } = makeViteSteam();
+    expect(warnings).toBe(0);
+    expect(hook.report().coverage.queryClient).toBe(true);
+    client.setQueryData(SCHEMA, schema());
+    hook.replaceData({ stamp: '1', apps: { [APP]: { WITCH: UK } } });
+    expect(client.getQueryData(SCHEMA)).toMatchObject(translated);
+
+    await client.fetchQuery({ queryKey: SCHEMA, queryFn: schema });
+    expect(client.getQueryData(SCHEMA)).toMatchObject(translated);
+
+    hook.uninstall();
+    expect(client.getQueryData(SCHEMA)).toEqual(schema());
+  });
+
+  it.each([
+    [
+      'OnNewNotificationReceived',
+      (s: FakeNotificationStore, n: { data: unknown }) => s.OnNewNotificationReceived(n),
+    ],
+    [
+      'BShowToast',
+      (s: FakeNotificationStore, n: { data: unknown }) => s.BShowToast({}, n),
+    ],
+  ] as const)('translates the first toast that arrives through %s', (method, notify) => {
+    const { store, hook } = makeViteSteam();
+    const name = FakeToastData.prototype.name;
+    hook.replaceData({ stamp: '1', apps: { [APP]: { WITCH: UK } } });
+    const toast = new FakeToastData(APP, 'WITCH');
+
+    notify(store, { data: toast });
+    expect(store.shown).toEqual([toast]);
+    expect([toast.name(), toast.description()]).toEqual([UK.name, UK.desc]);
+    expect(new FakeToastData(APP, 'TALISMAN').name()).toBe('Witch Hunter');
+
+    hook.uninstall();
+    expect(FakeToastData.prototype.name).toBe(name);
+    expect(Object.hasOwn(store, method)).toBe(false);
   });
 });
 
