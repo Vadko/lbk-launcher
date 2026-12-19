@@ -1,9 +1,11 @@
+import { G } from '@mobily/ts-belt';
 import { app } from 'electron';
 import fs from 'fs';
 import got, { HTTPError } from 'got';
 import path from 'path';
 import { setTimeout as sleep } from 'timers/promises';
 import { promisify } from 'util';
+import { z } from 'zod';
 import { t } from '@/shared/i18n/i18n';
 import type {
   DownloadProgress,
@@ -11,10 +13,18 @@ import type {
   InstallOptions,
   PausedDownloadState,
 } from '../../shared/types';
+import { readJsonFile } from '../utils/json-file';
 import { classifyDownloadError } from './download-error';
-import { NetworkError } from './errors';
+import { NetworkError, PausedSignal } from './errors';
 
 const unlink = promisify(fs.unlink);
+
+// A pause unwinds the download as PausedSignal, not as a failure; the classifier tells the other aborts apart
+function abortError(signal: AbortSignal | undefined): Error {
+  return signal?.reason === 'PAUSED'
+    ? new PausedSignal()
+    : new Error(t('download.cancelled'));
+}
 
 /**
  * Get file size via HEAD request
@@ -50,53 +60,39 @@ async function getFileSizeViaHead(url: string): Promise<number> {
   }
 }
 
-// Global AbortController for cancelling current download
-let currentDownloadAbortController: AbortController | null = null;
+// The text archive's download carries what a pause saves; the other archives can only be cancelled
+interface ActiveDownload {
+  controller: AbortController;
+  resumable: Omit<PausedDownloadState, 'pausedAt'> | null;
+}
 
-// Current download state tracking for pause functionality
-let currentDownloadState: {
-  gameId: string;
-  url: string;
-  outputPath: string;
-  downloadedBytes: number;
-  totalBytes: number;
-  options: InstallOptions;
-  platform: string;
-  customGamePath?: string;
-} | null = null;
+// Per game, so a pause, a cancel or a lost network reaches only that game's install
+const activeDownloads = new Map<string, ActiveDownload>();
 
-/**
- * Abort current download
- */
-export function abortCurrentDownload(reason: string = t('download.cancelled')): void {
-  if (currentDownloadAbortController) {
-    console.log('[Installer] Aborting current download:', reason);
-    currentDownloadAbortController.abort(reason);
-    currentDownloadAbortController = null;
+export function abortDownload(
+  gameId: string,
+  reason: string = t('download.cancelled')
+): void {
+  const active = activeDownloads.get(gameId);
+  if (active) {
+    console.log(`[Installer] Aborting the download of ${gameId}:`, reason);
+    active.controller.abort(reason);
+    activeDownloads.delete(gameId);
   }
 }
 
-/**
- * Set current download abort controller
- */
-export function setDownloadAbortController(controller: AbortController | null): void {
-  currentDownloadAbortController = controller;
+export function startDownload(
+  gameId: string,
+  resumable: ActiveDownload['resumable']
+): AbortController {
+  const controller = new AbortController();
+  activeDownloads.set(gameId, { controller, resumable });
+  return controller;
 }
 
-/**
- * Set current download state for pause functionality
- */
-export function setCurrentDownloadState(state: typeof currentDownloadState): void {
-  currentDownloadState = state;
-}
-
-/**
- * Update downloaded bytes in current state
- */
-function updateCurrentDownloadedBytes(bytes: number, totalBytes: number): void {
-  if (currentDownloadState) {
-    currentDownloadState.downloadedBytes = bytes;
-    currentDownloadState.totalBytes = totalBytes;
+export function endDownload(gameId: string, controller: AbortController): void {
+  if (activeDownloads.get(gameId)?.controller === controller) {
+    activeDownloads.delete(gameId);
   }
 }
 
@@ -120,24 +116,23 @@ function savePausedDownloadState(state: PausedDownloadState): void {
   console.log(`[Downloader] Saved paused download state for ${state.gameId}`);
 }
 
-/**
- * Get paused download state from disk
- */
+// States paused by launchers before 2.27 have no archivePath and no urlExpiresAt
+const pausedDownloadSchema = z.object({
+  gameId: z.string(),
+  archivePath: z.string().optional(),
+  url: z.string(),
+  urlExpiresAt: z.number().optional(),
+  outputPath: z.string(),
+  pausedAt: z.string(),
+  options: z.custom<InstallOptions>(G.isObject),
+  customGamePath: z.string().optional(),
+});
+
 export function getPausedDownloadState(gameId: string): PausedDownloadState | null {
-  const filePath = path.join(getPausedDownloadsDir(), `${gameId}.json`);
-  if (!fs.existsSync(filePath)) {
-    return null;
-  }
-  try {
-    const data = fs.readFileSync(filePath, 'utf-8');
-    return JSON.parse(data) as PausedDownloadState;
-  } catch (error) {
-    console.error(
-      `[Downloader] Failed to read paused download state for ${gameId}:`,
-      error
-    );
-    return null;
-  }
+  return readJsonFile(
+    path.join(getPausedDownloadsDir(), `${gameId}.json`),
+    pausedDownloadSchema
+  );
 }
 
 /**
@@ -158,43 +153,22 @@ export function clearPausedDownloadState(gameId: string): void {
   }
 }
 
-/**
- * Pause current download and save state
- */
-export function pauseCurrentDownload(gameId: string): PausedDownloadState | null {
-  if (!currentDownloadAbortController || !currentDownloadState) {
-    console.log('[Downloader] No active download to pause');
-    return null;
-  }
-
-  if (currentDownloadState.gameId !== gameId) {
-    console.log(
-      `[Downloader] Active download is for different game: ${currentDownloadState.gameId}`
-    );
+export function pauseDownload(gameId: string): PausedDownloadState | null {
+  const active = activeDownloads.get(gameId);
+  if (!active?.resumable) {
+    console.log(`[Downloader] No download of ${gameId} to pause`);
     return null;
   }
 
   const state: PausedDownloadState = {
-    gameId: currentDownloadState.gameId,
-    url: currentDownloadState.url,
-    outputPath: currentDownloadState.outputPath,
-    downloadedBytes: currentDownloadState.downloadedBytes,
-    totalBytes: currentDownloadState.totalBytes,
+    ...active.resumable,
     pausedAt: new Date().toISOString(),
-    options: currentDownloadState.options,
-    platform: currentDownloadState.platform,
-    customGamePath: currentDownloadState.customGamePath,
   };
-
-  // Save state to disk
   savePausedDownloadState(state);
 
-  // Abort with special reason
   console.log('[Downloader] Pausing download...');
-  currentDownloadAbortController.abort('PAUSED');
-  currentDownloadAbortController = null;
-  currentDownloadState = null;
-
+  active.controller.abort('PAUSED');
+  activeDownloads.delete(gameId);
   return state;
 }
 
@@ -239,24 +213,20 @@ export async function downloadFile(
   onProgress?: (progress: DownloadProgress) => void,
   onStatus?: (status: InstallationStatus) => void,
   maxRetries = 3,
-  signal?: AbortSignal,
-  startByte = 0
+  signal?: AbortSignal
 ): Promise<void> {
   let lastError: Error | null = null;
   const partialPath = getPartialFilePath(outputPath);
-
-  // Check for existing partial file
-  let currentStartByte = startByte;
-  if (startByte === 0 && fs.existsSync(partialPath)) {
-    currentStartByte = fs.statSync(partialPath).size;
-    console.log(`[Downloader] Found partial file with ${currentStartByte} bytes`);
-  }
 
   // Get file size via HEAD request (before download starts)
   const expectedTotalBytes = await getFileSizeViaHead(url);
   console.log(`[Downloader] Expected total bytes from HEAD: ${expectedTotalBytes}`);
 
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    // Read every attempt: a failed one has appended to the file
+    const currentStartByte = fs.existsSync(partialPath)
+      ? fs.statSync(partialPath).size
+      : 0;
     try {
       if (attempt > 1) {
         console.log(`[Downloader] Retry attempt ${attempt}/${maxRetries}`);
@@ -278,7 +248,7 @@ export async function downloadFile(
           lastError = new NetworkError(t('download.connectionLost'));
           break;
         }
-        throw new Error(t('download.cancelled'));
+        throw abortError(signal);
       }
 
       await downloadFileAttempt(
@@ -300,16 +270,15 @@ export async function downloadFile(
 
       return; // Success
     } catch (error) {
+      // A pause is no failed attempt: it leaves the .part as it is
+      if (error instanceof PausedSignal) {
+        throw error;
+      }
       lastError = error instanceof Error ? error : new Error('Unknown error');
       console.error(
         `[Downloader] Attempt ${attempt}/${maxRetries} failed:`,
         lastError.message
       );
-
-      // Check if this is a pause (don't treat as error)
-      if (error instanceof Error && error.message === 'PAUSED') {
-        throw error; // Rethrow pause without cleanup
-      }
 
       // Show user that error occurred
       if (error instanceof NetworkError && attempt < maxRetries) {
@@ -388,10 +357,6 @@ async function downloadFileAttempt(
     `[Downloader] Starting download: ${withoutQuery(url)}${startByte > 0 ? ` (resuming from byte ${startByte})` : ''}`
   );
 
-  // Open file in append mode if resuming, otherwise overwrite
-  const writeStream = fs.createWriteStream(outputPath, {
-    flags: startByte > 0 ? 'a' : 'w',
-  });
   const startTime = Date.now();
   let lastUpdateTime = Date.now();
   let serverSupportsRange = true;
@@ -416,25 +381,17 @@ async function downloadFileAttempt(
       },
     });
 
-    // Handle response to check for Range support
+    // got emits 'response' for a successful answer only; an HTTP error arrives as 'error'
     downloadStream.on('response', (response) => {
-      if (startByte > 0) {
-        if (response.statusCode === 200) {
-          // Server doesn't support range requests - need to restart
-          console.warn(
-            '[Downloader] Server does not support range requests, restarting from beginning'
-          );
-          serverSupportsRange = false;
-          onStatus?.({
-            message: t('download.rangeUnsupported'),
-            phase: 'download',
-          });
-        } else if (response.statusCode === 416) {
-          // Range not satisfiable - file may have changed on server
-          console.error('[Downloader] Range not satisfiable (416)');
-          downloadStream.destroy(new Error(t('download.fileChanged')));
-          return;
-        }
+      if (startByte > 0 && response.statusCode === 200) {
+        console.warn(
+          '[Downloader] Server does not support range requests, restarting from beginning'
+        );
+        serverSupportsRange = false;
+        onStatus?.({
+          message: t('download.rangeUnsupported'),
+          phase: 'download',
+        });
       }
 
       // Try to get size from Content-Range (for resumed downloads)
@@ -454,7 +411,7 @@ async function downloadFileAttempt(
     // If already cancelled - stop immediately
     if (signal?.aborted) {
       downloadStream.destroy();
-      throw new Error(signal.reason || t('download.cancelled'));
+      throw abortError(signal);
     }
 
     downloadStream.on('downloadProgress', (progress) => {
@@ -474,9 +431,6 @@ async function downloadFileAttempt(
       const actualTotal = actualTotalBytes;
       const actualPercent = actualTotal > 0 ? actualTransferred / actualTotal : 0;
 
-      // Update current download state for pause functionality
-      updateCurrentDownloadedBytes(actualTransferred, actualTotal);
-
       if (onProgress && actualTotal) {
         const elapsedTime = (now - startTime) / 1000; // in seconds
         const bytesPerSecond = elapsedTime > 0 ? transferred / elapsedTime : 0;
@@ -494,66 +448,38 @@ async function downloadFileAttempt(
     });
 
     await new Promise<void>((resolve, reject) => {
-      // If server doesn't support range, we need to truncate and start fresh
-      if (!serverSupportsRange && startByte > 0) {
-        writeStream.close();
-        fs.truncateSync(outputPath, 0);
-        const freshWriteStream = fs.createWriteStream(outputPath);
-
-        const onFreshAbort = () => {
-          downloadStream.destroy();
-          freshWriteStream.close();
-          reject(new Error(signal?.reason || t('download.cancelled')));
-        };
-
-        signal?.addEventListener('abort', onFreshAbort);
-        downloadStream.pipe(freshWriteStream);
-
-        freshWriteStream.on('finish', () => {
-          signal?.removeEventListener('abort', onFreshAbort);
-          resolve();
-        });
-
-        freshWriteStream.on('error', (error) => {
-          signal?.removeEventListener('abort', onFreshAbort);
-          reject(error);
-        });
-
-        return;
-      }
-
-      downloadStream.pipe(writeStream);
-
-      // Handle cancellation during download
-      const onAbort = () => {
+      const fail = (error: Error) => {
+        signal?.removeEventListener('abort', onAbort);
         downloadStream.destroy();
-        writeStream.close();
-        const reason = signal?.reason || t('download.cancelled');
-        reject(new Error(reason));
+        reject(error);
       };
-
+      const onAbort = () => fail(abortError(signal));
       signal?.addEventListener('abort', onAbort);
 
-      downloadStream.on('error', (error) => {
-        signal?.removeEventListener('abort', onAbort);
-        writeStream.close();
-        reject(error);
+      // Opened on the response: a server that ignores Range sends the whole file, which must not follow the bytes on disk
+      downloadStream.on('response', () => {
+        const file = fs.createWriteStream(outputPath, {
+          flags: startByte > 0 && serverSupportsRange ? 'a' : 'w',
+        });
+        const closeFile = () => file.close();
+        signal?.addEventListener('abort', closeFile, { once: true });
+        downloadStream.once('error', closeFile);
+        file.on('error', fail);
+        file.on('finish', () => {
+          signal?.removeEventListener('abort', onAbort);
+          signal?.removeEventListener('abort', closeFile);
+          resolve();
+        });
+        downloadStream.pipe(file);
       });
-
-      writeStream.on('error', (error) => {
-        signal?.removeEventListener('abort', onAbort);
-        downloadStream.destroy();
-        reject(error);
-      });
-
-      writeStream.on('finish', () => {
-        signal?.removeEventListener('abort', onAbort);
-        resolve();
-      });
+      downloadStream.on('error', fail);
     });
 
     console.log(`[Downloader] Download completed: ${outputPath}`);
   } catch (error) {
+    if (error instanceof PausedSignal) {
+      throw error;
+    }
     console.error(
       `[Downloader] Download error:`,
       error instanceof HTTPError ? `HTTP ${error.response.statusCode}` : error
@@ -564,7 +490,5 @@ async function downloadFileAttempt(
       onStatus?.(classified.status);
     }
     throw classified.error;
-  } finally {
-    writeStream.close();
   }
 }

@@ -42,7 +42,6 @@ const electronAPI: ElectronAPI = {
   respondRunInstaller: send('installer:run-decision'),
   abortDownload: invoke('abort-download'),
   pauseDownload: invoke('pause-download'),
-  resumeDownload: invoke('resume-download'),
   getPausedDownload: invoke('get-paused-download'),
   cancelPausedDownload: invoke('cancel-paused-download'),
   checkInstallation: invoke('check-installation'),
