@@ -2283,83 +2283,16 @@ export type Database = {
           },
         ]
       }
-      kuli_games: {
-        Row: {
-          game_category_names: string[] | null
-          game_sources: Json | null
-          game_tags: string[] | null
-          is_dlc: boolean
-          is_official: boolean
-          kuli_id: number
-          localizations: Json | null
-          localizations_count: number | null
-          name: string
-          notified_at: string | null
-          pictures: Json | null
-          short_description: string | null
-          status: string
-          synced_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          game_category_names?: string[] | null
-          game_sources?: Json | null
-          game_tags?: string[] | null
-          is_dlc?: boolean
-          is_official?: boolean
-          kuli_id: number
-          localizations?: Json | null
-          localizations_count?: number | null
-          name: string
-          notified_at?: string | null
-          pictures?: Json | null
-          short_description?: string | null
-          status?: string
-          synced_at?: string | null
-        }
-        Update: {
-          game_category_names?: string[] | null
-          game_sources?: Json | null
-          game_tags?: string[] | null
-          is_dlc?: boolean
-          is_official?: boolean
-          kuli_id?: number
-          localizations?: Json | null
-          localizations_count?: number | null
-          name?: string
-          notified_at?: string | null
-          pictures?: Json | null
-          short_description?: string | null
-          status?: string
-          synced_at?: string | null
-        }
-        Relationships: []
-      }
       kuli_imports: {
         Row: {
-          data_hash: string | null
           game_id: string
-          imported_at: string
-          kuli_id: number
-          localization_index: number
-          localization_name: string | null
         }
         ComputedFields: never
         Insert: {
-          data_hash?: string | null
           game_id: string
-          imported_at?: string
-          kuli_id: number
-          localization_index?: number
-          localization_name?: string | null
         }
         Update: {
-          data_hash?: string | null
           game_id?: string
-          imported_at?: string
-          kuli_id?: number
-          localization_index?: number
-          localization_name?: string | null
         }
         Relationships: [
           {
@@ -2375,40 +2308,6 @@ export type Database = {
             referencedColumns: ["game_id"]
           },
         ]
-      }
-      kuli_skipped: {
-        Row: {
-          game_name: string | null
-          id: string
-          kuli_id: number
-          localization_index: number
-          localization_name: string | null
-          reason: string | null
-          skipped_at: string | null
-          skipped_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          game_name?: string | null
-          id?: string
-          kuli_id: number
-          localization_index?: number
-          localization_name?: string | null
-          reason?: string | null
-          skipped_at?: string | null
-          skipped_by?: string | null
-        }
-        Update: {
-          game_name?: string | null
-          id?: string
-          kuli_id?: number
-          localization_index?: number
-          localization_name?: string | null
-          reason?: string | null
-          skipped_at?: string | null
-          skipped_by?: string | null
-        }
-        Relationships: []
       }
       launcher_logs: {
         Row: {
@@ -2489,92 +2388,6 @@ export type Database = {
           user_identifier?: string
         }
         Relationships: []
-      }
-      media_upload_queue: {
-        Row: {
-          additional_path: string | null
-          completed_at: string | null
-          created_at: string
-          error_message: string | null
-          file_hash: string | null
-          file_size: number | null
-          game_id: string
-          id: string
-          locked_at: string | null
-          locked_by: string | null
-          retry_count: number
-          slug: string | null
-          source_url: string
-          started_at: string | null
-          status: string
-          target_path: string | null
-          task_type: string
-          version: string | null
-          version_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          additional_path?: string | null
-          completed_at?: string | null
-          created_at?: string
-          error_message?: string | null
-          file_hash?: string | null
-          file_size?: number | null
-          game_id: string
-          id?: string
-          locked_at?: string | null
-          locked_by?: string | null
-          retry_count?: number
-          slug?: string | null
-          source_url: string
-          started_at?: string | null
-          status?: string
-          target_path?: string | null
-          task_type: string
-          version?: string | null
-          version_id?: string | null
-        }
-        Update: {
-          additional_path?: string | null
-          completed_at?: string | null
-          created_at?: string
-          error_message?: string | null
-          file_hash?: string | null
-          file_size?: number | null
-          game_id?: string
-          id?: string
-          locked_at?: string | null
-          locked_by?: string | null
-          retry_count?: number
-          slug?: string | null
-          source_url?: string
-          started_at?: string | null
-          status?: string
-          target_path?: string | null
-          task_type?: string
-          version?: string | null
-          version_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "media_upload_queue_game_id_fkey"
-            columns: ["game_id"]
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "media_upload_queue_game_id_fkey"
-            columns: ["game_id"]
-            referencedRelation: "trending_games_cache"
-            referencedColumns: ["game_id"]
-          },
-          {
-            foreignKeyName: "media_upload_queue_version_id_fkey"
-            columns: ["version_id"]
-            referencedRelation: "game_versions"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       mfa_backup_codes: {
         Row: {
@@ -4704,9 +4517,7 @@ export type Database = {
       scan_verdict_rank: { Args: { verdict: string }; Returns: number }
       search_game_ids: {
         Args: {
-          p_exclude_kuli?: boolean
           p_hidden_only?: boolean
-          p_kuli_only?: boolean
           p_limit?: number
           p_listed_only?: boolean
           p_owner_id?: string
