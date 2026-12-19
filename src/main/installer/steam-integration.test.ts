@@ -42,6 +42,7 @@ function game(overrides: Partial<Game> = {}): Game {
     id: 'stray',
     steam_app_id: APP_ID,
     capsule_path: 'stray/capsule.webp',
+    thumbnail_path: 'stray/thumbnail.webp',
     banner_path: 'stray/banner.webp',
     logo_path: null,
     artwork_localized: true,
@@ -76,6 +77,7 @@ describe('applySteamIntegration', () => {
       {
         appId: APP_ID,
         capsulePath: 'stray/capsule.webp',
+        thumbnailPath: 'stray/thumbnail.webp',
         bannerPath: 'stray/banner.webp',
         logoPath: null,
         updatedAt: '2026-01-01T00:00:00+00:00',

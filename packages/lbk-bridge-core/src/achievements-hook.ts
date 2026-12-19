@@ -11,11 +11,12 @@ import {
   createTextPatcher,
 } from './achievement-text';
 import { type AnyFn, isFn, type SteamGlobals } from './steam-globals';
+import { steamQueryClient } from './steam-query-client';
 import { findWebpackExports, steamWebpackRequire } from './steam-webpack';
 
 const ACH_KEY = Symbol.for('lbk.achievementStrings');
 // A plugin update reloads into a SharedJSContext that still holds the previous hook; a new version replaces it.
-const ACH_VERSION = 6;
+const ACH_VERSION = 7;
 const ACHIEVEMENTS_KEY = 'achievements';
 const ACHIEVEMENT_MAP_KEY = 'achievementmap';
 
@@ -65,6 +66,11 @@ const isToastClass = (v: unknown): v is ToastClass =>
   G.isObject(v.prototype) &&
   isFn(v.prototype.getClassName) &&
   v.prototype.getClassName() === 'CClientNotificationAchievement';
+
+const dataClass = (notification: unknown): unknown =>
+  G.isObject(notification) && G.isObject(notification.data)
+    ? notification.data.constructor
+    : undefined;
 
 // Reads a protobuf accessor such as this.appid(); a missing accessor reads as its own value.
 function readAccessor(target: unknown, key: string): unknown {
@@ -147,7 +153,8 @@ export function installAchievementsHook(g: SteamGlobals): AchievementsHook {
   coverage.achStore = Boolean(achStore);
   let queries: AchievementQueries | null = null;
   safe(() => {
-    queries = queryClient ? hookAchievementQueries(queryClient, has, lookup) : null;
+    const client = queryClient ?? steamQueryClient(g);
+    queries = client ? hookAchievementQueries(client, has, lookup) : null;
   });
   coverage.queryClient = Boolean(queries);
   const activity = installActivityHooks({ g, wrap, safe, has, lookup });
@@ -228,55 +235,66 @@ export function installAchievementsHook(g: SteamGlobals): AchievementsHook {
   );
   coverage.activityCards = coverage.appDetails === true && coverage.cachedReads === true;
 
-  if (ToastData && !isFn(ToastData.prototype.name)) {
-    // Protobuf message classes define their accessors on the prototype on first construction.
-    safe(() => new ToastData());
-  }
-  for (const [method, field] of [
-    ['name', 'name'],
-    ['description', 'desc'],
-  ] as const) {
-    wrap(
-      ToastData?.prototype,
-      method,
-      (o) =>
-        function (this: unknown, ...args: unknown[]) {
-          const v = o.apply(this, args);
-          if (args.length > 0) {
-            return v;
-          }
-          let t: AchText | undefined;
-          safe(() => {
-            t = lookup(readAccessor(this, 'appid'), readAccessor(this, 'achievement_id'));
-          });
-          return t?.[field] || v;
-        },
-      `toast.${method}`
-    );
-  }
-  if (!coverage['toast.name'] && G.isObject(g.NotificationStore)) {
-    // Achievement toast payloads are protobuf messages; patch them on the way in instead.
-    wrap(
-      g.NotificationStore,
-      'ProcessNotification',
-      (o) =>
-        function (this: unknown, notif: unknown, ...rest: unknown[]) {
-          safe(() => {
-            const d = G.isObject(notif) && notif.eType === 5 ? notif.data : null;
-            if (G.isObject(d) && isFn(d.appid) && isFn(d.achievement_id)) {
-              const t = lookup(d.appid.call(d), d.achievement_id.call(d));
-              if (t?.name && isFn(d.set_name)) {
-                d.set_name.call(d, t.name);
-              }
-              if (t?.desc && isFn(d.set_description)) {
-                d.set_description.call(d, t.desc);
-              }
+  const hookToasts = (toastClass: ToastClass): void => {
+    if (!isFn(toastClass.prototype.name)) {
+      // Protobuf message classes define their accessors on the prototype on first construction.
+      safe(() => new toastClass());
+    }
+    for (const [method, field] of [
+      ['name', 'name'],
+      ['description', 'desc'],
+    ] as const) {
+      wrap(
+        toastClass.prototype,
+        method,
+        (o) =>
+          function (this: unknown, ...args: unknown[]) {
+            const v = o.apply(this, args);
+            if (args.length > 0) {
+              return v;
             }
-          });
-          return o.call(this, notif, ...rest);
-        },
-      'toastFallback'
-    );
+            let t: AchText | undefined;
+            safe(() => {
+              t = lookup(
+                readAccessor(this, 'appid'),
+                readAccessor(this, 'achievement_id')
+              );
+            });
+            return t?.[field] || v;
+          },
+        `toast.${method}`
+      );
+    }
+  };
+  if (ToastData) {
+    hookToasts(ToastData);
+  } else {
+    coverage['toast.name'] = false;
+    coverage['toast.description'] = false;
+    // The class is module-private in the Vite build; the first achievement notification leads to it before any toast renders.
+    for (const [method, label] of [
+      ['OnNewNotificationReceived', 'toastTray'],
+      // In-game overlay toasts skip the tray.
+      ['BShowToast', 'toastOverlay'],
+    ] as const) {
+      wrap(
+        g.NotificationStore,
+        method,
+        (o) =>
+          function (this: unknown, ...args: unknown[]) {
+            if (!coverage['toast.name']) {
+              safe(() => {
+                const toastClass = args.map(dataClass).find(isToastClass);
+                if (toastClass) {
+                  hookToasts(toastClass);
+                }
+              });
+            }
+            return o.apply(this, args);
+          },
+        label
+      );
+    }
   }
 
   const invalidate = (appids: Iterable<unknown>): void => {

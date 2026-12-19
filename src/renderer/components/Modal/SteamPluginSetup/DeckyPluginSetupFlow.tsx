@@ -88,10 +88,11 @@ export function DeckyPluginSetupFlow() {
       case 'requesting':
       case 'refreshingHost': {
         const loader = host?.deckyLoader;
-        if (loader && (!host?.decky?.installed || loader.repair)) {
+        const outdated = host?.decky?.loaderOutdated === true;
+        if (loader && (!host?.decky?.installed || loader.repair || outdated)) {
           return loaderView({
             kind: 'offer',
-            repair: loader.repair,
+            mode: loader.repair ? 'repair' : outdated ? 'update' : 'install',
             gameMode: loader.blockedBy === 'game-mode',
           });
         }
@@ -108,7 +109,10 @@ export function DeckyPluginSetupFlow() {
       }
       case 'loaderInstalling':
       case 'loaderRunning':
-        return loaderView({ kind: 'installing' });
+        return loaderView({
+          kind: 'installing',
+          overExisting: host?.decky?.installed === true,
+        });
       case 'loaderFailed':
         return loaderView({ kind: 'failed', reason: loaderFailure });
       case 'waiting':

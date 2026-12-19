@@ -135,6 +135,7 @@ describe('deckyLoaderOffer', () => {
       host: 'decky',
       deckyInstalled: false,
       deckyRunning: false,
+      deckyOutdated: false,
       gamescope: false,
       installing: false,
       ...overrides,
@@ -151,6 +152,11 @@ describe('deckyLoaderOffer', () => {
       'a repair when the loader does not run',
       { deckyInstalled: true },
       { ...shown, repair: true },
+    ],
+    [
+      'the installer while a running loader is too old for Steam',
+      { deckyInstalled: true, deckyRunning: true, deckyOutdated: true },
+      shown,
     ],
     [
       'a Game Mode block for the zenity installer',
@@ -190,6 +196,7 @@ describe('computeAchievementsBadge', () => {
   ): AchievementsFacts['decky'] => ({
     installed: true,
     running: true,
+    loaderOutdated: false,
     pluginInstalled: true,
     pluginDisabled: false,
     ...overrides,
@@ -249,6 +256,14 @@ describe('computeAchievementsBadge', () => {
       facts({ host: 'decky', decky: decky({ pluginDisabled: true }) }),
       'needs-decky-plugin',
     ],
+    [
+      'Decky too old for Steam, whatever its plugin',
+      facts({
+        host: 'decky',
+        decky: decky({ loaderOutdated: true, pluginInstalled: false }),
+      }),
+      'needs-decky-update',
+    ],
     ['Deck without Decky', facts({ host: 'decky', decky: null }), 'needs-decky'],
     [
       'Linux PC with Decky whose delivery runs through Millennium',
@@ -292,6 +307,7 @@ describe('deliveryFromBadge', () => {
     ['after-restart', false, 'plugin-next-start'],
     ['needs-millennium', false, 'needs-millennium'],
     ['needs-decky-plugin', false, 'needs-decky-plugin'],
+    ['needs-decky-update', false, 'needs-decky-update'],
     ['needs-decky', false, 'needs-decky'],
     ['unsupported', false, 'unavailable'],
   ] as const)('maps %s (live %s) to %s', (state, live, delivery) => {

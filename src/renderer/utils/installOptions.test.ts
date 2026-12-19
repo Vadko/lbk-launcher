@@ -30,6 +30,7 @@ describe('achievementsOptionState', () => {
     ['after-restart', true],
     ['needs-millennium', false],
     ['needs-decky-plugin', false],
+    ['needs-decky-update', false],
     ['needs-decky', false],
     ['unsupported', false],
     ['setting-off', false],
