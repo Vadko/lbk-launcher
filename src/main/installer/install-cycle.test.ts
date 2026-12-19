@@ -194,13 +194,15 @@ function install({
   return installTranslation(game, options, state.game);
 }
 
+// Built archives by name; the server answers from here, so no file path comes from a request
+const zips = new Map<string, Buffer>();
+
 const server = http.createServer((request, response) => {
-  const zip = path.join(state.root, 'zips', (request.url ?? '').slice(1));
-  if (!fs.existsSync(zip)) {
+  const body = zips.get((request.url ?? '').slice(1));
+  if (!body) {
     response.writeHead(404).end();
     return;
   }
-  const body = fs.readFileSync(zip);
   response.writeHead(200, { 'Content-Length': body.length }).end(body);
 });
 
@@ -210,14 +212,12 @@ beforeAll(async () => {
   for (const [name, files] of Object.entries(sevenZip ? ARCHIVES : {})) {
     const stage = path.join(state.root, 'zips', `${name}-stage`);
     write(stage, files);
-    execFileSync(
-      sevenZip as string,
-      ['a', '-tzip', path.join(state.root, 'zips', name), '.'],
-      {
-        cwd: stage,
-        stdio: 'ignore',
-      }
-    );
+    const zip = path.join(state.root, 'zips', name);
+    execFileSync(sevenZip as string, ['a', '-tzip', zip, '.'], {
+      cwd: stage,
+      stdio: 'ignore',
+    });
+    zips.set(name, fs.readFileSync(zip));
   }
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   state.port = (server.address() as AddressInfo).port;
