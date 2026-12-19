@@ -118,6 +118,7 @@ const electronAPI: ElectronAPI = {
   fetchBannersForGame: invoke('fetch-banners-for-game'),
   recordPromoBannerImpression: invoke('record-promo-banner-impression'),
   recordBannerImpression: invoke('record-banner-impression'),
+  recordAdEvent: invoke('record-ad-event'),
 };
 
 contextBridge.exposeInMainWorld('electronAPI', electronAPI);

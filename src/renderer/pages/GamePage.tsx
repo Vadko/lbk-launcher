@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
+import type { AdEventType } from '@/main/ad-events';
 import type { BannerData } from '@/main/db/banners-api';
 import { t } from '@/shared/i18n/i18n';
 import type { BannerType } from '@/shared/types.ts';
@@ -76,8 +77,6 @@ const EMPTY_BANNER_INFO: BannerInfo = {
   placementType: null,
 };
 
-// Short on purpose: the server caps banner impressions per machine_id, so a later visit asks again
-const BANNER_GC_TIME = 5 * 60 * 1000;
 const RECOMMENDED_LIMIT = 9;
 
 /**
@@ -236,14 +235,19 @@ export function GamePage() {
     : ['info', 'recommended', 'reviews'];
   const activeTab = gameTabs.includes(tab) ? tab : 'info';
 
-  const { data: banners, isError: bannersFailed } = useQuery({
+  const {
+    data: banners,
+    isError: bannersFailed,
+    isPlaceholderData: isPreviousBanner,
+  } = useQuery({
     queryKey: ['game-banners', selectedGameId, selectedGameSlug],
     queryFn:
       selectedGameId && selectedGameSlug !== undefined
         ? () => window.electronAPI.fetchBannersForGame(selectedGameId, selectedGameSlug)
         : skipToken,
     staleTime: Infinity,
-    gcTime: BANNER_GC_TIME,
+    // Every visit asks again: each answer is one serve with its own events, and a filled one counts toward the daily cap
+    gcTime: 0,
     placeholderData: keepPreviousData,
   });
 
@@ -261,7 +265,17 @@ export function GamePage() {
             null,
         };
 
-  // Record banner impression: Mixpanel + Supabase together
+  const bannerViewKey = isPreviousBanner
+    ? null
+    : (banners?.serveId ?? selectedGameId ?? null);
+
+  const recordAdEvent = (type: AdEventType) => {
+    if (banners?.banner && banners.serveId) {
+      void window.electronAPI.recordAdEvent(banners.serveId, type);
+    }
+  };
+
+  // Mixpanel and the campaign's counter in the admin's list, which older launchers feed too
   const trackBannerImpression = (action: 'view' | 'click') => {
     const banner = bannerInfo?.data;
     const content = banner?.id ? 'ads' : bannerInfo?.isKuli ? 'kuli' : 'support';
@@ -278,10 +292,15 @@ export function GamePage() {
     if (banner?.id) {
       window.electronAPI?.recordBannerImpression?.(banner.id, action);
     }
+    recordAdEvent(action);
   };
 
   const handleBannerView = () => {
     trackBannerImpression('view');
+  };
+
+  const handleBannerViewable = () => {
+    recordAdEvent('viewable');
   };
 
   const handleBannerClick = () => {
@@ -779,10 +798,10 @@ export function GamePage() {
                 <Placement
                   banner={bannerInfo.data}
                   placementType="narrow"
-                  gameId={selectedGame.id}
-                  gameName={selectedGame.name}
+                  viewKey={bannerViewKey}
                   isKuli={bannerInfo.isKuli}
                   onView={handleBannerView}
+                  onViewable={handleBannerViewable}
                   onClick={handleBannerClick}
                   className="placement-long"
                 />
@@ -810,10 +829,13 @@ export function GamePage() {
                 <Placement
                   banner={bannerInfo.data}
                   placementType="small_square"
-                  gameId={selectedGame.id}
-                  gameName={selectedGame.name}
+                  // Always mounted, and still laid out while it collapses for a narrow banner
+                  viewKey={
+                    bannerInfo.placementType === 'small_square' ? bannerViewKey : null
+                  }
                   supportUrl={selectedGame.support_url || undefined}
                   onView={handleBannerView}
+                  onViewable={handleBannerViewable}
                   onClick={handleBannerClick}
                   className="placement h-full"
                 />
