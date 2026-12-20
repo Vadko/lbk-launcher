@@ -16,6 +16,7 @@ import { useSettingsStore } from '../../store/useSettingsStore';
 import { useSteamPluginSetupStore } from '../../store/useSteamPluginSetupStore';
 import { useStore } from '../../store/useStore';
 import { AppLoader } from '../AppLoader/AppLoader';
+import { FestiveBackdrop } from '../Festive/FestiveBackdrop';
 import { GamepadHelpOverlay } from '../GamepadHints/GamepadHelpOverlay';
 import { GamepadHints } from '../GamepadHints/GamepadHints';
 import { ChangelogModal } from '../Modal/ChangelogModal';
@@ -100,6 +101,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
           <div className="flex flex-col h-full pt-8 relative z-10">
             {/* Background image */}
             <img src={bgImage} alt="" className={bgImageClass} aria-hidden="true" />
+            {festive && <FestiveBackdrop isHorizontal />}
             {/* Sidebar - hides when in main-content mode */}
             <div
               className={`transition-all duration-300 ease-in-out relative z-20 ${
@@ -119,6 +121,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
           <div className="relative flex h-full pt-8 px-2 pb-2 gap-2 z-10">
             {/* Background image */}
             <img src={bgImage} alt="" className={bgImageClass} aria-hidden="true" />
+            {festive && <FestiveBackdrop isHorizontal={false} />}
             <Sidebar onOpenHistory={openHistory} isHorizontal={false} />
             <Outlet />
           </div>
