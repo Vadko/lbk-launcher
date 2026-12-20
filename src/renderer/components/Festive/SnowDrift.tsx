@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { SNOW } from '../../utils/festiveColors';
 import { seededRandom } from '../../utils/seededRandom';
-import { SNOW } from './festiveColors';
 import { SnowPuff } from './SnowPuff';
 
 interface Shovel {
@@ -24,6 +24,8 @@ const GROW_SECONDS = 5 * 60;
 const SHOVEL = 0.2;
 const CLEARED_SECONDS = 5 * 60;
 const SHRINK_SECONDS = 0.35;
+// The main content's scrollbar runs under the drift's right edge and must stay draggable
+const SCROLLBAR_GAP = 20;
 
 function driftPath(seed: number): string {
   const random = seededRandom(seed);
@@ -92,10 +94,12 @@ export function SnowDrift() {
           } as React.CSSProperties
         }
       >
+        <path d={PATH} fill={SNOW} />
         <path
           d={PATH}
-          fill={SNOW}
+          fill="transparent"
           className="pointer-events-auto cursor-pointer"
+          style={{ clipPath: `inset(0 ${SCROLLBAR_GAP}px 0 0)` }}
           onClick={dig}
         />
       </svg>
