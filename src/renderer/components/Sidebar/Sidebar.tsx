@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useShallow } from 'zustand/react/shallow';
-import { getGameGroupKey } from '@/shared/game-filters';
 import type { Game, TagOption } from '@/shared/types';
 import { useDebounce } from '../../hooks/useDebounce';
 import { useFacetData } from '../../hooks/useFacetData';
@@ -11,10 +10,10 @@ import { useSettingsStore } from '../../store/useSettingsStore';
 import { useSidebarGroupsStore } from '../../store/useSidebarGroupsStore';
 import { useStore } from '../../store/useStore';
 import { useSubscriptionsStore } from '../../store/useSubscriptionsStore';
-import { deriveGroupNaming } from '../../utils/groupName';
 import { showOnlyAuthors } from '../../utils/showOnlyAuthors';
 import { GlassPanel } from '../Layout/GlassPanel';
 import { TranslationPickerModal } from '../Modal/TranslationPickerModal';
+import { buildGameGroups } from './buildGameGroups';
 import { FilterBar } from './FilterBar';
 import { FiltersModal } from './FiltersModal/FiltersModal';
 import { GameList } from './GameList';
@@ -22,7 +21,6 @@ import { HorizontalGameList } from './HorizontalGameList';
 import { SearchBar } from './SearchBar';
 import { SidebarFooter } from './SidebarFooter';
 import { SidebarHeader } from './SidebarHeader';
-import type { GameGroup } from './types';
 
 const MIN_SIDEBAR_WIDTH = 280;
 const MAX_SIDEBAR_WIDTH = 500;
@@ -186,36 +184,7 @@ export function Sidebar({ onOpenHistory, isHorizontal = false }: SidebarProps) {
     }
   }, [debouncedSearchQuery, isLoading, totalGames]);
 
-  // Group games by steam_app_id first; fallback to slug/id (SQL lists each game's translations together, best first)
-  const groupMap = new Map<string, GameGroup>();
-
-  for (const game of visibleGames) {
-    const key = getGameGroupKey(game);
-    const existing = groupMap.get(key);
-
-    if (existing) {
-      existing.translations.push(game);
-      continue;
-    }
-
-    groupMap.set(key, {
-      key,
-      name: game.name,
-      translations: [game],
-      variantById: new Map(),
-    });
-  }
-
-  // Preserve group order from SQL (first appearance of each key)
-  const gameGroups = Array.from(groupMap.values());
-
-  for (const group of gameGroups) {
-    // Derive a clean shared title and per-translation variant suffix
-    // (e.g. "Stray (no voice acting)" → name="Stray", variant="(no voice acting)").
-    const naming = deriveGroupNaming(group.translations);
-    group.name = naming.name;
-    group.variantById = naming.variantById;
-  }
+  const gameGroups = buildGameGroups(visibleGames, specialFilter, gamesWithUpdates);
 
   const expandedGroups = useSidebarGroupsStore((state) => state.expanded);
   const toggleGroupExpanded = useSidebarGroupsStore((state) => state.toggle);
