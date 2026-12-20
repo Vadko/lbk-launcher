@@ -609,6 +609,8 @@ export const en = {
     offline: 'No internet connection',
     planned: 'Planned',
     techImprovement: 'Technical updates in progress',
+    techImprovementHint:
+      'This localization is being reworked, most often to support a new version of the game. It cannot be installed until the work is done.',
     reload: 'Download again (v{{version}})',
     update: 'Update to v{{version}}',
     install: 'Install Ukrainian patch',

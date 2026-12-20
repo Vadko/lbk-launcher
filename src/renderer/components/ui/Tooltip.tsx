@@ -7,6 +7,8 @@ interface TooltipProps {
   children: React.ReactNode;
   className?: string;
   align?: TooltipAlign;
+  // A long text wraps into lines instead of running on in one
+  multiline?: boolean;
 }
 
 const getAlignClass = (align: TooltipAlign) => {
@@ -25,6 +27,7 @@ export function Tooltip({
   children,
   className = '',
   align = 'center',
+  multiline = false,
 }: TooltipProps) {
   const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
   const [isVisible, setIsVisible] = useState(false);
@@ -38,7 +41,9 @@ export function Tooltip({
     if (!node || !container) {
       return;
     }
-    setPosition(container.getBoundingClientRect().top < 40 ? 'bottom' : 'top');
+    setPosition(
+      container.getBoundingClientRect().top < node.offsetHeight + 16 ? 'bottom' : 'top'
+    );
     setArrowLeft(tooltipArrowLeft(align, container.offsetWidth, node.offsetWidth));
   };
 
@@ -57,7 +62,8 @@ export function Tooltip({
       {isVisible && (
         <div
           ref={measureTooltip}
-          className={`absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 rounded-md shadow-lg pointer-events-none whitespace-nowrap
+          className={`absolute z-50 px-2 py-1 text-xs font-medium text-white bg-gray-900 rounded-md shadow-lg pointer-events-none
+            ${multiline ? 'w-72 whitespace-normal' : 'whitespace-nowrap'}
             ${position === 'top' ? 'bottom-full mb-1' : 'top-full mt-1'}
             ${getAlignClass(align)}
             ${animationsEnabled ? 'animate-fade-in' : ''}`}
