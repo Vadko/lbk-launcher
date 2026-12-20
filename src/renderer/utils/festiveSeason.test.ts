@@ -3,8 +3,8 @@ import { isFestiveSeason } from './festiveSeason';
 
 describe('isFestiveSeason', () => {
   it.each([
-    ['the day before St Nicholas', new Date(2026, 11, 18, 23, 59), false],
-    ['St Nicholas Day', new Date(2026, 11, 19, 0, 0), true],
+    ['December 18', new Date(2026, 11, 18, 23, 59), false],
+    ['December 19', new Date(2026, 11, 19, 0, 0), true],
     ['New Year Eve', new Date(2026, 11, 31, 23, 59), true],
     ['New Year', new Date(2027, 0, 1), true],
     ['Old New Year', new Date(2027, 0, 14, 23, 59), true],

@@ -18,10 +18,10 @@ import type { SteamCollectionSyncFailure } from '@/shared/types';
 import { APP_VERSION } from '../../constants/appVersion';
 import { SPECIAL_TRANSLATORS } from '../../constants/specialTranslators';
 import { useChangelogStore } from '../../store/useChangelogStore';
+import { useFestiveSeasonStore } from '../../store/useFestiveSeasonStore';
 import { type DevModeType, usePromoModalStore } from '../../store/usePromoModalStore';
 import { isHardwareWeak, useSettingsStore } from '../../store/useSettingsStore';
 import { trackEvent } from '../../utils/analytics';
-import { isFestiveSeason } from '../../utils/festiveSeason';
 import {
   playBackSound,
   playConfirmSound,
@@ -128,6 +128,7 @@ export function SettingsModal() {
   const toggleUiSounds = useSettingsStore((state) => state.toggleUiSounds);
   const festiveEnabled = useSettingsStore((state) => state.festiveEnabled);
   const toggleFestive = useSettingsStore((state) => state.toggleFestive);
+  const inFestiveSeason = useFestiveSeasonStore((state) => state.inSeason);
   const steamCefDebuggingEnabled = useSettingsStore(
     (state) => state.steamCefDebuggingEnabled
   );
@@ -519,7 +520,7 @@ export function SettingsModal() {
             </Button>
           </div>
 
-          {isFestiveSeason(new Date()) && (
+          {inFestiveSeason && (
             <SettingItem
               id="festive"
               title={t('settings.festive.title')}

@@ -1,4 +1,4 @@
-// From St Nicholas Day (Dec 19) through Old New Year and Malanka (Jan 14), local time
+// December 19 (St Nicholas Day, old style) through Old New Year and Malanka (January 14), local time
 export function isFestiveSeason(date: Date): boolean {
   const month = date.getMonth();
   const day = date.getDate();
