@@ -1238,6 +1238,11 @@ export const en = {
       description: 'Launcher interface language',
     },
     feedback: { title: 'Contact us', description: 'Message us on Telegram' },
+    festive: {
+      title: 'Holiday theme',
+      description:
+        'Winter background, snow, a garland and a festive logo until January 14',
+    },
     performance: {
       title: 'Performance mode',
       weakHardware:

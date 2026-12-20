@@ -1252,6 +1252,10 @@ export const pl = {
       description: 'Język interfejsu launchera',
     },
     feedback: { title: 'Kontakt', description: 'Napisz do nas na Telegramie' },
+    festive: {
+      title: 'Motyw świąteczny',
+      description: 'Zimowe tło, śnieg, girlanda i świąteczne logo do 14 stycznia',
+    },
     performance: {
       title: 'Tryb wydajności',
       weakHardware:

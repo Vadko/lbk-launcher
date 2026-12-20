@@ -1587,6 +1587,10 @@ export const uk = {
       title: "Зворотний зв'язок",
       description: 'Написати нам у Telegram',
     },
+    festive: {
+      title: 'Святкове оформлення',
+      description: 'Зимовий фон, сніг, гірлянда і святковий логотип до 14 січня',
+    },
     performance: {
       title: 'Режим продуктивності',
       weakHardware:

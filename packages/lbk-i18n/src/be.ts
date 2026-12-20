@@ -1542,6 +1542,10 @@ export const be = {
       description: 'Мова інтэрфейсу лаўнчара',
     },
     feedback: { title: 'Зваротная сувязь', description: 'Напісаць нам у Telegram' },
+    festive: {
+      title: 'Святочнае афармленне',
+      description: 'Зімовы фон, снег, гірлянда і святочны лагатып да 14 студзеня',
+    },
     performance: {
       title: 'Рэжым прадукцыйнасці',
       weakHardware:

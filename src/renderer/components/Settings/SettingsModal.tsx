@@ -21,6 +21,7 @@ import { useChangelogStore } from '../../store/useChangelogStore';
 import { type DevModeType, usePromoModalStore } from '../../store/usePromoModalStore';
 import { isHardwareWeak, useSettingsStore } from '../../store/useSettingsStore';
 import { trackEvent } from '../../utils/analytics';
+import { isFestiveSeason } from '../../utils/festiveSeason';
 import {
   playBackSound,
   playConfirmSound,
@@ -125,6 +126,8 @@ export function SettingsModal() {
   );
   const uiSoundsEnabled = useSettingsStore((state) => state.uiSoundsEnabled);
   const toggleUiSounds = useSettingsStore((state) => state.toggleUiSounds);
+  const festiveEnabled = useSettingsStore((state) => state.festiveEnabled);
+  const toggleFestive = useSettingsStore((state) => state.toggleFestive);
   const steamCefDebuggingEnabled = useSettingsStore(
     (state) => state.steamCefDebuggingEnabled
   );
@@ -515,6 +518,16 @@ export function SettingsModal() {
               {t('settings.logs.send')}
             </Button>
           </div>
+
+          {isFestiveSeason(new Date()) && (
+            <SettingItem
+              id="festive"
+              title={t('settings.festive.title')}
+              description={t('settings.festive.description')}
+              enabled={festiveEnabled}
+              onChange={toggleFestive}
+            />
+          )}
 
           <SettingItem
             id="performance-mode"

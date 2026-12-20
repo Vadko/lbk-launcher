@@ -2,7 +2,9 @@ import { AnimatePresence, MotionConfig } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import mainBg from '../../../../resources/main-bg.webp';
+import winterBg from '../../../../resources/main-bg-winter.webp';
 import { useDeepLink } from '../../hooks/useDeepLink';
+import { useFestiveMode } from '../../hooks/useFestiveMode';
 import { useGamepadModeNavigation } from '../../hooks/useGamepadModeNavigation';
 import { useNavigateFromNotifications } from '../../hooks/useNavigateFromNotifications';
 import { useChangelogStore } from '../../store/useChangelogStore';
@@ -45,6 +47,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
   const [showNotificationHistory, setShowNotificationHistory] = useState(false);
   const loaderVisible = useStore((s) => s.loaderVisible);
   const syncStatus = useStore((s) => s.syncStatus);
+  const festive = useFestiveMode();
 
   // Mount modals only when actually open — otherwise they cost a full render
   // pass on every parent re-render (~270ms total for all of them during the
@@ -76,6 +79,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
   const isLiquidGlassActive = liquidGlassSupported && liquidGlassEnabled;
   const bgImageClass =
     'absolute inset-0 w-full h-auto top-0 left-0 object-cover object-top -z-10 pointer-events-none';
+  const bgImage = festive ? winterBg : mainBg;
 
   return (
     <MotionConfig reducedMotion={animationsEnabled ? 'never' : 'always'}>
@@ -95,7 +99,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
           /* Gamepad layout: Header + Games strip on top, MainContent below */
           <div className="flex flex-col h-full pt-8 relative z-10">
             {/* Background image */}
-            <img src={mainBg} alt="" className={bgImageClass} aria-hidden="true" />
+            <img src={bgImage} alt="" className={bgImageClass} aria-hidden="true" />
             {/* Sidebar - hides when in main-content mode */}
             <div
               className={`transition-all duration-300 ease-in-out relative z-20 ${
@@ -114,7 +118,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
           /* Normal layout: Vertical sidebar on left, MainContent on right */
           <div className="relative flex h-full pt-8 px-2 pb-2 gap-2 z-10">
             {/* Background image */}
-            <img src={mainBg} alt="" className={bgImageClass} aria-hidden="true" />
+            <img src={bgImage} alt="" className={bgImageClass} aria-hidden="true" />
             <Sidebar onOpenHistory={openHistory} isHorizontal={false} />
             <Outlet />
           </div>
