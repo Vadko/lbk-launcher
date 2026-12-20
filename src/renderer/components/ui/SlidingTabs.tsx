@@ -64,6 +64,8 @@ interface SlidingTabsProps<T extends string> {
   label: (tab: T, isActive: boolean) => ReactNode;
   variant?: SlidingTabsVariant;
   tooltip?: (tab: T) => string;
+  // Off where an ancestor clips the space above the switcher
+  snow?: boolean;
 }
 
 export const SlidingTabs = <T extends string>({
@@ -73,11 +75,12 @@ export const SlidingTabs = <T extends string>({
   label,
   variant = 'pill',
   tooltip,
+  snow = true,
 }: SlidingTabsProps<T>) => {
   const indicatorId = useId();
   const style = VARIANTS[variant];
   const isTabs = style.semantics === 'tabs';
-  const festive = useFestiveMode();
+  const festive = useFestiveMode() && snow;
 
   return (
     <div

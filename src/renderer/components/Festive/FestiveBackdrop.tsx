@@ -7,21 +7,14 @@ interface FestiveBackdropProps {
   isHorizontal: boolean;
 }
 
-// Sidebar padding (px-2) plus the gap to the content (gap-2)
-const CONTENT_OFFSET = 16;
-
 export function FestiveBackdrop({ isHorizontal }: FestiveBackdropProps) {
   const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
-  const sidebarWidth = useSettingsStore((state) => state.sidebarWidth);
 
   return (
     <>
       {animationsEnabled && <Snowfall light={isHorizontal} />}
       {animationsEnabled && <SnowDrift />}
-      <Garland
-        className="top-8 right-2 -z-10"
-        style={{ left: isHorizontal ? 8 : sidebarWidth + CONTENT_OFFSET }}
-      />
+      <Garland className="inset-x-0 top-0 z-10" />
     </>
   );
 }

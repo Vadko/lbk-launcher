@@ -62,6 +62,7 @@ export function NewsFeedSection() {
           active={activeFilter}
           label={(filter) => t(`newsFeed.tab.${filter}`)}
           onChange={setActiveFilter}
+          snow={false}
         />
       </div>
 

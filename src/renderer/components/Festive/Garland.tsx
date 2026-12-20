@@ -2,12 +2,12 @@ import { BULB_COLORS } from '../../utils/festiveColors';
 
 interface GarlandProps {
   className?: string;
-  style?: React.CSSProperties;
 }
 
 const SEGMENT = 220;
 // Wide enough for a 4K window; the container clips the rest
 const SEGMENTS = 18;
+// Low enough for the bulbs to stay within the title bar
 const SAG = 16;
 const TOP = 2;
 const HEIGHT = 46;
@@ -33,18 +33,21 @@ const bulbs = Array.from({ length: SEGMENTS * BULBS_PER_SEGMENT }, (_, index) =>
   };
 });
 
-export function Garland({ className = '', style }: GarlandProps) {
+export function Garland({ className = '' }: GarlandProps) {
   return (
     <div
       aria-hidden
       className={`pointer-events-none absolute overflow-hidden ${className}`}
-      style={{ height: HEIGHT, ...style }}
+      style={{ height: HEIGHT }}
     >
+      {/* A hook sits at the window's centre, so the wire passes above the version and the bulbs hang either side */}
       <svg
         width={SEGMENT * SEGMENTS}
         height={HEIGHT}
         viewBox={`0 0 ${SEGMENT * SEGMENTS} ${HEIGHT}`}
         fill="none"
+        className="absolute top-0 left-1/2"
+        style={{ marginLeft: (-SEGMENTS / 2) * SEGMENT }}
       >
         <path d={`M0 ${TOP} ${wire}`} stroke="#2b2b2e" strokeWidth={2.5} />
         {bulbs.map((bulb) => (
