@@ -48,6 +48,7 @@ resources/extensions/*
 spellfix.obj
 
 .claude/*
+!.claude/rules/
 perf-artifacts/
 e2e/results.json
 .wireit/
