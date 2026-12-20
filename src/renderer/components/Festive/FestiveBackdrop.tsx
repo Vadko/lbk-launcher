@@ -1,5 +1,6 @@
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { Garland } from './Garland';
+import { SnowDrift } from './SnowDrift';
 import { Snowfall } from './Snowfall';
 
 interface FestiveBackdropProps {
@@ -16,6 +17,7 @@ export function FestiveBackdrop({ isHorizontal }: FestiveBackdropProps) {
   return (
     <>
       {animationsEnabled && <Snowfall light={isHorizontal} />}
+      {animationsEnabled && <SnowDrift />}
       <Garland
         className="top-8 right-2 -z-10"
         style={{ left: isHorizontal ? 8 : sidebarWidth + CONTENT_OFFSET }}
