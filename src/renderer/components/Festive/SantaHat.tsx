@@ -1,4 +1,4 @@
-import { CANDY_RED, CANDY_RED_SHADE, SNOW } from './festiveColors';
+import { CANDY_RED, CANDY_RED_SHADE, SNOW } from '../../utils/festiveColors';
 
 // The white trim would merge with the white B, so it gets an outline in the page colour
 const OUTLINE = {

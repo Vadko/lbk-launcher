@@ -1,5 +1,5 @@
+import { SNOW } from '../../utils/festiveColors';
 import { seededRandom } from '../../utils/seededRandom';
-import { SNOW } from './festiveColors';
 
 interface SnowPuffProps {
   x: number;

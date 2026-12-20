@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { SNOW } from '../../utils/festiveColors';
 import { seededRandom } from '../../utils/seededRandom';
-import { SNOW } from './festiveColors';
 
 interface SnowCapProps {
   seed: number;

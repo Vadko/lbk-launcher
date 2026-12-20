@@ -1,4 +1,4 @@
-import { BULB_COLORS } from './festiveColors';
+import { BULB_COLORS } from '../../utils/festiveColors';
 
 interface GarlandProps {
   className?: string;

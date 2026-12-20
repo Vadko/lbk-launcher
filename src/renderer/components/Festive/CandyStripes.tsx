@@ -1,4 +1,4 @@
-import { CANDY_RED } from './festiveColors';
+import { CANDY_RED } from '../../utils/festiveColors';
 
 interface CandyStripesProps {
   id: string;

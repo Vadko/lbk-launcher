@@ -1,4 +1,4 @@
-import { CREAM, PEACH, SNOW } from '../components/Festive/festiveColors';
+import { CREAM, PEACH, SNOW } from './festiveColors';
 import type { FlakeKind } from './snowflakes';
 
 const SPRITE = 64;
