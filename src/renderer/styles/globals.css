@@ -520,6 +520,20 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+.garland-bulb {
+  animation: garland-twinkle 2.6s ease-in-out infinite;
+}
+
+@keyframes garland-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* Disable backdrop blur in no-animations mode for better performance */
 .no-animations .glass-panel,
 .no-animations .glass-card,

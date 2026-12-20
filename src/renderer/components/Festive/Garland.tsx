@@ -1,0 +1,68 @@
+import { BULB_COLORS } from './festiveColors';
+
+interface GarlandProps {
+  className?: string;
+  style?: React.CSSProperties;
+}
+
+const SEGMENT = 220;
+// Wide enough for a 4K window; the container clips the rest
+const SEGMENTS = 18;
+const SAG = 16;
+const TOP = 2;
+const HEIGHT = 46;
+const BULBS_PER_SEGMENT = 4;
+const TWINKLE_SECONDS = 2.6;
+
+const wireY = (t: number) =>
+  (1 - t) * (1 - t) * TOP + 2 * (1 - t) * t * (TOP + 2 * SAG) + t * t * TOP;
+
+const wire = Array.from(
+  { length: SEGMENTS },
+  (_, i) => `Q${i * SEGMENT + SEGMENT / 2} ${TOP + 2 * SAG} ${(i + 1) * SEGMENT} ${TOP}`
+).join(' ');
+
+const bulbs = Array.from({ length: SEGMENTS * BULBS_PER_SEGMENT }, (_, index) => {
+  const segment = Math.floor(index / BULBS_PER_SEGMENT);
+  const t = ((index % BULBS_PER_SEGMENT) + 1) / (BULBS_PER_SEGMENT + 1);
+  return {
+    x: segment * SEGMENT + t * SEGMENT,
+    y: wireY(t),
+    color: BULB_COLORS[index % BULB_COLORS.length],
+    delay: `${((index * 0.37) % TWINKLE_SECONDS).toFixed(2)}s`,
+  };
+});
+
+export function Garland({ className = '', style }: GarlandProps) {
+  return (
+    <div
+      aria-hidden
+      className={`pointer-events-none absolute overflow-hidden ${className}`}
+      style={{ height: HEIGHT, ...style }}
+    >
+      <svg
+        width={SEGMENT * SEGMENTS}
+        height={HEIGHT}
+        viewBox={`0 0 ${SEGMENT * SEGMENTS} ${HEIGHT}`}
+        fill="none"
+      >
+        <path d={`M0 ${TOP} ${wire}`} stroke="#2b2b2e" strokeWidth={2.5} />
+        {bulbs.map((bulb) => (
+          <g key={bulb.x} className="garland-bulb" style={{ animationDelay: bulb.delay }}>
+            <circle cx={bulb.x} cy={bulb.y + 12} r={13} fill={bulb.color} opacity={0.2} />
+            <rect x={bulb.x - 3} y={bulb.y} width={6} height={5} rx={1} fill="#4a4a4f" />
+            <ellipse cx={bulb.x} cy={bulb.y + 11} rx={5} ry={7} fill={bulb.color} />
+            <ellipse
+              cx={bulb.x - 1.6}
+              cy={bulb.y + 8.5}
+              rx={1.4}
+              ry={2.4}
+              fill="white"
+              opacity={0.7}
+            />
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
