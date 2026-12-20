@@ -40,6 +40,10 @@ export function Snowfall({ light }: SnowfallProps) {
     };
 
     const draw = (now: number) => {
+      // Moving the window to a screen with another scale changes the ratio but not the size
+      if (window.devicePixelRatio !== ratio) {
+        resize();
+      }
       const seconds = Math.min(MAX_STEP_SECONDS, (now - last) / 1000);
       last = now;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
