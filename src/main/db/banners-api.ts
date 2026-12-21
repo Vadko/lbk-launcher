@@ -1,5 +1,9 @@
+import { app } from 'electron';
 import type { Database } from '../../lib/database.types';
+import type { RolloutArm } from '../ad-events';
+import { getPlatform } from '../utils/platform';
 import { isProductAnalyticsEnabled } from '../utils/store-storage';
+import { isRunningUnderWine } from '../utils/wine';
 import { getSupabaseClient } from './supabase-client';
 
 type BannerCampaignRow = Database['public']['Tables']['banner_campaigns']['Row'];
@@ -18,6 +22,10 @@ interface GetBannersResponse {
   banner: BannerData | null;
   /** Whether the game was imported from Kuli (game_page requests only) */
   is_kuli?: boolean;
+  /** The id of this answer in the server's log, which ad events refer to */
+  serve_id?: string;
+  /** This machine's side of a partial ad rollout, null when none is running */
+  rollout_arm?: RolloutArm | null;
   error?: string;
 }
 
@@ -27,7 +35,16 @@ export interface GameBannersResult {
   banner: BannerData | null;
   /** Whether the game was imported from Kuli */
   isKuli: boolean;
+  serveId: string | null;
+  rolloutArm: RolloutArm | null;
 }
+
+export const NO_BANNER: GameBannersResult = {
+  banner: null,
+  isKuli: false,
+  serveId: null,
+  rolloutArm: null,
+};
 
 type BannerImpressionInsert =
   Database['public']['Tables']['banner_impressions']['Insert'];
@@ -82,6 +99,8 @@ export async function fetchBannersForGame(params: {
     const searchParams = new URLSearchParams({
       game_slug: params.gameSlug,
       game_id: params.gameId,
+      app_version: app.getVersion(),
+      os: isRunningUnderWine() ? 'wine' : getPlatform(),
     });
 
     if (params.machineId) {
@@ -95,7 +114,7 @@ export async function fetchBannersForGame(params: {
 
     if (error || !data?.success) {
       console.warn('[banners-api] Failed to fetch banners:', error ?? data?.error);
-      return { banner: null, isKuli: false };
+      return NO_BANNER;
     }
 
     console.log(
@@ -104,10 +123,12 @@ export async function fetchBannersForGame(params: {
     return {
       banner: data.banner,
       isKuli: data.is_kuli ?? false,
+      serveId: data.serve_id ?? null,
+      rolloutArm: data.rollout_arm ?? null,
     };
   } catch (error) {
     console.error('[banners-api] Error fetching banners:', error);
-    return { banner: null, isKuli: false };
+    return NO_BANNER;
   }
 }
 

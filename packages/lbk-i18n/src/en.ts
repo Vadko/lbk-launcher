@@ -825,6 +825,9 @@ export const en = {
     noGamesText:
       'Oh no… We could not find any installed games with available translations.<br/>Make sure you have at least one game from our catalog in Steam, GOG, Epic Games Store, Ubisoft Connect, EA App or Battle.net. You can also open the filter menu to browse games you have not installed yet.',
   },
+  adPlacement: {
+    label: 'Ad',
+  },
   kuliPlacement: {
     supported: 'Translation available with support from KULI',
     beFirst: 'Be <b>the first</b> to play with the translation!',
