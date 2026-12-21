@@ -98,6 +98,8 @@ const toBannerData = (banner: BannerData): BannerData => ({
   type: banner.type,
   image_path: buildBannerImageUrl(banner.image_path) || '',
   link: banner.link || '',
+  // Missing in answers of a server older than the campaign prices
+  pricing_model: banner.pricing_model ?? null,
 });
 
 export function setupGamesHandlers(): void {

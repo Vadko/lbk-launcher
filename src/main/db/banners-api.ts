@@ -13,7 +13,10 @@ type BannerCampaignRow = Database['public']['Tables']['banner_campaigns']['Row']
  * All types are unified: image_path + link.
  * Priority is determined on the backend — a single best banner is returned.
  */
-export type BannerData = Pick<BannerCampaignRow, 'id' | 'type' | 'image_path' | 'link'>;
+export type BannerData = Pick<
+  BannerCampaignRow,
+  'id' | 'type' | 'image_path' | 'link' | 'pricing_model'
+>;
 
 /** Response of the get-banners edge function */
 interface GetBannersResponse {
