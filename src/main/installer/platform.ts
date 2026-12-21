@@ -215,6 +215,9 @@ export async function runInstaller(
         if (exitCode === 1) {
           throw new Error(t('installPlatform.notCompleted'));
         }
+        if (exitCode !== 0) {
+          throw new Error(t('installPlatform.exitCode', { code: exitCode }));
+        }
       }
     } else if (platform === 'linux' || platform === 'macos') {
       if (isWindowsInstallerFile(installerPath)) {
