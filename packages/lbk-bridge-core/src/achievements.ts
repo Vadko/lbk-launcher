@@ -9,6 +9,7 @@ import {
 import { type AchievementsHook, installAchievementsHook } from './achievements-hook';
 import type { AchievementsHookReport, OpHandlers, PluginOnlySteamOps } from './contract';
 import type { SteamGlobals } from './steam-globals';
+import { steamQueryClient } from './steam-query-client';
 
 const ACH_POLL_MS = 1000;
 const ACH_READY_TIMEOUT_MS = 5 * 60 * 1000;
@@ -24,7 +25,7 @@ function achievementsEnvReady(g: SteamGlobals, minimal: boolean): boolean {
     hasApps &&
     G.isObject(g.appDetailsStore) &&
     G.isObject(g.appDetailsCache) &&
-    G.isArray(g.window?.webpackChunksteamui)
+    (G.isArray(g.window?.webpackChunksteamui) || steamQueryClient(g) !== undefined)
   );
 }
 

@@ -1,6 +1,8 @@
+import { QueryClient } from '@tanstack/query-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAchievements } from './achievements';
 import type { SteamApps, SteamGlobals } from './steam-globals';
+import { steamDocument } from './steam-vite.fixture';
 
 const NO_TRANSLATIONS = { v: 1, apps: {} };
 const READY_TIMEOUT_MS = 5 * 60 * 1000;
@@ -45,6 +47,22 @@ function withSteamUi(): SteamGlobals {
 }
 
 describe('achievements startup', () => {
+  it('starts in a Steam build without webpack once React has rendered the query client', async () => {
+    const readJson = vi.fn(() => Promise.resolve<unknown>(NO_TRANSLATIONS));
+    const steam = withSteamUi();
+    delete steam.webpackChunksteamui;
+    const achievements = load(steam, readJson);
+    vi.useFakeTimers();
+
+    achievements.start();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(achievements.report().state).toBe('not-ready');
+
+    steam.document = steamDocument(new QueryClient());
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(achievements.report().state).toBe('ok');
+  });
+
   it('reads achievements.json once more for any number of reloads during a pass', async () => {
     let release: (file: unknown) => void = () => undefined;
     const readJson = vi

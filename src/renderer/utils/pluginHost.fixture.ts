@@ -35,6 +35,7 @@ export function deckyState(
   return {
     installed,
     running: installed,
+    loaderOutdated: false,
     plugin: {
       installed: true,
       version: '1.1.0',

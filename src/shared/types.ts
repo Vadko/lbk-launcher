@@ -1,3 +1,4 @@
+import type { AdEventType } from '@/main/ad-events';
 import type {
   BannerData,
   GameBannersResult,
@@ -225,13 +226,13 @@ export interface InstallOptions {
 
 export interface PausedDownloadState {
   gameId: string;
+  // Both absent in a state paused by a launcher before 2.27
+  archivePath?: string;
   url: string;
+  urlExpiresAt?: number;
   outputPath: string;
-  downloadedBytes: number;
-  totalBytes: number;
   pausedAt: string;
   options: InstallOptions;
-  platform: string;
   customGamePath?: string;
 }
 
@@ -454,6 +455,7 @@ export interface ElectronAPI
     bannerId: string,
     impressionType?: ImpressionType
   ) => Promise<boolean>;
+  recordAdEvent: (serveId: string, type: AdEventType) => Promise<void>;
 }
 
 declare global {

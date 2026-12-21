@@ -6,6 +6,7 @@ import type { ComponentChoices, InstallationInfo } from '@/shared/types';
 import {
   keepInstalledText,
   listInstallationRecords,
+  recordedFiles,
   rewriteInstallationRecord,
   withAchievementsComponent,
   withComponentChoices,
@@ -243,5 +244,47 @@ describe('record rewrite', () => {
         version: '2.0.0',
       });
     }
+  });
+});
+
+describe('recordedFiles', () => {
+  const component = (installed: boolean, files: string[]) => ({ installed, files });
+
+  it.each<[string, InstallationInfo | null, string[]]>([
+    ['no record', null, []],
+    [
+      'text and voice the install wrote',
+      {
+        ...base,
+        components: { text: component(true, ['a']), voice: component(true, ['b']) },
+      },
+      ['a', 'b'],
+    ],
+    [
+      'not a voice pack removed since',
+      {
+        ...base,
+        installedFiles: ['a', 'b'],
+        components: { text: component(true, ['a']), voice: component(false, []) },
+      },
+      ['a'],
+    ],
+    [
+      'a record from before components',
+      { ...base, installedFiles: ['a'], components: undefined },
+      ['a'],
+    ],
+    [
+      'only names from a Kurin import',
+      JSON.parse(
+        JSON.stringify({
+          ...base,
+          components: { text: { installed: true, files: ['a', true] } },
+        })
+      ),
+      ['a'],
+    ],
+  ])('%s', (_name, info, files) => {
+    expect(recordedFiles(info)).toEqual(files);
   });
 });

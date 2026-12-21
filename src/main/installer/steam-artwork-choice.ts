@@ -43,6 +43,7 @@ export async function applySteamArtworkChoice(
       {
         appId,
         capsulePath: game.capsule_path,
+        thumbnailPath: game.thumbnail_path,
         bannerPath: game.banner_path,
         logoPath: game.logo_path,
         updatedAt: game.updated_at,

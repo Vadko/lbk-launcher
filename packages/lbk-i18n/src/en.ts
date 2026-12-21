@@ -10,6 +10,7 @@ export const en = {
     'after-restart': 'Available after restarting Steam',
     'needs-millennium': 'Requires Millennium',
     'needs-decky-plugin': 'Requires LBK Bridge for Decky Loader',
+    'needs-decky-update': 'Requires a Decky Loader update',
     'needs-decky': 'Requires Decky Loader',
   },
   achievementsNote: {
@@ -19,6 +20,8 @@ export const en = {
       'Steam does not read translated achievement names from ordinary game files. Install the LBK Bridge plugin for Decky Loader to see them in the Steam library, notifications and overlay. Achievements in the game’s own interface may remain in the developer’s language.',
     deckyPluginDisabled:
       'Steam does not read translated achievement names from ordinary game files. The LBK Bridge plugin displays them, but it is disabled in Decky Loader. Enable it in Decky settings. Achievements in the game’s own interface may remain in the developer’s language.',
+    needsDeckyUpdate:
+      'Steam does not read translated achievement names from ordinary game files. LBK Bridge for Decky Loader displays them, but your version of Decky Loader does not work with the new Steam. Update Decky Loader to see translated achievements.',
     needsDecky:
       'Steam does not read translated achievement names from ordinary game files. On Steam Deck, these are displayed by the LBK Bridge plugin, which requires Decky Loader. Achievements in the game’s own interface may remain in the developer’s language.',
     settingOff:
@@ -53,10 +56,8 @@ export const en = {
     archiveNotFound: '{{type}} archive not found',
     fetchingUrl: 'Getting download link...',
     urlFailed: 'Could not get the download link: {{error}}',
-    refreshingUrl: 'Refreshing download link...',
     verifying: 'Verifying file integrity...',
     corrupted: 'The file is corrupted. Try downloading it again.',
-    completed: 'Download complete!',
   },
   authorSubscription: {
     title: 'Follow creators',
@@ -160,10 +161,18 @@ export const en = {
       'Please note: major SteamOS updates may require you to reinstall Decky Loader.',
     repair:
       'Decky Loader is installed but not working. Its previous installation may not have finished. The launcher can run the official Decky Loader installer again.',
+    update:
+      'Your version of Decky Loader does not work with the new Steam: the Decky menu and all its plugins, including LBK Bridge, do not start. Update Decky Loader to get them working again.',
+    updateInstaller:
+      'The launcher will download and run the official Decky Loader installer from GitHub. The installer asks for your administrator (sudo) password in its own window; the launcher cannot see it. Then keep “update to latest release” selected. Do not choose “uninstall” or “wipe”: they remove Decky Loader.',
     gameMode:
       'The Decky Loader installer only works in Desktop Mode. Switch to it from Steam’s power menu, open the launcher and select “Install Decky Loader” again.',
+    gameModeUpdate:
+      'The Decky Loader installer only works in Desktop Mode. Switch to it from Steam’s power menu, open the launcher and select “Update Decky Loader” again.',
     installing:
       'The Decky Loader installer is open. Enter your administrator password in the “Decky Installer” window and select “release”. If you cannot see the window, look for it on the taskbar.',
+    installingOver:
+      'The Decky Loader installer is open. Enter your administrator password in the “Decky Installer” window and keep “update to latest release” selected. If you cannot see the window, look for it on the taskbar.',
     failure: {
       'download-failed':
         'Could not download the Decky Loader installer. Check your internet connection and try again.',
@@ -173,11 +182,14 @@ export const en = {
         'The launcher cannot install Decky Loader on this system. Follow the instructions on the Decky Loader website to install it.',
       'not-running':
         'Decky Loader is installed but did not start. Try again to reinstall it.',
+      'not-updated':
+        'Decky Loader was not updated. If the installer window was closed or the password was incorrect, try again.',
       'not-installed':
         'Decky Loader was not installed. If the installer window was closed or the password was incorrect, try again.',
     },
     whatIs: 'What is Decky Loader?',
     repairAction: 'Repair Decky Loader',
+    updateAction: 'Update Decky Loader',
     installAction: 'Install Decky Loader',
   },
   deckyPlugin: {
@@ -219,7 +231,6 @@ export const en = {
     failedAfterRetries:
       'Could not download the file after {{maxRetries}} attempts.\n\nLast error: {{error}}\n\nCheck your internet connection and try again.',
     rangeUnsupported: 'The server does not support resuming. Restarting...',
-    fileChanged: 'The file on the server has changed. The download needs to restart',
     timeout: 'Connection timed out. Check your internet connection.',
     failed: 'Download failed',
     httpError: 'Download failed: HTTP {{statusCode}} {{statusMessage}}',
@@ -716,6 +727,8 @@ export const en = {
     offline: 'No internet connection',
     planned: 'Planned',
     techImprovement: 'Technical updates in progress',
+    techImprovementHint:
+      'This localization is being reworked, most often to support a new version of the game. It cannot be installed until the work is done.',
     reload: 'Download again (v{{version}})',
     update: 'Update to v{{version}}',
     install: 'Install Ukrainian patch',
@@ -745,8 +758,11 @@ export const en = {
       'For emulators, you need to select the game folder manually.\n\nSelect the game folder now?',
   },
   installFailure: {
+    filesInUse:
+      'Could not replace the game files: another program seems to be using them.\n\nClose the game and try again.',
     network: 'Could not connect to the server.\n\nCheck your internet connection.',
-    permission: 'Insufficient permissions to install.\n\nRun the app as administrator.',
+    permission:
+      'No permission to write to the game folder.\n\nRun the app as administrator, or ask whoever manages this computer for access to the folder.',
     diskSpace: 'Not enough disk space.\n\nFree up some space and try again.',
     notFound: 'File or folder not found.\n\nMake sure the game is installed.',
     unknown: 'Unknown installation error.\n\nTry again.',
@@ -762,7 +778,6 @@ export const en = {
     pickFolderTitle: 'Select the game folder',
     pickFolderButton: 'Select',
     noActiveDownload: 'No active download to pause',
-    noPausedDownload: 'No paused download',
   },
   installNetwork: {
     interruptedTitle: 'Connection interrupted',
@@ -899,6 +914,8 @@ export const en = {
       'Achievement translations have been saved. Install LBK Bridge for Decky Loader to display them in Steam.',
     deckyPluginDisabled:
       'Achievement translations have been saved. Enable LBK Bridge in Decky Loader settings to display them in Steam.',
+    needsDeckyUpdate:
+      'Achievement translations have been saved. To see them in Steam, update Decky Loader: your version does not work with the new Steam.',
     needsDecky:
       'Achievement translations have been saved. On Steam Deck, LBK Bridge for Decky Loader displays them. The launcher can install Decky Loader for you.',
     unavailable:
@@ -925,6 +942,9 @@ export const en = {
     noGamesTitle: 'We cannot find your games',
     noGamesText:
       'Oh no… We could not find any installed games with available translations.<br/>Make sure you have at least one game from our catalog in Steam, GOG, Epic Games Store, Ubisoft Connect, EA App or Battle.net. You can also open the filter menu to browse games you have not installed yet.',
+  },
+  adPlacement: {
+    label: 'Ad',
   },
   kuliPlacement: {
     supported: 'Translation available with support from KULI',
@@ -965,7 +985,7 @@ export const en = {
       'steam-rt64':
         'Millennium does not support the 64-bit Steam client beta. Leave the beta program in Steam settings (“Compatibility” / “Betas”).',
       'missing-libssl32':
-        'The 32-bit OpenSSL 3 library is missing (libssl3:i386 or lib32-openssl). Install it and try again.',
+        'The 32-bit OpenSSL 3 library (libssl.so.3) is missing. Install the package: Ubuntu and Debian — libssl3t64:i386 (libssl3:i386 on older releases), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (since Fedora 45 openssl-libs is OpenSSL 4, which does not fit). Then try again.',
       'steam-home-link':
         'The ~/.steam/steam link to the Steam folder was not found. Start Steam once and try again.',
       nixos:
@@ -1227,6 +1247,8 @@ export const en = {
     noDecky:
       'LBK Bridge for Decky Loader displays achievement translations in Steam. Install Decky Loader first.',
     deckyPlugin: 'LBK Bridge for Decky Loader displays translated achievements in Steam.',
+    deckyLoaderOutdated:
+      'Your version of Decky Loader does not work with the new Steam, so its plugins do not start. Update Decky Loader.',
     deckyOutdated: 'An update is available for LBK Bridge for Decky.',
     pending: {
       activate: 'Millennium will be installed when you close Steam.',
@@ -1246,6 +1268,7 @@ export const en = {
     millenniumSite: 'Open Millennium website',
     installDeckyLoader: 'Install Decky Loader',
     installDeckyPlugin: 'Install Decky plugin',
+    updateDeckyLoader: 'Update Decky Loader',
     updateDeckyPlugin: 'Update Decky plugin',
     deckyInfo: 'What is Decky Loader?',
     openSettings: 'Open settings',
@@ -1695,6 +1718,8 @@ export const en = {
     notInstalled: 'Ukrainian patch is not installed',
     failed: 'Uninstallation failed: {{error}}',
     removeComponentsFailed: 'Could not remove components: {{error}}',
+    filesInUse:
+      'Could not delete {{files}}: the files are in use. Close the game and try again.',
   },
   updateNotice: {
     downloaded: 'The update is downloaded and ready to install',

@@ -4,11 +4,11 @@
  * Artwork slots in `userdata/{userId}/config/grid/`, mapped empirically against
  * build 1785799196 (the client doesn't export the enum):
  *
+ *   0 → `{appId}p`     ← thumbnail_path, the 600x900 vertical capsule
  *   1 → `{appId}_hero` ← banner_path   2 → `{appId}_logo` ← logo_path
  *   3 → `{appId}`      ← capsule_path, landscape 616x353 despite the name
  *
- * Slot 0 (`{appId}p`, the 600x900 vertical capsule) has no source, so we leave
- * it alone. Steam probes a hardcoded `["jpg","png"]`, so WebP is stored but
+ * Steam probes a hardcoded `["jpg","png"]`, so WebP is stored but
  * never rendered — ours are transcoded, and a pre-existing `.jpg` is moved
  * aside rather than copied, or it would beat the `.png` we write.
  */
@@ -37,12 +37,13 @@ const STEAM_EXTENSIONS: SteamImageExtension[] = ['jpg', 'png'];
 
 /** The three slots we have artwork for. `header` has no filename suffix. */
 export const ARTWORK_SLOTS = [
-  { key: 'header', assetType: 3, suffix: '' },
+  { key: 'portrait', assetType: 0, suffix: 'p' },
   { key: 'hero', assetType: 1, suffix: '_hero' },
   { key: 'logo', assetType: 2, suffix: '_logo' },
+  { key: 'header', assetType: 3, suffix: '' },
 ] as const;
 
-const [HEADER_SLOT, HERO_SLOT, LOGO_SLOT] = ARTWORK_SLOTS;
+const [PORTRAIT_SLOT, HERO_SLOT, LOGO_SLOT, HEADER_SLOT] = ARTWORK_SLOTS;
 
 type ArtworkSlot = (typeof ARTWORK_SLOTS)[number];
 type ArtworkSlotKey = ArtworkSlot['key'];
@@ -50,6 +51,7 @@ type ArtworkSlotKey = ArtworkSlot['key'];
 interface SteamArtworkParams {
   appId: number;
   capsulePath: string | null;
+  thumbnailPath: string | null;
   bannerPath: string | null;
   logoPath: string | null;
   updatedAt?: string | null;
@@ -420,8 +422,8 @@ export async function applyArtworkSlot(
 // ---------------------------------------------------------------------------
 
 /**
- * Install header / hero / logo. Best-effort: a slot that can't be downloaded or
- * decoded is skipped, and the rest still land.
+ * Install header / hero / logo / vertical capsule. Best-effort: a slot that fails
+ * to download or decode is skipped, and the rest still land.
  */
 export async function applySteamArtwork(
   params: SteamArtworkParams,
@@ -431,6 +433,7 @@ export async function applySteamArtwork(
     [HEADER_SLOT, params.capsulePath],
     [HERO_SLOT, params.bannerPath],
     [LOGO_SLOT, params.logoPath],
+    [PORTRAIT_SLOT, params.thumbnailPath],
   ];
   const available = sources.filter((entry): entry is [ArtworkSlot, string] =>
     Boolean(entry[1])

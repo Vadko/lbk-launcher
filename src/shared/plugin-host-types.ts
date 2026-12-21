@@ -3,6 +3,7 @@ export type AchievementsDelivery =
   | 'plugin-next-start'
   | 'needs-millennium'
   | 'needs-decky-plugin'
+  | 'needs-decky-update'
   | 'needs-decky'
   | 'unavailable'
   | 'disabled';
@@ -28,6 +29,7 @@ type AchievementsBadgeState =
   | 'after-restart'
   | 'needs-millennium'
   | 'needs-decky-plugin'
+  | 'needs-decky-update'
   | 'needs-decky'
   | 'unsupported'
   | 'setting-off';
@@ -57,6 +59,8 @@ export interface PluginHostState {
   decky: null | {
     installed: boolean;
     running: boolean;
+    // Too old for this Steam client: it runs, but loads no plugin.
+    loaderOutdated: boolean;
     plugin: {
       installed: boolean;
       version: string | null;
@@ -65,7 +69,7 @@ export interface PluginHostState {
       outdated: boolean;
     };
   };
-  // Set only where Decky is the host and missing: LBK can launch Decky's own installer.
+  // Set only where Decky is the host and missing, down or outdated: LBK can launch Decky's own installer.
   deckyLoader: null | {
     installing: boolean;
     blockedBy: 'game-mode' | null;
@@ -150,7 +154,9 @@ export type DeckyLoaderInstallResult =
         | 'download-failed'
         | 'checksum-mismatch'
         | 'not-installed'
-        | 'not-running';
+        | 'not-running'
+        // The installer closed and the old Decky Loader is still there.
+        | 'not-updated';
       error?: string;
     };
 

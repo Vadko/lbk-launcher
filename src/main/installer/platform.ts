@@ -11,7 +11,12 @@ import { forCurrentOS, getPlatform, isLinux, isWindows } from '../utils/platform
 import { isCmdSafePath } from '../utils/shell-safety';
 import { winePrefixRefOf } from '../wine/prefixes';
 import { readInstallationInfo, saveInstallationInfo } from './cache';
-import { WINDOWS_INSTALLER_EXTENSIONS } from './executable';
+import {
+  installDirArgs,
+  isWindowsBatchFile,
+  WINDOWS_INSTALLER_EXTENSIONS,
+} from './executable';
+import { gamePrefixEnv } from './game-prefix';
 import { followInstallerOutput } from './installer-progress';
 import { runProton } from './proton';
 import { checkNewUninstallRegistryKeys, listUninstallKeys } from './uninstall-registry';
@@ -107,11 +112,6 @@ export function isWindowsInstallerFile(fileName: string): boolean {
   return WINDOWS_INSTALLER_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
 }
 
-/** Only `.bat`/`.cmd` need a shell; everything else spawns directly. */
-function isWindowsBatchFile(installerPath: string): boolean {
-  return /\.(bat|cmd)$/i.test(installerPath);
-}
-
 /**
  * Spawn an installer on Windows. A `.bat` cannot be spawned without `cmd.exe`,
  * so its path is interpolated into a command string — vetted first, since it is
@@ -205,21 +205,18 @@ export async function runInstaller(
 
       onStatus?.({ message: t('installPlatform.protonSetup'), phase: 'install' });
 
-      const args = [
-        `/installpath=${installPath}`,
-        `/DIR=${installPath}`,
-        `/INSTALLDIR=${installPath}`,
-      ];
-
       const exitCode = await runProton({
         protonPath,
         filePath: installerPath,
-        args,
+        args: installDirArgs(installerPath, installPath),
       });
       if (exitCode !== null) {
         console.log(`[Installer] Installer exited with code: ${exitCode}`);
         if (exitCode === 1) {
           throw new Error(t('installPlatform.notCompleted'));
+        }
+        if (exitCode !== 0) {
+          throw new Error(t('installPlatform.exitCode', { code: exitCode }));
         }
       }
     } else if (platform === 'linux' || platform === 'macos') {
@@ -235,6 +232,13 @@ export async function runInstaller(
       console.log(`[Installer] Executing native installer: ${installerPath}`);
       onStatus?.({ message: t('installPlatform.launching'), phase: 'install' });
 
+      const prefixEnv = isLinux() ? await gamePrefixEnv(installerPath) : {};
+      if (prefixEnv.WINEPREFIX) {
+        console.log(
+          `[Installer] Game's Proton prefix for the script: ${prefixEnv.WINEPREFIX}`
+        );
+      }
+
       await new Promise<void>((resolve, reject) => {
         const isAppImage = installerPath.toLowerCase().endsWith('.appimage');
         // On Linux: drop Steam's 32-bit LD_PRELOAD (breaks 64-bit Electron
@@ -244,7 +248,7 @@ export async function runInstaller(
         // root (Flatpak, AppImage-extracted /tmp on Steam Deck). All env vars
         // propagate to wrapper scripts (.sh/.run/.bin) that nest AppImages.
         const env: NodeJS.ProcessEnv = isLinux()
-          ? { ...getCleanEnv(), ELECTRON_DISABLE_SANDBOX: '1' }
+          ? { ...getCleanEnv(), ...prefixEnv, ELECTRON_DISABLE_SANDBOX: '1' }
           : { ...process.env };
         if (isAppImage) {
           env.APPIMAGE_EXTRACT_AND_RUN = '1';

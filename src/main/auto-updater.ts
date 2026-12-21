@@ -1,5 +1,8 @@
+import { rm } from 'node:fs/promises';
+import { join } from 'node:path';
 import { app, ipcMain } from 'electron';
-import { autoUpdater } from 'electron-updater';
+import { autoUpdater, type UpdateCheckResult } from 'electron-updater';
+import { getAppCacheDir } from 'electron-updater/out/AppAdapter';
 import { checkForPortableUpdates, stopPortableUpdateCheck } from './portable-updater';
 import { isPortable } from './utils/platform';
 import { getMainWindow } from './window';
@@ -48,6 +51,22 @@ function handleUpdateError(error: unknown): void {
   console.error('[AutoUpdater] Check failed:', error);
 }
 
+// electron-updater keeps the installed download in pending/ for good; differential updates read only the copy one level up
+async function removeInstalledUpdate(check: UpdateCheckResult | null): Promise<void> {
+  if (check?.isUpdateAvailable !== false) {
+    return;
+  }
+  const pending = join(getAppCacheDir(), `${app.getName()}-updater`, 'pending');
+  await rm(pending, {
+    recursive: true,
+    force: true,
+    maxRetries: 3,
+    retryDelay: 1000,
+  }).catch((error) => {
+    console.warn('[AutoUpdater] Could not remove the installed update:', error);
+  });
+}
+
 export function checkForUpdates(): void {
   if (isPortable()) {
     checkForPortableUpdates();
@@ -55,8 +74,15 @@ export function checkForUpdates(): void {
   }
 
   if (app.isPackaged) {
-    // Initial check after 3 seconds
-    setTimeout(() => autoUpdater.checkForUpdates().catch(handleUpdateError), 3000);
+    // Only this first check may clean up: later ones could delete an update waiting for the quit
+    setTimeout(
+      () =>
+        autoUpdater
+          .checkForUpdates()
+          .then(removeInstalledUpdate)
+          .catch(handleUpdateError),
+      3000
+    );
 
     // Check every 30 minutes
     updateCheckInterval = setInterval(

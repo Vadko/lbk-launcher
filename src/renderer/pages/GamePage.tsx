@@ -12,6 +12,7 @@ import {
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
+import type { AdEventType } from '@/main/ad-events';
 import type { BannerData } from '@/main/db/banners-api';
 import { t } from '@/shared/i18n/i18n';
 import type { BannerType } from '@/shared/types.ts';
@@ -40,6 +41,7 @@ import { Button } from '../components/ui/Button';
 import { MarkdownText } from '../components/ui/MarkdownText';
 import { SubscribeButton } from '../components/ui/SubscribeButton';
 import { TeamSubscribeButton } from '../components/ui/TeamSubscribeButton';
+import { Tooltip } from '../components/ui/Tooltip';
 import { WorkshopInstallButton } from '../components/ui/WorkshopInstallButton';
 import { isSpecialTranslator } from '../constants/specialTranslators';
 import { type ActionPhase, useActionPhase } from '../hooks/useActionPhase';
@@ -76,8 +78,6 @@ const EMPTY_BANNER_INFO: BannerInfo = {
   placementType: null,
 };
 
-// Short on purpose: the server caps banner impressions per machine_id, so a later visit asks again
-const BANNER_GC_TIME = 5 * 60 * 1000;
 const RECOMMENDED_LIMIT = 9;
 
 /**
@@ -236,14 +236,19 @@ export function GamePage() {
     : ['info', 'recommended', 'reviews'];
   const activeTab = gameTabs.includes(tab) ? tab : 'info';
 
-  const { data: banners, isError: bannersFailed } = useQuery({
+  const {
+    data: banners,
+    isError: bannersFailed,
+    isPlaceholderData: isPreviousBanner,
+  } = useQuery({
     queryKey: ['game-banners', selectedGameId, selectedGameSlug],
     queryFn:
       selectedGameId && selectedGameSlug !== undefined
         ? () => window.electronAPI.fetchBannersForGame(selectedGameId, selectedGameSlug)
         : skipToken,
     staleTime: Infinity,
-    gcTime: BANNER_GC_TIME,
+    // Every visit asks again: each answer is one serve with its own events, and a filled one counts toward the daily cap
+    gcTime: 0,
     placeholderData: keepPreviousData,
   });
 
@@ -261,7 +266,17 @@ export function GamePage() {
             null,
         };
 
-  // Record banner impression: Mixpanel + Supabase together
+  const bannerViewKey = isPreviousBanner
+    ? null
+    : (banners?.serveId ?? selectedGameId ?? null);
+
+  const recordAdEvent = (type: AdEventType) => {
+    if (banners?.banner && banners.serveId) {
+      void window.electronAPI.recordAdEvent(banners.serveId, type);
+    }
+  };
+
+  // Mixpanel and the campaign's counter in the admin's list, which older launchers feed too
   const trackBannerImpression = (action: 'view' | 'click') => {
     const banner = bannerInfo?.data;
     const content = banner?.id ? 'ads' : bannerInfo?.isKuli ? 'kuli' : 'support';
@@ -278,10 +293,15 @@ export function GamePage() {
     if (banner?.id) {
       window.electronAPI?.recordBannerImpression?.(banner.id, action);
     }
+    recordAdEvent(action);
   };
 
   const handleBannerView = () => {
     trackBannerImpression('view');
+  };
+
+  const handleBannerViewable = () => {
+    recordAdEvent('viewable');
   };
 
   const handleBannerClick = () => {
@@ -356,7 +376,7 @@ export function GamePage() {
       // Don't abort if paused or already waiting — download is already stopped
       if (selectedGame && isInstalling && !isPaused && !isWaitingForNetwork) {
         console.log('[GamePage] Aborting download due to connection loss');
-        await window.electronAPI?.abortDownload('NETWORK_LOST');
+        await window.electronAPI?.abortDownload(selectedGame.id, 'NETWORK_LOST');
       }
     };
 
@@ -423,6 +443,10 @@ export function GamePage() {
 
   const installButtonPhase: ActionPhase =
     isInstalling && !isPaused ? 'pending' : installPhase;
+  const installHint =
+    isTechImprovement && isOnline && !isTombstoned
+      ? t('installButton.techImprovementHint')
+      : null;
   const installVariant =
     isGameInstalledOnSystem && isTranslationInstalled ? 'secondary' : 'primary';
 
@@ -555,38 +579,40 @@ export function GamePage() {
                   />
                 )}
                 {!isWorkshop && (
-                  <Button
-                    variant={installVariant}
-                    width="narrow"
-                    icon={
-                      <AppActionIcon
-                        phase={installButtonPhase}
-                        icon={isUpdateAvailable ? RefreshCw : Download}
-                        size={20}
-                        inheritColor={installVariant === 'primary'}
-                      />
-                    }
-                    onClick={() => void handleInstall()}
-                    aria-busy={installButtonPhase === 'pending'}
-                    disabled={
-                      isInstalling ||
-                      isUninstalling ||
-                      !isInstallable ||
-                      !isOnline ||
-                      isTombstoned
-                    }
-                    title={
-                      isTombstoned
-                        ? t('gameActions.removedFromCatalog')
-                        : !isOnline
-                          ? t('gameActions.offline')
-                          : undefined
-                    }
-                    data-gamepad-primary-action
-                    data-gamepad-action
-                  >
-                    {getInstallButtonText()}
-                  </Button>
+                  <Tooltip content={installHint} align="right" multiline>
+                    <Button
+                      variant={installVariant}
+                      width="narrow"
+                      icon={
+                        <AppActionIcon
+                          phase={installButtonPhase}
+                          icon={isUpdateAvailable ? RefreshCw : Download}
+                          size={20}
+                          inheritColor={installVariant === 'primary'}
+                        />
+                      }
+                      onClick={() => void handleInstall()}
+                      aria-busy={installButtonPhase === 'pending'}
+                      disabled={
+                        isInstalling ||
+                        isUninstalling ||
+                        !isInstallable ||
+                        !isOnline ||
+                        isTombstoned
+                      }
+                      title={
+                        isTombstoned
+                          ? t('gameActions.removedFromCatalog')
+                          : !isOnline
+                            ? t('gameActions.offline')
+                            : undefined
+                      }
+                      data-gamepad-primary-action
+                      data-gamepad-action
+                    >
+                      {getInstallButtonText()}
+                    </Button>
+                  </Tooltip>
                 )}
                 {!isWorkshop &&
                   installationInfo?.installerPath &&
@@ -779,10 +805,10 @@ export function GamePage() {
                 <Placement
                   banner={bannerInfo.data}
                   placementType="narrow"
-                  gameId={selectedGame.id}
-                  gameName={selectedGame.name}
+                  viewKey={bannerViewKey}
                   isKuli={bannerInfo.isKuli}
                   onView={handleBannerView}
+                  onViewable={handleBannerViewable}
                   onClick={handleBannerClick}
                   className="placement-long"
                 />
@@ -810,10 +836,13 @@ export function GamePage() {
                 <Placement
                   banner={bannerInfo.data}
                   placementType="small_square"
-                  gameId={selectedGame.id}
-                  gameName={selectedGame.name}
+                  // Always mounted, and still laid out while it collapses for a narrow banner
+                  viewKey={
+                    bannerInfo.placementType === 'small_square' ? bannerViewKey : null
+                  }
                   supportUrl={selectedGame.support_url || undefined}
                   onView={handleBannerView}
+                  onViewable={handleBannerViewable}
                   onClick={handleBannerClick}
                   className="placement h-full"
                 />

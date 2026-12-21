@@ -40,6 +40,10 @@ function deckyEntries(host: PluginHostState): PluginHostEntries {
         ? [offerAction('installDeckyLoader'), offerAction('deckyInfo')]
         : [offerAction('deckyInfo')],
     }))
+    .with({ kind: 'loader-outdated' }, () => ({
+      lines: [{ key: 'loader-outdated', text: t('pluginEntries.deckyLoaderOutdated') }],
+      actions: [offerAction('updateDeckyLoader')],
+    }))
     .with({ kind: 'plugin-disabled' }, () => ({
       lines: [{ key: 'disabled', text: t('pluginEntries.deckyPluginDisabled') }],
       actions: [],

@@ -116,3 +116,10 @@ Var pid
     !insertmacro _CHECK_APP_RUNNING
   ${endIf}
 !macroend
+
+; The uninstaller also runs inside every update, which needs installer.exe here for the differential download.
+!macro customUnInstall
+  ${ifNot} ${isUpdated}
+    RMDir /r "$LOCALAPPDATA\lbk-launcher-updater"
+  ${endIf}
+!macroend

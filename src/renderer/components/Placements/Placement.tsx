@@ -1,63 +1,50 @@
 import kuli from '@resources/kuli.png';
 import team from '@resources/team.svg';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Trans } from 'react-i18next';
 import type { BannerData } from '@/main/db/banners-api';
 import { t } from '@/shared/i18n/i18n';
 import type { BannerType } from '@/shared/types';
+import { useBannerView } from '../../hooks/useBannerView';
 import { Button } from '../ui/Button';
+import { AdBadge } from './AdBadge';
 
 interface PlacementProps {
   banner: BannerData | null;
   placementType: BannerType;
-  gameId: string;
-  gameName: string;
+  viewKey: string | null;
   isKuli?: boolean;
   supportUrl?: string;
-  onView?: () => void;
-  onClick?: () => void;
+  onView: () => void;
+  onViewable: () => void;
+  onClick: () => void;
   className?: string;
 }
 
 export function Placement({
   banner,
   placementType,
-  gameId,
-  gameName,
+  viewKey,
   isKuli = false,
   supportUrl,
   onView,
+  onViewable,
   onClick,
   className = '',
 }: PlacementProps) {
   const elementRef = useRef<HTMLDivElement>(null);
-  const hasTrackedView = useRef(false);
   const isNarrowType = placementType === 'narrow';
 
-  // Record view when element appears in viewport
-  useEffect(() => {
-    const element = elementRef.current;
-    if (!element || hasTrackedView.current) {
-      return;
-    }
+  const [loadedImage, setLoadedImage] = useState<string | null>(null);
+  // Until its image loads, the card is two pixels high and would count as seen
+  const isLoading = !!banner?.image_path && banner.image_path !== loadedImage;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasTrackedView.current) {
-          hasTrackedView.current = true;
-          onView?.();
-        }
-      },
-      { threshold: 0.5 }
-    );
-
-    observer.observe(element);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [banner, gameId, gameName, onView, placementType, isKuli]);
+  useBannerView(elementRef, {
+    viewKey: isLoading ? null : viewKey,
+    onView,
+    onViewable,
+  });
 
   const staticBanner = () => (
     <>
@@ -91,7 +78,7 @@ export function Placement({
   }
 
   const handleClick = () => {
-    onClick?.();
+    onClick();
 
     let link: string;
     if (banner?.link && banner?.image_path) {
@@ -110,7 +97,7 @@ export function Placement({
   return (
     <div
       ref={elementRef}
-      className={`glass-card glass-card-gold cursor-pointer flex items-center justify-between overflow-hidden gap-3 ${isNarrowType ? 'max-h-[90px]' : ''} ${banner ? 'p-0!' : ''} ${className}`}
+      className={`relative glass-card glass-card-gold cursor-pointer flex items-center justify-between overflow-hidden gap-3 ${isNarrowType ? 'max-h-[90px]' : ''} ${banner ? 'p-0!' : ''} ${className}`}
       onClick={handleClick}
       role="button"
       data-gamepad-action="true"
@@ -136,6 +123,7 @@ export function Placement({
               src={banner.image_path}
               className={`w-full h-full object-cover object-top ${!isNarrowType ? 'mx-auto' : ''}`}
               loading="lazy"
+              onLoad={() => setLoadedImage(banner.image_path)}
               alt="Banner"
             />
           ) : (
@@ -143,6 +131,7 @@ export function Placement({
           )}
         </motion.div>
       </AnimatePresence>
+      {banner?.image_path && <AdBadge />}
     </div>
   );
 }

@@ -44,7 +44,6 @@ const electronAPI: ElectronAPI = {
   respondRunInstaller: send('installer:run-decision'),
   abortDownload: invoke('abort-download'),
   pauseDownload: invoke('pause-download'),
-  resumeDownload: invoke('resume-download'),
   getPausedDownload: invoke('get-paused-download'),
   cancelPausedDownload: invoke('cancel-paused-download'),
   checkInstallation: invoke('check-installation'),
@@ -121,6 +120,7 @@ const electronAPI: ElectronAPI = {
   fetchBannersForGame: invoke('fetch-banners-for-game'),
   recordPromoBannerImpression: invoke('record-promo-banner-impression'),
   recordBannerImpression: invoke('record-banner-impression'),
+  recordAdEvent: invoke('record-ad-event'),
 };
 
 contextBridge.exposeInMainWorld('electronAPI', electronAPI);

@@ -10,6 +10,7 @@ export const be = {
     'after-restart': 'З’явяцца пасля перазапуску Steam',
     'needs-millennium': 'Патрэбны Millennium',
     'needs-decky-plugin': 'Патрэбны LBK Bridge для Decky Loader',
+    'needs-decky-update': 'Трэба абнавіць Decky Loader',
     'needs-decky': 'Патрэбны Decky Loader',
   },
   achievementsNote: {
@@ -19,6 +20,8 @@ export const be = {
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Каб бачыць іх у бібліятэцы, апавяшчэннях і аверлэі Steam, усталюйце плагін «LBK Bridge» для Decky Loader. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
     deckyPluginDisabled:
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Іх паказвае плагін «LBK Bridge», але ён выключаны ў Decky Loader — уключыце яго ў наладах Decky. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
+    needsDeckyUpdate:
+      'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. Іх паказвае плагін «LBK Bridge» для Decky Loader, але ўсталяваная версія Decky Loader не працуе з новым Steam. Абнавіце Decky Loader, каб бачыць пераклад дасягненняў.',
     needsDecky:
       'Steam не чытае перакладзеныя назвы дасягненняў са звычайных файлаў гульні. На Steam Deck іх паказвае плагін «LBK Bridge», якому патрэбны Decky Loader. Дасягненні ў інтэрфейсе самой гульні могуць застацца на мове распрацоўшчыка.',
     settingOff:
@@ -53,10 +56,8 @@ export const be = {
     archiveNotFound: 'Архіў {{type}} не знойдзены',
     fetchingUrl: 'Атрыманне спасылкі для спампоўвання...',
     urlFailed: 'Не ўдалося атрымаць спасылку: {{error}}',
-    refreshingUrl: 'Абнаўленне спасылкі для спампоўвання...',
     verifying: 'Праверка цэласнасці файла...',
     corrupted: 'Файл пашкоджаны. Паспрабуйце спампаваць яшчэ раз.',
-    completed: 'Спампоўванне завершанае!',
   },
   authorSubscription: {
     title: 'Сачыць за аўтарамі',
@@ -161,10 +162,18 @@ export const be = {
       'Звярніце ўвагу: пасля буйных абнаўленняў SteamOS Decky Loader часам трэба ўсталёўваць паўторна.',
     repair:
       'Decky Loader усталяваны, але не працуе — падобна, папярэдняе ўсталяванне не завяршылася. Лаўнчар можа яшчэ раз запусціць афіцыйны ўсталёўшчык Decky Loader.',
+    update:
+      'Усталяваная версія Decky Loader не працуе з новым Steam: меню Decky і ўсе яго плагіны, у тым ліку «LBK Bridge», не запускаюцца. Каб яны запрацавалі, абнавіце Decky Loader.',
+    updateInstaller:
+      'Лаўнчар спампуе з GitHub афіцыйны ўсталёўшчык Decky Loader і запусціць яго. Пароль адміністратара (sudo) вы ўвядзяце ў акне ўсталёўшчыка — LBK Launcher не мае да яго доступу. Потым пакіньце выбраным «update to latest release». Не выбірайце «uninstall» і «wipe»: яны выдаляюць Decky Loader.',
     gameMode:
       'Усталёўшчык Decky Loader працуе толькі ў рэжыме працоўнага стала (Desktop Mode). Перайдзіце ў яго праз меню сілкавання Steam, адкрыйце LBK Launcher і зноў націсніце «Усталяваць Decky Loader».',
+    gameModeUpdate:
+      'Усталёўшчык Decky Loader працуе толькі ў рэжыме працоўнага стала (Desktop Mode). Перайдзіце ў яго праз меню сілкавання Steam, адкрыйце LBK Launcher і зноў націсніце «Абнавіць Decky Loader».',
     installing:
       'Усталёўшчык Decky Loader адкрыты. У акне «Decky Installer» увядзіце пароль адміністратара і выберыце канал «Release». Калі акна не відаць, знайдзіце яго на панэлі задач.',
+    installingOver:
+      'Усталёўшчык Decky Loader адкрыты. У акне «Decky Installer» увядзіце пароль адміністратара і пакіньце выбраным «update to latest release». Калі акна не відаць, знайдзіце яго на панэлі задач.',
     failure: {
       'download-failed':
         'Не ўдалося спампаваць усталёўшчык Decky Loader. Праверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.',
@@ -174,11 +183,14 @@ export const be = {
         'На гэтай сістэме лаўнчар не можа ўсталяваць Decky Loader. Усталюйце яго паводле інструкцыі на сайце Decky Loader.',
       'not-running':
         'Decky Loader усталяваны, але не запусціўся. Паспрабуйце яшчэ раз — усталёўшчык пераўсталюе яго.',
+      'not-updated':
+        'Decky Loader не абноўлены. Калі акно ўсталёўшчыка закрытае або пароль не падышоў, паспрабуйце яшчэ раз.',
       'not-installed':
         'Decky Loader не ўсталяваны. Калі акно ўсталёўшчыка закрытае або пароль не падышоў, паспрабуйце яшчэ раз.',
     },
     whatIs: 'Што такое Decky Loader',
     repairAction: 'Аднавіць Decky Loader',
+    updateAction: 'Абнавіць Decky Loader',
     installAction: 'Усталяваць Decky Loader',
   },
   deckyPlugin: {
@@ -221,7 +233,6 @@ export const be = {
       'Не ўдалося спампаваць файл пасля {{maxRetries}} спроб.\n\nАпошняя памылка: {{error}}\n\nПраверце падключэнне да інтэрнэту і паспрабуйце яшчэ раз.',
     rangeUnsupported:
       'Сервер не падтрымлівае працяг спампоўвання. Яно пачнецца спачатку…',
-    fileChanged: 'Файл на серверы змяніўся. Трэба пачаць спампоўванне спачатку.',
     timeout: 'Час чакання скончыўся. Праверце падключэнне да інтэрнэту.',
     failed: 'Памылка спампоўвання',
     httpError: 'Памылка спампоўвання: HTTP {{statusCode}} {{statusMessage}}',
@@ -716,6 +727,8 @@ export const be = {
     offline: 'Няма інтэрнэту',
     planned: 'Запланаваны',
     techImprovement: 'Тэхнічныя паляпшэнні',
+    techImprovementHint:
+      'Лакалізацыю дапрацоўваюць — часцей за ўсё для таго, каб яна працавала з новай версіяй гульні. Пакуль ідзе праца, усталяваць яе нельга.',
     reload: 'Спампаваць нанова (v{{version}})',
     update: 'Абнавіць да v{{version}}',
     install: 'Усталяваць украінізатар',
@@ -745,9 +758,11 @@ export const be = {
       'Для эмулятараў трэба ўручную пазначыць папку з гульнёй.\n\nВыбраць папку з гульнёй?',
   },
   installFailure: {
+    filesInUse:
+      'Не ўдалося замяніць файлы гульні: здаецца, іх выкарыстоўвае іншая праграма.\n\nЗакрыйце гульню і паспрабуйце яшчэ раз.',
     network: 'Не ўдалося падключыцца да сервера.\n\nПраверце падключэнне да інтэрнэту.',
     permission:
-      'Недастаткова правоў для ўсталявання.\n\nЗапусціце праграму ад імя адміністратара.',
+      "Няма дазволу на запіс у тэчку гульні.\n\nЗапусціце праграму ад імя адміністратара або папрасіце таго, хто кіруе гэтым камп'ютарам, даць доступ да тэчкі.",
     diskSpace: 'Недастаткова месца на дыску.\n\nВызваліце месца і паспрабуйце зноў.',
     notFound: 'Файл або папка не знойдзеныя.\n\nПераканайцеся, што гульня ўсталяваная.',
     unknown: 'Невядомая памылка ўсталявання.\n\nПаспрабуйце яшчэ раз.',
@@ -763,7 +778,6 @@ export const be = {
     pickFolderTitle: 'Выберыце папку з гульнёй',
     pickFolderButton: 'Выбраць',
     noActiveDownload: 'Няма актыўнага спампоўвання для прыпынення',
-    noPausedDownload: 'Няма прыпыненага спампоўвання',
   },
   installNetwork: {
     interruptedTitle: 'Злучэнне перарванае',
@@ -901,6 +915,8 @@ export const be = {
       'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, усталюйце плагін «LBK Bridge» для Decky Loader.',
     deckyPluginDisabled:
       'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, уключыце плагін «LBK Bridge» у наладах Decky Loader.',
+    needsDeckyUpdate:
+      'Пераклад дасягненняў захаваны. Каб бачыць яго ў Steam, абнавіце Decky Loader: усталяваная версія не працуе з новым Steam.',
     needsDecky:
       'Пераклад дасягненняў захаваны. На Steam Deck яго паказвае плагін «LBK Bridge» для Decky Loader — лаўнчар можа ўсталяваць Decky Loader сам.',
     unavailable:
@@ -927,6 +943,9 @@ export const be = {
     noGamesTitle: 'Не можам знайсці вашы гульні',
     noGamesText:
       'На жаль, мы не знайшлі ўсталяваных гульняў, для якіх ёсць пераклады.<br/>Пераканайцеся, што маеце хаця б адну гульню з нашага каталога ў Steam, GOG, Epic Games Store, Ubisoft Connect, EA App або Battle.net. Таксама можна адкрыць меню фільтраў і паглядзець гульні, якія яшчэ не ўсталяваныя.',
+  },
+  adPlacement: {
+    label: 'Рэклама',
   },
   kuliPlacement: {
     supported: 'Пераклад даступны пры падтрымцы KULI',
@@ -967,7 +986,7 @@ export const be = {
       'steam-rt64':
         'Millennium не працуе з 64-бітнай бэта-версіяй кліента Steam. Выйдзіце з бэта-праграмы ў наладах Steam («Сумяшчальнасць»/«Бэта-версіі»).',
       'missing-libssl32':
-        'Не хапае 32-бітнай бібліятэкі OpenSSL 3 (пакет libssl3:i386 або lib32-openssl). Усталюйце яе і паспрабуйце яшчэ раз.',
+        'Не хапае 32-бітнай бібліятэкі OpenSSL 3 (libssl.so.3). Усталюйце пакет: Ubuntu і Debian — libssl3t64:i386 (на старэйшых libssl3:i386), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (з Fedora 45 openssl-libs — гэта ўжо OpenSSL 4, ён не падыходзіць). Потым паспрабуйце яшчэ раз.',
       'steam-home-link':
         'Не знойдзена ~/.steam/steam, які ўказвае на папку Steam. Запусціце Steam адзін раз і паспрабуйце яшчэ раз.',
       nixos:
@@ -1231,6 +1250,8 @@ export const be = {
       'Пераклад дасягненняў у Steam паказвае плагін «LBK Bridge» для Decky Loader. Спачатку ўсталюйце Decky Loader.',
     deckyPlugin:
       'Плагін «LBK Bridge» для Decky Loader паказвае ў Steam перакладзеныя дасягненні.',
+    deckyLoaderOutdated:
+      'Усталяваная версія Decky Loader не працуе з новым Steam, таму яго плагіны не запускаюцца. Абнавіце Decky Loader.',
     deckyOutdated: 'Даступнае абнаўленне плагіна «LBK Bridge» для Decky Loader.',
     pending: {
       activate: 'Millennium усталюецца, як толькі вы закрыеце Steam.',
@@ -1250,6 +1271,7 @@ export const be = {
     millenniumSite: 'Адкрыць сайт Millennium',
     installDeckyLoader: 'Усталяваць Decky Loader',
     installDeckyPlugin: 'Усталяваць плагін для Decky Loader',
+    updateDeckyLoader: 'Абнавіць Decky Loader',
     updateDeckyPlugin: 'Абнавіць плагін для Decky Loader',
     deckyInfo: 'Што такое Decky Loader',
     openSettings: 'Адкрыць налады',
@@ -1963,6 +1985,8 @@ export const be = {
     notInstalled: 'Украінізатар не ўсталяваны',
     failed: 'Памылка выдалення: {{error}}',
     removeComponentsFailed: 'Памылка выдалення кампанентаў: {{error}}',
+    filesInUse:
+      'Не ўдалося выдаліць {{files}}: файлы занятыя. Закрыйце гульню і паспрабуйце яшчэ раз.',
   },
   updateNotice: {
     downloaded: 'Абнаўленне спампаванае і гатовае да ўсталявання',

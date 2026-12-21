@@ -22,6 +22,8 @@ export interface DeckyInfo {
   installed: boolean;
   homebrewDir: string;
   running: boolean;
+  // As its installer or updater recorded it, e.g. `v4.0.0`.
+  loaderVersion: string | null;
   plugin: {
     installed: boolean;
     dir: string | null;
@@ -146,7 +148,12 @@ export function detectDeckyPluginSync(): Omit<DeckyInfo, 'installed' | 'running'
     return null;
   }
   const homebrewDir = homebrewDirFor(os.homedir());
-  return { homebrewDir, plugin: findInstalledPlugin(homebrewDir) };
+  const version = readTextOrNull(path.join(homebrewDir, 'services', '.loader.version'));
+  return {
+    homebrewDir,
+    loaderVersion: version?.trim() || null,
+    plugin: findInstalledPlugin(homebrewDir),
+  };
 }
 
 // Boxed because the cache cannot hold null; concurrent callers share one loader probe.

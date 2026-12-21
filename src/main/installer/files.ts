@@ -87,9 +87,29 @@ export async function copyDirectory(source: string, destination: string): Promis
     throw new Error(
       t('installFailure.copyFailed', {
         error: error instanceof Error ? error.message : 'Unknown error',
-      })
+      }),
+      { cause: error }
     );
   }
+}
+
+// What a paused or cut-off download of this game already holds in the temp folder
+export async function partialDownloadBytes(
+  downloadDir: string,
+  gameId: string
+): Promise<number> {
+  const names = await readdir(downloadDir).catch((): string[] => []);
+  const sizes = await Promise.all(
+    names
+      .filter((name) => name.startsWith(`${gameId}_`) && name.endsWith('.part'))
+      .map((name) =>
+        fs.promises.stat(path.join(downloadDir, name)).then(
+          (stat) => stat.size,
+          () => 0
+        )
+      )
+  );
+  return sizes.reduce((sum, size) => sum + size, 0);
 }
 
 /**

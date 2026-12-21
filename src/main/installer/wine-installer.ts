@@ -5,6 +5,7 @@ import type { InstallationStatus } from '../../shared/types';
 import type { WinePrefixRef } from '../../shared/wine-types';
 import { hostToWinePath } from '../wine/dos-path';
 import { hasWineRunner, runInWine } from '../wine/run';
+import { installDirArgs } from './executable';
 
 export async function runInstallerInWine(
   wine: WinePrefixRef,
@@ -23,11 +24,11 @@ export async function runInstallerInWine(
     message: t('installPlatform.wineSetup', { bottle: wine.label }),
     phase: 'install',
   });
-  const exitCode = await runInWine(wine, installerPath, [
-    `/installpath=${installPath}`,
-    `/DIR=${installPath}`,
-    `/INSTALLDIR=${installPath}`,
-  ]);
+  const exitCode = await runInWine(
+    wine,
+    installerPath,
+    installDirArgs(installerPath, installPath)
+  );
   if (exitCode !== null && exitCode !== 0) {
     throw new Error(t('installPlatform.exitCode', { code: exitCode }));
   }
