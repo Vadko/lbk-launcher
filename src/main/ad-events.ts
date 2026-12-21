@@ -17,7 +17,7 @@ export interface AdEvent {
 const FLUSH_DELAY_MS = 3000;
 
 const pending: AdEvent[] = [];
-let rolloutArm: RolloutArm | undefined;
+const rollout: { arm?: RolloutArm } = {};
 
 export async function flushAdEvents(): Promise<void> {
   const events = pending.splice(0);
@@ -40,10 +40,10 @@ export function queueAdEvent(serveId: string, type: AdEventType): void {
 
 // The server puts this machine on one side of the ad rollout, so crashes and sessions can be compared between the sides
 export function joinRolloutArm(arm: RolloutArm): void {
-  rolloutArm = arm;
+  rollout.arm = arm;
   Sentry.setTag('ad_rollout_arm', arm);
 }
 
 export function currentRolloutArm(): RolloutArm | undefined {
-  return rolloutArm;
+  return rollout.arm;
 }
