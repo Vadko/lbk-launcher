@@ -1,19 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
+import { createTouchReader } from '../utils/createTouchReader';
 import { isValidGamepad } from '../utils/isValidGamepad';
 import { INPUT_POLL_MS, subscribeGamepad } from '../utils/subscribeGamepad';
 
-// Higher deadzone for mode switching to prevent accidental triggers from stick drift
-const MODE_SWITCH_DEADZONE = 0.8;
 const MOUSE_THROTTLE_MS = 500;
-
-const isTouched = (pad: Gamepad) =>
-  pad.buttons.some((button) => button.pressed) ||
-  pad.axes.some((axis) => Math.abs(axis) > MODE_SWITCH_DEADZONE);
 
 export function useGamepadModeSwitch(): void {
   const isGamepadMode = useGamepadModeStore((s) => s.isGamepadMode);
   const setGamepadMode = useGamepadModeStore((s) => s.setGamepadMode);
+  const lostInBackgroundRef = useRef(false);
 
   useEffect(() => {
     let lastMouseMoveAt = 0;
@@ -24,7 +20,8 @@ export function useGamepadModeSwitch(): void {
       }
       console.log('[App] Gamepad connected:', e.gamepad.id);
       // Chromium announces a pad to a background window too, on its first press in a game
-      if (document.hasFocus()) {
+      if (document.hasFocus() || lostInBackgroundRef.current) {
+        lostInBackgroundRef.current = false;
         setGamepadMode(true);
       }
     };
@@ -32,6 +29,10 @@ export function useGamepadModeSwitch(): void {
     const handleGamepadDisconnected = (e: GamepadEvent) => {
       console.log('[App] Gamepad disconnected:', e.gamepad.id);
       if (!Array.from(navigator.getGamepads()).some(isValidGamepad)) {
+        // A pad that sleeps during a game and wakes up brings the mode back
+        if (useGamepadModeStore.getState().isGamepadMode && !document.hasFocus()) {
+          lostInBackgroundRef.current = true;
+        }
         setGamepadMode(false);
       }
     };
@@ -42,6 +43,7 @@ export function useGamepadModeSwitch(): void {
         return;
       }
       lastMouseMoveAt = now;
+      lostInBackgroundRef.current = false;
       if (useGamepadModeStore.getState().isGamepadMode) {
         setGamepadMode(false);
       }
@@ -62,16 +64,10 @@ export function useGamepadModeSwitch(): void {
     if (isGamepadMode) {
       return;
     }
-    // What was held for a game when focus came back has to be let go before a press counts
-    let armed = true;
+    const isTouched = createTouchReader();
     return subscribeGamepad(
       ({ pads, resumed }) => {
-        const touched = pads.some(isTouched);
-        if (resumed || !armed) {
-          armed = !touched;
-          return;
-        }
-        if (touched) {
+        if (isTouched(pads, resumed)) {
           setGamepadMode(true);
         }
       },
