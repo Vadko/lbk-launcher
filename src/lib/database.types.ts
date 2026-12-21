@@ -3614,6 +3614,7 @@ export type Database = {
           telegram_chat_ids: number[] | null
           telegram_link_token: string | null
           telegram_notifications: boolean
+          tg_signup_message_id: number | null
           unsubscribe_token: string
           updated_at: string
           verified_user: boolean
@@ -3646,6 +3647,7 @@ export type Database = {
           telegram_chat_ids?: number[] | null
           telegram_link_token?: string | null
           telegram_notifications?: boolean
+          tg_signup_message_id?: number | null
           unsubscribe_token?: string
           updated_at?: string
           verified_user?: boolean
@@ -3677,6 +3679,7 @@ export type Database = {
           telegram_chat_ids?: number[] | null
           telegram_link_token?: string | null
           telegram_notifications?: boolean
+          tg_signup_message_id?: number | null
           unsubscribe_token?: string
           updated_at?: string
           verified_user?: boolean
