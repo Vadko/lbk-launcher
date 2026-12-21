@@ -23,7 +23,8 @@ interface Store {
   installedTranslations: Map<string, InstallationInfo>; // Metadata about installed translations
   detectedGames: Map<string, DetectedGameInfo>; // Games found on the system
   gamesWithUpdates: Set<string>; // Games with available updates
-  installedVersionsChecked: boolean;
+  // Pinned on a filter change and after the startup scan, so a live update never reorders an open list
+  updatesFirstIds: ReadonlySet<string>;
   installationProgress: Map<string, InstallationProgress>;
   isCheckingInstallation: Map<string, boolean>;
 
@@ -43,6 +44,7 @@ interface Store {
   checkInstallationStatus: (gameId: string, game: Game) => Promise<void>;
   checkInstalledVersionUpdates: (games: Game[]) => void;
   clearGameUpdate: (gameId: string) => void;
+  pinUpdatesFirst: () => void;
   setInstallationProgress: (
     gameId: string,
     progress: Partial<InstallationProgress>
@@ -80,7 +82,7 @@ export const useStore = create<Store>((set, get) => ({
   installedTranslations: new Map(),
   detectedGames: new Map(), // Not persisted
   gamesWithUpdates: new Set(),
-  installedVersionsChecked: false,
+  updatesFirstIds: new Set(),
   installationProgress: new Map(),
   isCheckingInstallation: new Map(),
 
@@ -125,7 +127,6 @@ export const useStore = create<Store>((set, get) => ({
         set({
           installedTranslations: new Map(),
           gamesWithUpdates: new Set(),
-          installedVersionsChecked: true,
         });
         return;
       }
@@ -179,7 +180,6 @@ export const useStore = create<Store>((set, get) => ({
 
       // The single check for new versions (badges + notifications) — same as for realtime
       get().checkInstalledVersionUpdates(gamesWithTranslations);
-      set({ installedVersionsChecked: true });
 
       console.log(
         `[Store] Loaded ${installedTranslationsMap.size} installed translations`
@@ -282,6 +282,8 @@ export const useStore = create<Store>((set, get) => ({
       set({ gamesWithUpdates: updatedSet });
     }
   },
+
+  pinUpdatesFirst: () => set({ updatesFirstIds: get().gamesWithUpdates }),
 
   clearGameUpdate: (gameId: string) => {
     set((state) => {
