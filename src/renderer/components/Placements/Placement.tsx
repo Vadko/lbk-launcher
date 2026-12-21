@@ -131,7 +131,7 @@ export function Placement({
           )}
         </motion.div>
       </AnimatePresence>
-      {banner?.is_paid && <AdBadge />}
+      {banner?.pricing_model && <AdBadge />}
     </div>
   );
 }
