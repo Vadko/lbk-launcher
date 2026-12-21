@@ -20,6 +20,8 @@ const WIDTH = 340;
 const HEIGHT = 70;
 const START = 0;
 const GROW_SECONDS = 5 * 60;
+// One step every 5 s: a smooth growth would make the glass panels redo their blur every frame for 5 minutes
+const GROW_STEP_SECONDS = 5;
 // Five clicks clear a full drift
 const SHOVEL = 0.2;
 const CLEARED_SECONDS = 5 * 60;
@@ -49,16 +51,23 @@ function driftPath(seed: number): string {
 
 const PATH = driftPath(8);
 
+const growSteps = (share: number) =>
+  `steps(${Math.max(1, Math.round((share * GROW_SECONDS) / GROW_STEP_SECONDS))})`;
+
 function driftAnimation({ generation, left }: Shovel): string {
   if (generation === 0) {
-    return `snow-drift-grow ${GROW_SECONDS}s linear both`;
+    return `snow-drift-grow ${GROW_SECONDS}s ${growSteps(1)} both`;
   }
   const delay = SHRINK_SECONDS + (left === 0 ? CLEARED_SECONDS : 0);
-  return `snow-drift-grow ${(1 - left) * GROW_SECONDS}s linear ${delay}s both, snow-drift-shrink ${SHRINK_SECONDS}s ease-out`;
+  return `snow-drift-grow ${(1 - left) * GROW_SECONDS}s ${growSteps(1 - left)} ${delay}s both, snow-drift-shrink ${SHRINK_SECONDS}s ease-out`;
 }
 
 // Grows in the bottom-right corner over whatever lies there; clicks on bare snow shovel it away for a while
-export function SnowDrift() {
+interface SnowDriftProps {
+  paused: boolean;
+}
+
+export function SnowDrift({ paused }: SnowDriftProps) {
   const [shovel, setShovel] = useState<Shovel>({
     generation: 0,
     was: START,
@@ -104,7 +113,7 @@ export function SnowDrift() {
         width={WIDTH}
         height={HEIGHT}
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="snow-drift pointer-events-none fixed right-0 bottom-0 z-40 drop-shadow-[0_-2px_6px_rgba(0,0,0,0.25)]"
+        className={`snow-drift pointer-events-none fixed right-0 bottom-0 z-40 drop-shadow-[0_-2px_6px_rgba(0,0,0,0.25)] ${paused ? 'festive-paused' : ''}`}
         style={
           {
             '--was': shovel.was,

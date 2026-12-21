@@ -2,6 +2,7 @@ import { BULB_COLORS } from '../../utils/festiveColors';
 
 interface GarlandProps {
   className?: string;
+  paused?: boolean;
 }
 
 const SEGMENT = 220;
@@ -51,11 +52,11 @@ const SVG_PROPS = {
   style: { marginLeft: (-SEGMENTS / 2) * SEGMENT },
 } as const;
 
-export function Garland({ className = '' }: GarlandProps) {
+export function Garland({ className = '', paused = false }: GarlandProps) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute overflow-hidden ${className}`}
+      className={`pointer-events-none absolute overflow-hidden ${paused ? 'festive-paused' : ''} ${className}`}
       style={{ height: HEIGHT }}
     >
       {/* A hook sits at the window's centre, so the wire passes above the version and the bulbs hang either side */}
