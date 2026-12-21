@@ -85,7 +85,8 @@ export const SlidingTabs = <T extends string>({
   return (
     <div
       role={isTabs ? 'tablist' : undefined}
-      className={`${style.list} ${festive ? 'relative' : ''}`}
+      // isolate keeps the snow caps under the game page's sticky bar once the list loses its backdrop-filter
+      className={`${style.list} ${festive ? 'relative isolate' : ''}`}
     >
       {festive && style.snowOn === 'list' && (
         <SnowCap

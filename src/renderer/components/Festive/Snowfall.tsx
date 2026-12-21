@@ -8,6 +8,8 @@ interface SnowfallProps {
 
 // A frame after a long stall (a hidden window, a blocked main thread) would teleport every flake
 const MAX_STEP_SECONDS = 0.1;
+// The canvas lies under every glass panel, so each frame makes them all redo their blur
+const FRAME_MS = 1000 / 30;
 
 export function Snowfall({ light }: SnowfallProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -25,6 +27,7 @@ export function Snowfall({ light }: SnowfallProps) {
     let ratio = 1;
     let frame = 0;
     let last = 0;
+    const wait = { timer: 0 };
 
     const resize = () => {
       width = canvas.clientWidth;
@@ -62,18 +65,26 @@ export function Snowfall({ light }: SnowfallProps) {
           flake.size
         );
       }
-      frame = requestAnimationFrame(draw);
+      // A bare rAF loop keeps the compositor at the display's rate even on frames that draw nothing
+      wait.timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(draw);
+      }, FRAME_MS);
+    };
+
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(wait.timer);
     };
 
     const start = () => {
-      cancelAnimationFrame(frame);
+      stop();
       last = performance.now();
       frame = requestAnimationFrame(draw);
     };
 
     const onVisibilityChange = () => {
       if (document.hidden) {
-        cancelAnimationFrame(frame);
+        stop();
       } else {
         start();
       }
@@ -88,7 +99,7 @@ export function Snowfall({ light }: SnowfallProps) {
     }
 
     return () => {
-      cancelAnimationFrame(frame);
+      stop();
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SNOW } from '../../utils/festiveColors';
 import { seededRandom } from '../../utils/seededRandom';
 import { SnowPuff } from './SnowPuff';
@@ -18,7 +18,7 @@ interface Puff {
 
 const WIDTH = 340;
 const HEIGHT = 70;
-const START = 1;
+const START = 0;
 const GROW_SECONDS = 5 * 60;
 // Five clicks clear a full drift
 const SHOVEL = 0.2;
@@ -26,6 +26,9 @@ const CLEARED_SECONDS = 5 * 60;
 const SHRINK_SECONDS = 0.35;
 // The main content's scrollbar runs under the drift's right edge and must stay draggable
 const SCROLLBAR_GAP = 20;
+// A click meant for what lies under the drift reaches it; only one on bare snow shovels
+const INTERACTIVE =
+  'a, button, input, select, textarea, label, [role="button"], [tabindex], [data-gamepad-action], [data-gamepad-card]';
 
 function driftPath(seed: number): string {
   const random = seededRandom(seed);
@@ -54,7 +57,7 @@ function driftAnimation({ generation, left }: Shovel): string {
   return `snow-drift-grow ${(1 - left) * GROW_SECONDS}s linear ${delay}s both, snow-drift-shrink ${SHRINK_SECONDS}s ease-out`;
 }
 
-// Grows in the bottom-right corner over whatever lies there; clicks shovel it away for a while
+// Grows in the bottom-right corner over whatever lies there; clicks on bare snow shovel it away for a while
 export function SnowDrift() {
   const [shovel, setShovel] = useState<Shovel>({
     generation: 0,
@@ -63,19 +66,35 @@ export function SnowDrift() {
   });
   const [puffs, setPuffs] = useState<Puff[]>([]);
 
-  const dig = (event: React.MouseEvent<SVGPathElement>) => {
-    const svg = event.currentTarget.ownerSVGElement;
-    if (!svg) {
-      return;
-    }
-    const was = new DOMMatrixReadOnly(getComputedStyle(svg).transform).d;
-    const left = was - SHOVEL < 0.05 ? 0 : was - SHOVEL;
-    setShovel((current) => ({ generation: current.generation + 1, was, left }));
-    setPuffs((current) => [
-      ...current,
-      { id: event.timeStamp, x: event.clientX, y: event.clientY },
-    ]);
-  };
+  const hitRef = useRef<SVGPathElement>(null);
+
+  useEffect(() => {
+    const dig = (event: MouseEvent) => {
+      const path = hitRef.current;
+      const svg = path?.ownerSVGElement;
+      if (!path || !svg) {
+        return;
+      }
+      if (event.target instanceof Element && event.target.closest(INTERACTIVE)) {
+        return;
+      }
+      const box = svg.getBoundingClientRect();
+      const x = ((event.clientX - box.left) / box.width) * WIDTH;
+      const y = ((event.clientY - box.top) / box.height) * HEIGHT;
+      if (x > WIDTH - SCROLLBAR_GAP || !path.isPointInFill(new DOMPoint(x, y))) {
+        return;
+      }
+      const was = new DOMMatrixReadOnly(getComputedStyle(svg).transform).d;
+      const left = was - SHOVEL < 0.05 ? 0 : was - SHOVEL;
+      setShovel((current) => ({ generation: current.generation + 1, was, left }));
+      setPuffs((current) => [
+        ...current,
+        { id: event.timeStamp, x: event.clientX, y: event.clientY },
+      ]);
+    };
+    window.addEventListener('click', dig);
+    return () => window.removeEventListener('click', dig);
+  }, []);
 
   return (
     <>
@@ -94,14 +113,7 @@ export function SnowDrift() {
           } as React.CSSProperties
         }
       >
-        <path d={PATH} fill={SNOW} />
-        <path
-          d={PATH}
-          fill="transparent"
-          className="pointer-events-auto cursor-pointer"
-          style={{ clipPath: `inset(0 ${SCROLLBAR_GAP}px 0 0)` }}
-          onClick={dig}
-        />
+        <path ref={hitRef} d={PATH} fill={SNOW} />
       </svg>
       {puffs.map((puff) => (
         <SnowPuff

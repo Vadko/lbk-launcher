@@ -555,8 +555,10 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-.garland-bulb {
-  animation: garland-twinkle 2.6s ease-in-out infinite;
+/* Stepped: every frame of a smooth twinkle makes the glass panels redo their blur */
+.garland-phase {
+  animation: garland-twinkle 2.6s steps(10) infinite;
+  will-change: opacity;
 }
 
 @keyframes garland-twinkle {

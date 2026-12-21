@@ -1,4 +1,5 @@
 import { useSettingsStore } from '../../store/useSettingsStore';
+import { useStore } from '../../store/useStore';
 import { Garland } from './Garland';
 import { SnowDrift } from './SnowDrift';
 import { Snowfall } from './Snowfall';
@@ -9,11 +10,14 @@ interface FestiveBackdropProps {
 
 export function FestiveBackdrop({ isHorizontal }: FestiveBackdropProps) {
   const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
+  // The startup sync has the GPU busy enough already
+  const loaderVisible = useStore((state) => state.loaderVisible);
 
   return (
     <>
-      {animationsEnabled && <Snowfall light={isHorizontal} />}
-      {animationsEnabled && <SnowDrift />}
+      {animationsEnabled && !loaderVisible && <Snowfall light={isHorizontal} />}
+      {/* The gamepad cannot shovel, so the drift would cover the corner cards for good */}
+      {animationsEnabled && !isHorizontal && <SnowDrift />}
       <Garland className="inset-x-0 top-0 z-10" />
     </>
   );
