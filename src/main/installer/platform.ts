@@ -3,7 +3,6 @@ import { clipboard } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { t } from '@/shared/i18n/i18n';
-import { isExeInstaller } from '@/shared/installer-kind';
 import type { Game, InstallationStatus } from '../../shared/types';
 import { getTransliteratedPath } from '../utils/files';
 import type { GameBuildOs } from '../utils/game-build';
@@ -12,7 +11,11 @@ import { forCurrentOS, getPlatform, isLinux, isWindows } from '../utils/platform
 import { isCmdSafePath } from '../utils/shell-safety';
 import { winePrefixRefOf } from '../wine/prefixes';
 import { readInstallationInfo, saveInstallationInfo } from './cache';
-import { WINDOWS_INSTALLER_EXTENSIONS } from './executable';
+import {
+  installDirArgs,
+  isWindowsBatchFile,
+  WINDOWS_INSTALLER_EXTENSIONS,
+} from './executable';
 import { gamePrefixEnv } from './game-prefix';
 import { followInstallerOutput } from './installer-progress';
 import { runProton } from './proton';
@@ -109,11 +112,6 @@ export function isWindowsInstallerFile(fileName: string): boolean {
   return WINDOWS_INSTALLER_EXTENSIONS.some((ext) => lowerName.endsWith(ext));
 }
 
-/** Only `.bat`/`.cmd` need a shell; everything else spawns directly. */
-function isWindowsBatchFile(installerPath: string): boolean {
-  return /\.(bat|cmd)$/i.test(installerPath);
-}
-
 /**
  * Spawn an installer on Windows. A `.bat` cannot be spawned without `cmd.exe`,
  * so its path is interpolated into a command string — vetted first, since it is
@@ -207,19 +205,10 @@ export async function runInstaller(
 
       onStatus?.({ message: t('installPlatform.protonSetup'), phase: 'install' });
 
-      // Inno/NSIS keys only: a translator's .bat passes %* on to its own tool, which takes them for a path.
-      const args = isExeInstaller(installerFileName)
-        ? [
-            `/installpath=${installPath}`,
-            `/DIR=${installPath}`,
-            `/INSTALLDIR=${installPath}`,
-          ]
-        : [];
-
       const exitCode = await runProton({
         protonPath,
         filePath: installerPath,
-        args,
+        args: installDirArgs(installerPath, installPath),
       });
       if (exitCode !== null) {
         console.log(`[Installer] Installer exited with code: ${exitCode}`);
