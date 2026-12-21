@@ -3991,6 +3991,13 @@ export type Database = {
           views: number
         }[]
       }
+      get_daily_active_users: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          day: string
+          unique_users: number
+        }[]
+      }
       get_downloads_per_player: {
         Args: { p_end_date?: string; p_start_date?: string }
         Returns: {
@@ -4045,6 +4052,20 @@ export type Database = {
           reviews: number
           subscriptions: number
           touched_at: string
+        }[]
+      }
+      get_game_download_statistics: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          ai: string
+          downloads: number
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["game_status"]
+          team: string
+          textures_progress: number
+          translation_progress: number
+          voice_archive_path: string
         }[]
       }
       get_game_reviews: {
