@@ -57,6 +57,7 @@ const electronAPI: ElectronAPI = {
   selectGameFolder: invoke('select-game-folder'),
   addWinePrefix: invoke('wine:add-prefix'),
   removeWinePrefix: invoke('wine:remove-prefix'),
+  saveSnowmanImage: invoke('snowman:save-image'),
   onDownloadProgress: listen('download-progress'),
   onInstallationStatus: listen('installation-status'),
   checkForUpdates: invoke('check-for-updates'),

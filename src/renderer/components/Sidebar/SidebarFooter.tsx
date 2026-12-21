@@ -11,8 +11,10 @@ import {
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
+import { useFestiveMode } from '../../hooks/useFestiveMode';
 import { useOpenNewsPage } from '../../hooks/useOpenNewsPage';
 import { useSettingsStore } from '../../store/useSettingsStore';
+import { SnowmanButton } from '../Snowman/SnowmanButton';
 import { AppActionIcon } from '../ui/AppActionIcon';
 import { AppNumberFlow } from '../ui/AppNumberFlow';
 
@@ -30,6 +32,7 @@ export function SidebarFooter({
   isCompact = false,
 }: SidebarFooterProps) {
   const navigate = useNavigate();
+  const festive = useFestiveMode();
   const openNewsPage = useOpenNewsPage();
   const { uiSoundsEnabled, toggleUiSounds } = useSettingsStore();
   const animationsEnabled = useSettingsStore((state) => state.animationsEnabled);
@@ -51,6 +54,7 @@ export function SidebarFooter({
     <div className={`flex gap-2 ${isCompact ? '' : 'pt-3 border-t border-border p-4'}`}>
       {isCompact && (
         <>
+          {festive && <SnowmanButton isCompact />}
           <button
             onClick={() => navigate('/site/guides&tools')}
             data-nav-group="sidebar-actions"

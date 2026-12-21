@@ -7,12 +7,14 @@ import { useDeepLink } from '../../hooks/useDeepLink';
 import { useFestiveMode } from '../../hooks/useFestiveMode';
 import { useGamepadModeNavigation } from '../../hooks/useGamepadModeNavigation';
 import { useNavigateFromNotifications } from '../../hooks/useNavigateFromNotifications';
+import { useSnowmanDrops } from '../../hooks/useSnowmanDrops';
 import { useChangelogStore } from '../../store/useChangelogStore';
 import { useConfirmStore } from '../../store/useConfirmStore';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useModalStore } from '../../store/useModalStore';
 import { useReviewAuthorStore } from '../../store/useReviewAuthorStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
+import { useSnowmanStore } from '../../store/useSnowmanStore';
 import { useSteamPluginSetupStore } from '../../store/useSteamPluginSetupStore';
 import { useStore } from '../../store/useStore';
 import { AppLoader } from '../AppLoader/AppLoader';
@@ -29,6 +31,9 @@ import { NotificationModal } from '../Notifications/NotificationModal';
 import { ToastNotifications } from '../Notifications/ToastNotifications';
 import { SettingsModal } from '../Settings/SettingsModal';
 import { Sidebar } from '../Sidebar/Sidebar';
+import { SnowmanDrop } from '../Snowman/SnowmanDrop';
+import { SnowmanModal } from '../Snowman/SnowmanModal';
+import { SnowmanRulesModal } from '../Snowman/SnowmanRulesModal';
 import { UpdateNotification } from '../UpdateNotification/UpdateNotification';
 import { TitleBar } from './TitleBar';
 
@@ -57,6 +62,8 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
   const globalModalOpen = useModalStore((s) => s.isOpen);
   const settingsModalOpen = useSettingsStore((s) => s.isSettingsModalOpen);
   const changelogModalOpen = useChangelogStore((s) => s.isOpen);
+  const snowmanOpen = useSnowmanStore((s) => s.isOpen);
+  const snowmanRulesOpen = useSnowmanStore((s) => s.isRulesOpen);
   const steamPluginSetupOpen = useSteamPluginSetupStore((s) => s.open);
   const reviewAuthorPickerOpen = useReviewAuthorStore((s) => s.isPickerOpen);
 
@@ -65,6 +72,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
 
   // Handle deep link navigation to a translation
   useDeepLink();
+  useSnowmanDrops(festive);
 
   // Handle navigation from system notifications
   useNavigateFromNotifications();
@@ -130,6 +138,7 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
         {/* Update notifications */}
         <UpdateNotification />
         <ToastNotifications />
+        {festive && <SnowmanDrop />}
 
         {/* Global modals — GlobalModal last so it renders on top of others.
             All gated by their own open state to avoid mounting cost when closed.
@@ -140,6 +149,8 @@ export function MainLayout({ online, version, liquidGlassSupported }: MainLayout
         {globalModalOpen && <GlobalModal />}
         {steamPluginSetupOpen && <SteamPluginSetupModal />}
         {changelogModalOpen && <ChangelogModal />}
+        {festive && snowmanOpen && <SnowmanModal />}
+        {festive && snowmanRulesOpen && <SnowmanRulesModal />}
         {showNotificationHistory && (
           <NotificationModal isOpen={showNotificationHistory} onClose={closeHistory} />
         )}
