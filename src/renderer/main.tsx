@@ -10,6 +10,7 @@ import { LanguageBoundary } from './components/LanguageBoundary';
 import { queryClient } from './queries/queryClient';
 import { initAppUpdates } from './store/appUpdatesBridge';
 import { initEverInstalled } from './store/everInstalledBridge';
+import { initFestiveSeason } from './store/festiveSeasonBridge';
 import { initInstalledScans } from './store/installedScansBridge';
 import { initLanguage } from './store/languageBridge';
 import { initLikes } from './store/likesBridge';
@@ -66,6 +67,7 @@ initAppUpdates();
 
 // Rescan installed translations and games each time the sync finishes — once, outside React, not on every remount.
 initInstalledScans();
+initFestiveSeason();
 
 function renderApp(): void {
   console.log('[Renderer] Starting React application...');

@@ -520,6 +520,28 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
+/* The window lost focus: nothing festive moves */
+.festive-paused,
+.festive-paused * {
+  animation-play-state: paused !important;
+}
+
+/* Blinks in two steps: every frame of a smooth twinkle makes the glass panels redo their blur */
+.garland-phase {
+  animation: garland-twinkle 2.6s steps(2) infinite;
+  will-change: opacity;
+}
+
+@keyframes garland-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* Disable backdrop blur in no-animations mode for better performance */
 .no-animations .glass-panel,
 .no-animations .glass-card,

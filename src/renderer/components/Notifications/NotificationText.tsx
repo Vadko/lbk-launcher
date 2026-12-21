@@ -68,5 +68,7 @@ export function NotificationText({ notification }: NotificationTextProps) {
       return t('notificationMessage.firstFavorite');
     case 'review-published':
       return t('notificationMessage.reviewPublished');
+    case 'snowman-part':
+      return notificationMessage(notification);
   }
 }

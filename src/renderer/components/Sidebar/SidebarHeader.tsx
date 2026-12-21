@@ -7,7 +7,10 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
+import { useFestiveMode } from '../../hooks/useFestiveMode';
 import { useOpenNewsPage } from '../../hooks/useOpenNewsPage';
+import { SnowCap } from '../Festive/SnowCap';
+import { SnowmanButton } from '../Snowman/SnowmanButton';
 import { SidebarLogo } from './SidebarLogo';
 
 interface SidebarHeaderProps {
@@ -17,18 +20,23 @@ interface SidebarHeaderProps {
 export function SidebarHeader({ isCompact = false }: SidebarHeaderProps) {
   const navigate = useNavigate();
   const openNewsPage = useOpenNewsPage();
+  const festive = useFestiveMode();
   return (
     <div
       className={`relative flex items-center justify-between gap-3 select-none overflow-visible ${
         isCompact ? '' : 'border-b p-3 pl-4 border-border'
       }`}
     >
+      {festive && !isCompact && (
+        <SnowCap seed={7} className="left-4 right-4 w-[calc(100%-2rem)]" />
+      )}
       <SidebarLogo
         className={`cursor-pointer pointer-events-auto ${isCompact ? 'w-16 h-8' : 'w-20 h-14'}`}
         onClick={() => navigate('/')}
       />
       {!isCompact && (
         <div className="flex items-center gap-1">
+          {festive && <SnowmanButton />}
           <button
             onClick={() => navigate('/site/guides&tools')}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-text-main hover:bg-white/10 active:scale-95 transition-all"

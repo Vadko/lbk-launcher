@@ -18,6 +18,7 @@ import type { SteamCollectionSyncFailure } from '@/shared/types';
 import { APP_VERSION } from '../../constants/appVersion';
 import { SPECIAL_TRANSLATORS } from '../../constants/specialTranslators';
 import { useChangelogStore } from '../../store/useChangelogStore';
+import { useFestiveSeasonStore } from '../../store/useFestiveSeasonStore';
 import { type DevModeType, usePromoModalStore } from '../../store/usePromoModalStore';
 import { isHardwareWeak, useSettingsStore } from '../../store/useSettingsStore';
 import { trackEvent } from '../../utils/analytics';
@@ -125,6 +126,9 @@ export function SettingsModal() {
   );
   const uiSoundsEnabled = useSettingsStore((state) => state.uiSoundsEnabled);
   const toggleUiSounds = useSettingsStore((state) => state.toggleUiSounds);
+  const festiveEnabled = useSettingsStore((state) => state.festiveEnabled);
+  const toggleFestive = useSettingsStore((state) => state.toggleFestive);
+  const inFestiveSeason = useFestiveSeasonStore((state) => state.inSeason);
   const steamCefDebuggingEnabled = useSettingsStore(
     (state) => state.steamCefDebuggingEnabled
   );
@@ -515,6 +519,16 @@ export function SettingsModal() {
               {t('settings.logs.send')}
             </Button>
           </div>
+
+          {inFestiveSeason && (
+            <SettingItem
+              id="festive"
+              title={t('settings.festive.title')}
+              description={t('settings.festive.description')}
+              enabled={festiveEnabled}
+              onChange={toggleFestive}
+            />
+          )}
 
           <SettingItem
             id="performance-mode"

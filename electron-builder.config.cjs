@@ -131,7 +131,7 @@ module.exports = {
         arch: ['x64'],
       },
     ],
-    icon: 'resources/icon-light.ico',
+    icon: 'resources/icon-light-winter.ico',
     azureSignOptions: process.env.AZURE_TENANT_ID
       ? {
           publisherName: process.env.AZURE_PUBLISHER_NAME,
@@ -211,8 +211,8 @@ module.exports = {
     runAfterFinish: true,
     menuCategory: false,
     // Dark icon for Setup.exe + Uninstall.exe; installed app.exe stays light via win.icon.
-    installerIcon: 'resources/icon-dark.ico',
-    uninstallerIcon: 'resources/icon-dark.ico',
+    installerIcon: 'resources/icon-dark-winter.ico',
+    uninstallerIcon: 'resources/icon-dark-winter.ico',
   },
 
   mac: {
