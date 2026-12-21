@@ -8,6 +8,7 @@ export const uk = {
     'after-restart': 'З’являться після перезапуску Steam',
     'needs-millennium': 'Потрібен Millennium',
     'needs-decky-plugin': 'Потрібен LBK Bridge для Decky Loader',
+    'needs-decky-update': 'Потрібно оновити Decky Loader',
     'needs-decky': 'Потрібен Decky Loader',
   },
   achievementsNote: {
@@ -17,6 +18,8 @@ export const uk = {
       'Steam не підхоплює перекладені назви досягнень зі звичайних файлів гри. Щоб бачити їх у бібліотеці, сповіщеннях і оверлеї Steam, установіть плагін «LBK Bridge» для Decky Loader. Досягнення в інтерфейсі самої гри можуть залишитися мовою розробника.',
     deckyPluginDisabled:
       'Steam не підхоплює перекладені назви досягнень зі звичайних файлів гри. Їх показує плагін «LBK Bridge», але його вимкнено в Decky Loader — увімкніть його в налаштуваннях Decky. Досягнення в інтерфейсі самої гри можуть залишитися мовою розробника.',
+    needsDeckyUpdate:
+      'Steam не підхоплює перекладені назви досягнень зі звичайних файлів гри. Їх показує плагін «LBK Bridge» для Decky Loader, але встановлена версія Decky Loader не працює з новим Steam. Оновіть Decky Loader, щоб бачити переклад досягнень.',
     needsDecky:
       'Steam не підхоплює перекладені назви досягнень зі звичайних файлів гри. На Steam Deck їх відображає плагін «LBK Bridge», для якого потрібен Decky Loader. Досягнення в інтерфейсі самої гри можуть залишитися мовою розробника.',
     settingOff:
@@ -54,10 +57,8 @@ export const uk = {
     archiveNotFound: 'Архів {{type}} не знайдено',
     fetchingUrl: 'Отримання посилання для завантаження...',
     urlFailed: 'Не вдалося отримати посилання: {{error}}',
-    refreshingUrl: 'Оновлення посилання на завантаження...',
     verifying: 'Перевірка цілісності файлу...',
     corrupted: 'Файл пошкоджено. Спробуйте завантажити ще раз.',
-    completed: 'Завантаження завершено!',
   },
   authorSubscription: {
     title: 'Стежити за авторами',
@@ -166,10 +167,18 @@ export const uk = {
       'Зважте: після великих оновлень SteamOS Decky Loader іноді потрібно встановлювати повторно.',
     repair:
       'Decky Loader встановлено, але він не працює — схоже, попереднє встановлення не завершилося. Лаунчер може запустити офіційний інсталятор Decky Loader ще раз.',
+    update:
+      'Встановлена версія Decky Loader не працює з новим Steam: меню Decky і всі його плагіни, зокрема «LBK Bridge», не запускаються. Щоб вони запрацювали, оновіть Decky Loader.',
+    updateInstaller:
+      'Лаунчер завантажить із GitHub офіційний інсталятор Decky Loader і запустить його. Пароль адміністратора (sudo) ви введете у вікні інсталятора — LBK Launcher не має до нього доступу. Потім залиште вибраним «update to latest release». Не вибирайте «uninstall» і «wipe»: вони видаляють Decky Loader.',
     gameMode:
       'Інсталятор Decky Loader працює лише в режимі робочого столу (Desktop Mode). Перейдіть у нього через меню живлення Steam, відкрийте LBK Launcher і знову натисніть «Встановити Decky Loader».',
+    gameModeUpdate:
+      'Інсталятор Decky Loader працює лише в режимі робочого столу (Desktop Mode). Перейдіть у нього через меню живлення Steam, відкрийте LBK Launcher і знову натисніть «Оновити Decky Loader».',
     installing:
       'Відкрито інсталятор Decky Loader. У вікні «Decky Installer» введіть пароль адміністратора й оберіть канал «Release». Якщо вікна не видно, знайдіть його на панелі завдань.',
+    installingOver:
+      'Відкрито інсталятор Decky Loader. У вікні «Decky Installer» введіть пароль адміністратора й залиште вибраним «update to latest release». Якщо вікна не видно, знайдіть його на панелі завдань.',
     failure: {
       'download-failed':
         "Не вдалося завантажити інсталятор Decky Loader. Перевірте з'єднання з інтернетом і спробуйте ще раз.",
@@ -179,11 +188,14 @@ export const uk = {
         'На цій системі лаунчер не може встановити Decky Loader. Встановіть його за інструкцією на сайті Decky Loader.',
       'not-running':
         'Decky Loader встановлено, але він не запустився. Спробуйте ще раз — інсталятор перевстановить його.',
+      'not-updated':
+        'Decky Loader не оновлено. Якщо вікно інсталятора закрито або пароль не підійшов, спробуйте ще раз.',
       'not-installed':
         'Decky Loader не встановлено. Якщо вікно інсталятора закрито або пароль не підійшов, спробуйте ще раз.',
     },
     whatIs: 'Що таке Decky Loader',
     repairAction: 'Відновити Decky Loader',
+    updateAction: 'Оновити Decky Loader',
     installAction: 'Встановити Decky Loader',
   },
   deckyPlugin: {
@@ -226,7 +238,6 @@ export const uk = {
     failedAfterRetries:
       'Не вдалося завантажити файл після {{maxRetries}} спроб.\n\nОстання помилка: {{error}}\n\nПеревірте підключення до інтернету та спробуйте ще раз.',
     rangeUnsupported: 'Сервер не підтримує продовження. Завантаження почнеться спочатку…',
-    fileChanged: 'Файл на сервері змінився. Завантаження потрібно почати спочатку.',
     timeout: 'Час очікування вичерпано. Перевірте підключення до інтернету.',
     failed: 'Помилка завантаження',
     httpError: 'Помилка завантаження: HTTP {{statusCode}} {{statusMessage}}',
@@ -628,6 +639,8 @@ export const uk = {
     offline: 'Немає інтернету',
     planned: 'Заплановано',
     techImprovement: 'Технічна доробка',
+    techImprovementHint:
+      'Українізатор доопрацьовують — найчастіше для того, щоб він працював із новою версією гри. Поки триває робота, встановити його не можна.',
     reload: 'Перезавантажити (v{{version}})',
     update: 'Оновити до v{{version}}',
     install: 'Встановити українізатор',
@@ -657,9 +670,11 @@ export const uk = {
       'Для емуляторів потрібно вручну вказати теку з грою.\n\nВибрати теку з грою?',
   },
   installFailure: {
+    filesInUse:
+      'Не вдалося замінити файли гри: здається, їх використовує інша програма.\n\nЗакрийте гру й спробуйте ще раз.',
     network: 'Не вдалося підключитися до сервера.\n\nПеревірте підключення до інтернету.',
     permission:
-      'Недостатньо прав для встановлення.\n\nЗапустіть застосунок від імені адміністратора.',
+      "Немає дозволу на запис у теку гри.\n\nЗапустіть застосунок від імені адміністратора або попросіть того, хто керує цим комп'ютером, дати доступ до теки.",
     diskSpace: 'Недостатньо місця на диску.\n\nЗвільніть місце та спробуйте знову.',
     notFound: 'Файл або теку не знайдено.\n\nПереконайтеся, що гру встановлено.',
     unknown: 'Невідома помилка встановлення.\n\nСпробуйте ще раз.',
@@ -675,7 +690,6 @@ export const uk = {
     pickFolderTitle: 'Виберіть теку з грою',
     pickFolderButton: 'Вибрати',
     noActiveDownload: 'Немає активного завантаження для призупинення',
-    noPausedDownload: 'Немає призупиненого завантаження',
   },
   installNetwork: {
     interruptedTitle: "З'єднання перервано",
@@ -813,6 +827,8 @@ export const uk = {
       'Переклад досягнень збережено. Щоб бачити його в Steam, встановіть плагін «LBK Bridge» для Decky Loader.',
     deckyPluginDisabled:
       'Переклад досягнень збережено. Щоб бачити його в Steam, увімкніть плагін «LBK Bridge» у налаштуваннях Decky Loader.',
+    needsDeckyUpdate:
+      'Переклад досягнень збережено. Щоб бачити його в Steam, оновіть Decky Loader: встановлена версія не працює з новим Steam.',
     needsDecky:
       'Переклад досягнень збережено. На Steam Deck його показує плагін «LBK Bridge» для Decky Loader — лаунчер може встановити Decky Loader сам.',
     unavailable:
@@ -1151,6 +1167,8 @@ export const uk = {
       'Переклад досягнень у Steam показує плагін «LBK Bridge» для Decky Loader. Спершу встановіть Decky Loader.',
     deckyPlugin:
       'Плагін «LBK Bridge» для Decky Loader показує в Steam перекладені досягнення.',
+    deckyLoaderOutdated:
+      'Встановлена версія Decky Loader не працює з новим Steam, тому його плагіни не запускаються. Оновіть Decky Loader.',
     deckyOutdated: 'Доступне оновлення плагіна «LBK Bridge» для Decky Loader.',
     pending: {
       activate: 'Millennium встановиться, щойно ви закриєте Steam.',
@@ -1170,6 +1188,7 @@ export const uk = {
     millenniumSite: 'Відкрити сайт Millennium',
     installDeckyLoader: 'Встановити Decky Loader',
     installDeckyPlugin: 'Встановити плагін для Decky Loader',
+    updateDeckyLoader: 'Оновити Decky Loader',
     updateDeckyPlugin: 'Оновити плагін для Decky Loader',
     deckyInfo: 'Що таке Decky Loader',
     openSettings: 'Відкрити налаштування',
@@ -1947,6 +1966,8 @@ export const uk = {
     notInstalled: 'Українізатор не встановлено',
     failed: 'Помилка видалення: {{error}}',
     removeComponentsFailed: 'Помилка видалення компонентів: {{error}}',
+    filesInUse:
+      'Не вдалося видалити {{files}}: файли зайняті. Закрийте гру й спробуйте ще раз.',
   },
   updateNotice: {
     downloaded: 'Оновлення завантажено та готове до встановлення',

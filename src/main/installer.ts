@@ -25,18 +25,28 @@ import {
 } from './achievements/install';
 import { detectGamePath, getFirstAvailableGamePath } from './game-detector';
 import { refreshXboxRootsForGame } from './game-detector/xbox';
-import { backupFiles } from './installer/backup';
+import { backupOriginals } from './installer/backup';
 import { readInstallationInfo, saveInstallationInfo } from './installer/cache';
 import { checkDiskSpace } from './installer/disk';
 import { downloadAndExtractArchive } from './installer/download-and-extract';
 import { droppedFiles, revertDroppedFiles } from './installer/dropped-files';
 import { applyEglIntegration } from './installer/egl-integration';
 import { handleInstallationError } from './installer/error-handler';
-import { ManualSelectionError, PausedSignal } from './installer/errors';
+import {
+  CancelledByPlayerError,
+  ManualSelectionError,
+  PausedSignal,
+} from './installer/errors';
 import { isExecutableInstaller } from './installer/executable';
-import { cleanupDownloadDir, copyDirectory, getAllFiles } from './installer/files';
+import {
+  cleanupDownloadDir,
+  copyDirectory,
+  getAllFiles,
+  partialDownloadBytes,
+} from './installer/files';
 import {
   keepInstalledText,
+  recordedFiles,
   withAchievementsComponent,
   withComponentChoices,
   withSteamArtworkChoice,
@@ -264,8 +274,9 @@ export async function installTranslation(
     }
 
     if (requiredSpace > 0) {
-      // 2x for archive + extracted (final copy uses rename, not copy, since same disk)
-      const neededSpace = requiredSpace * 2;
+      // 2x for archive + extracted (final copy uses rename, not copy, since same disk); a paused .part already holds its share
+      const neededSpace =
+        requiredSpace * 2 - (await partialDownloadBytes(downloadDir, game.id));
       const diskSpace = await checkDiskSpace(gamePath.path);
 
       if (diskSpace < neededSpace) {
@@ -282,6 +293,8 @@ export async function installTranslation(
     }
 
     const extractDir = path.join(downloadDir, `${game.id}_extract`);
+    // A failed install leaves its extracted files, which the copy below would take for this archive's
+    await fs.promises.rm(extractDir, { recursive: true, force: true });
 
     // Check if this is first session (for conversion tracking)
     const isFirstSession = isCurrentSessionFirstLaunch();
@@ -361,7 +374,7 @@ export async function installTranslation(
         isFirstSession,
         onDownloadProgress,
         onStatus,
-        downloadContext: { options, platform: gamePath.platform, customGamePath },
+        downloadContext: { options, customGamePath },
       });
     }
 
@@ -369,6 +382,7 @@ export async function installTranslation(
     let voiceFiles: string[] = [];
     if (installVoice && game.voice_archive_path) {
       const voiceExtractDir = path.join(downloadDir, `${game.id}_voice_extract`);
+      await fs.promises.rm(voiceExtractDir, { recursive: true, force: true });
       voiceFiles = await downloadAndExtractArchive({
         game,
         type: 'voice',
@@ -537,7 +551,7 @@ export async function installTranslation(
               ...installationInfo,
               hasInstallError: true,
             });
-            throw new Error(t('installSteps.runDeclined', { context }));
+            throw new CancelledByPlayerError(t('installSteps.runDeclined', { context }));
           }
           try {
             await runInstaller(
@@ -601,12 +615,15 @@ export async function installTranslation(
 
       if (createBackup) {
         onStatus?.({ message: t('installSteps.backingUp'), phase: 'install' });
-        await backupFiles(
-          extractDir,
-          fullTargetPath,
-          undefined,
-          additionalPath,
-          gamePath.path
+        await backupOriginals(
+          gamePath.path,
+          prefixPaths(installedFiles),
+          // Only a record that kept backups vouches its files are no originals: without one, a game update may have put an original back
+          new Set(
+            existingInfo?.hasBackup === false
+              ? []
+              : recordedFiles(existingInfo).map((file) => path.normalize(file))
+          )
         );
       }
 
@@ -661,12 +678,10 @@ export async function installTranslation(
     console.log(`[Installer] Translation for ${game.id} installed successfully`);
     return result;
   } catch (error) {
-    // Handle pause specially - throw PausedSignal for IPC handler
-    if (error instanceof Error && error.message === 'PAUSED') {
-      console.log('[Installer] Installation paused by user');
-      throw new PausedSignal();
+    if (error instanceof PausedSignal) {
+      console.log('[Installer] Installation paused by the player');
+      throw error;
     }
-    console.error('[Installer] Installation error:', error);
-    handleInstallationError(error);
+    return handleInstallationError(error);
   }
 }

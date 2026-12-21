@@ -6,12 +6,12 @@ interface WebpackRequire {
   m?: Record<string, unknown>;
 }
 
-// Steam's webpack runtime hands its require to any chunk pushed onto webpackChunksteamui.
+// Steam's webpack runtime hands its require to any chunk pushed onto webpackChunksteamui; the Vite build (December 2026) has neither.
 export function steamWebpackRequire(g: SteamGlobals): WebpackRequire | null {
   let req: WebpackRequire | null = null;
   const chunks = g.window?.webpackChunksteamui;
   if (!G.isArray(chunks)) {
-    throw new TypeError('webpackChunksteamui is not an array');
+    return null;
   }
   chunks.push([
     [Symbol('lbk')],

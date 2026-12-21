@@ -2,7 +2,7 @@ import { HTTPError } from 'got';
 import { errnoCode } from '@/shared/errors';
 import { t } from '@/shared/i18n/i18n';
 import type { InstallationStatus } from '../../shared/types';
-import { NetworkError } from './errors';
+import { CancelledByPlayerError, NetworkError, PausedSignal } from './errors';
 
 interface ClassifiedDownloadError {
   error: Error;
@@ -18,15 +18,19 @@ export function classifyDownloadError(
   error: unknown,
   signal?: AbortSignal
 ): ClassifiedDownloadError {
-  if (error instanceof Error && error.message.toLowerCase() === 'paused') {
+  if (error instanceof PausedSignal) {
     return { error };
   }
 
   if (signal?.aborted) {
-    if (signal.reason === 'NETWORK_LOST') {
-      return { error: new NetworkError(t('download.connectionLost')) };
+    // The socket reset a pause causes can land before the pause itself
+    if (signal.reason === 'PAUSED') {
+      return { error: new PausedSignal() };
     }
-    const cancelled = error instanceof Error ? error : new Error(t('download.cancelled'));
+    if (signal.reason === 'NETWORK_LOST') {
+      return { error: new NetworkError(t('download.connectionLost'), true) };
+    }
+    const cancelled = new CancelledByPlayerError();
     return { error: cancelled, status: { message: cancelled.message, tone: 'error' } };
   }
 

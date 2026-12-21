@@ -14,6 +14,20 @@
 [![Windows Setup](https://img.shields.io/badge/Setup-завантажити-00f2ff.svg?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KPHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTYsNmgxN3YxN0g2VjZ6Ij48L3BhdGg+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTI1LjA0MiwyMi45NThWNkg0MnYxNi45NThIMjUuMDQyeiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik02LDI1aDE3djE3SDZWMjV6Ij48L3BhdGg+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTI1LDQyVjI1aDE3djE3SDI1eiI+PC9wYXRoPgo8L3N2Zz4=&logoColor=white)](https://github.com/Vadko/lbk-launcher/releases/latest/download/LBK-Launcher-win-Setup.exe)
 [![Windows Portable](https://img.shields.io/badge/Portable-завантажити-00a2ff.svg?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHg9IjBweCIgeT0iMHB4IiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KPHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTYsNmgxN3YxN0g2VjZ6Ij48L3BhdGg+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTI1LjA0MiwyMi45NThWNkg0MnYxNi45NThIMjUuMDQyeiI+PC9wYXRoPjxwYXRoIGZpbGw9IiNmZmZmZmYiIGQ9Ik02LDI1aDE3djE3SDZWMjV6Ij48L3BhdGg+PHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTI1LDQyVjI1aDE3djE3SDI1eiI+PC9wYXRoPgo8L3N2Zz4=&logoColor=white)](https://github.com/Vadko/lbk-launcher/releases/latest/download/LBK-Launcher-win-Portable.exe)
 
+<details>
+<summary>📖 Запуск на Windows 7</summary>
+
+Лаунчер розрахований на Windows 10 і новіші. На 64-бітній Windows 7 SP1 його можна запустити через VxKex — безкоштовну сторонню програму, яка додає системі функції новіших версій Windows.
+
+1. Завантажте файл `KexSetup_Release_….exe` зі [сторінки VxKex на GitHub](https://github.com/i486/VxKex/releases/latest) і встановіть програму
+2. Установіть лаунчер через інсталятор `LBK-Launcher-win-Setup.exe`
+3. Відкрийте теку `%LocalAppData%\Programs\lbk-launcher`, клацніть правою кнопкою миші на `LBK Launcher.exe` і оберіть «Властивості»
+4. На вкладці VxKex позначте «Enable VxKex for this program», натисніть «OK» і запустіть лаунчер
+
+Це неофіційний спосіб, тому робота всіх функцій не гарантована. Якщо лаунчер перестане запускатися після оновлення, перевірте, чи ця позначка досі стоїть.
+
+</details>
+
 ### macOS
 [![macOS Apple Silicon](https://img.shields.io/badge/Apple_Silicon-завантажити-a855f7?logo=apple&logoColor=white)](https://github.com/Vadko/lbk-launcher/releases/latest)
 [![macOS Intel](https://img.shields.io/badge/Intel-завантажити-9333ea?logo=apple&logoColor=white)](https://github.com/Vadko/lbk-launcher/releases/latest)
@@ -165,6 +179,11 @@ LBK Launcher підтримує навігацію геймпадом! Режи�
 > ✅ **Додавання перекладів — безкоштовно**<br>
 > ✅ **Єдиний каталог для всіх локалізаційних команд**<br>
 > ✅ **Автоматичні оновлення для ваших користувачів**<br>
+
+#### 📋 Вимоги до перекладів
+
+Ми додаємо лише переклади, які замінюють у грі будь-яку мову, **крім російської**.<br>
+Бажано, щоб вони були виконані **з мови оригіналу**.
 
 <br>
 

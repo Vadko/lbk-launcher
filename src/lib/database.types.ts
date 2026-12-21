@@ -414,6 +414,8 @@ export type Database = {
           link: string | null
           name: string
           placement: Database["public"]["Enums"]["banner_placement"]
+          price: number | null
+          pricing_model: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority: number
           start_date: string | null
           target_all_games: boolean | null
@@ -434,6 +436,8 @@ export type Database = {
           link?: string | null
           name: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          price?: number | null
+          pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
           start_date?: string | null
           target_all_games?: boolean | null
@@ -453,6 +457,8 @@ export type Database = {
           link?: string | null
           name?: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          price?: number | null
+          pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
           start_date?: string | null
           target_all_games?: boolean | null
@@ -2283,83 +2289,16 @@ export type Database = {
           },
         ]
       }
-      kuli_games: {
-        Row: {
-          game_category_names: string[] | null
-          game_sources: Json | null
-          game_tags: string[] | null
-          is_dlc: boolean
-          is_official: boolean
-          kuli_id: number
-          localizations: Json | null
-          localizations_count: number | null
-          name: string
-          notified_at: string | null
-          pictures: Json | null
-          short_description: string | null
-          status: string
-          synced_at: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          game_category_names?: string[] | null
-          game_sources?: Json | null
-          game_tags?: string[] | null
-          is_dlc?: boolean
-          is_official?: boolean
-          kuli_id: number
-          localizations?: Json | null
-          localizations_count?: number | null
-          name: string
-          notified_at?: string | null
-          pictures?: Json | null
-          short_description?: string | null
-          status?: string
-          synced_at?: string | null
-        }
-        Update: {
-          game_category_names?: string[] | null
-          game_sources?: Json | null
-          game_tags?: string[] | null
-          is_dlc?: boolean
-          is_official?: boolean
-          kuli_id?: number
-          localizations?: Json | null
-          localizations_count?: number | null
-          name?: string
-          notified_at?: string | null
-          pictures?: Json | null
-          short_description?: string | null
-          status?: string
-          synced_at?: string | null
-        }
-        Relationships: []
-      }
       kuli_imports: {
         Row: {
-          data_hash: string | null
           game_id: string
-          imported_at: string
-          kuli_id: number
-          localization_index: number
-          localization_name: string | null
         }
         ComputedFields: never
         Insert: {
-          data_hash?: string | null
           game_id: string
-          imported_at?: string
-          kuli_id: number
-          localization_index?: number
-          localization_name?: string | null
         }
         Update: {
-          data_hash?: string | null
           game_id?: string
-          imported_at?: string
-          kuli_id?: number
-          localization_index?: number
-          localization_name?: string | null
         }
         Relationships: [
           {
@@ -2375,40 +2314,6 @@ export type Database = {
             referencedColumns: ["game_id"]
           },
         ]
-      }
-      kuli_skipped: {
-        Row: {
-          game_name: string | null
-          id: string
-          kuli_id: number
-          localization_index: number
-          localization_name: string | null
-          reason: string | null
-          skipped_at: string | null
-          skipped_by: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          game_name?: string | null
-          id?: string
-          kuli_id: number
-          localization_index?: number
-          localization_name?: string | null
-          reason?: string | null
-          skipped_at?: string | null
-          skipped_by?: string | null
-        }
-        Update: {
-          game_name?: string | null
-          id?: string
-          kuli_id?: number
-          localization_index?: number
-          localization_name?: string | null
-          reason?: string | null
-          skipped_at?: string | null
-          skipped_by?: string | null
-        }
-        Relationships: []
       }
       launcher_logs: {
         Row: {
@@ -2489,92 +2394,6 @@ export type Database = {
           user_identifier?: string
         }
         Relationships: []
-      }
-      media_upload_queue: {
-        Row: {
-          additional_path: string | null
-          completed_at: string | null
-          created_at: string
-          error_message: string | null
-          file_hash: string | null
-          file_size: number | null
-          game_id: string
-          id: string
-          locked_at: string | null
-          locked_by: string | null
-          retry_count: number
-          slug: string | null
-          source_url: string
-          started_at: string | null
-          status: string
-          target_path: string | null
-          task_type: string
-          version: string | null
-          version_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          additional_path?: string | null
-          completed_at?: string | null
-          created_at?: string
-          error_message?: string | null
-          file_hash?: string | null
-          file_size?: number | null
-          game_id: string
-          id?: string
-          locked_at?: string | null
-          locked_by?: string | null
-          retry_count?: number
-          slug?: string | null
-          source_url: string
-          started_at?: string | null
-          status?: string
-          target_path?: string | null
-          task_type: string
-          version?: string | null
-          version_id?: string | null
-        }
-        Update: {
-          additional_path?: string | null
-          completed_at?: string | null
-          created_at?: string
-          error_message?: string | null
-          file_hash?: string | null
-          file_size?: number | null
-          game_id?: string
-          id?: string
-          locked_at?: string | null
-          locked_by?: string | null
-          retry_count?: number
-          slug?: string | null
-          source_url?: string
-          started_at?: string | null
-          status?: string
-          target_path?: string | null
-          task_type?: string
-          version?: string | null
-          version_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "media_upload_queue_game_id_fkey"
-            columns: ["game_id"]
-            referencedRelation: "games"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "media_upload_queue_game_id_fkey"
-            columns: ["game_id"]
-            referencedRelation: "trending_games_cache"
-            referencedColumns: ["game_id"]
-          },
-          {
-            foreignKeyName: "media_upload_queue_version_id_fkey"
-            columns: ["version_id"]
-            referencedRelation: "game_versions"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       mfa_backup_codes: {
         Row: {
@@ -3523,8 +3342,11 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          name: string | null
           request_id: string
           source: string
+          steam_app_id: number | null
+          store_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -3532,16 +3354,22 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          name?: string | null
           request_id: string
           source: string
+          steam_app_id?: number | null
+          store_url?: string | null
         }
         Update: {
           comment?: string | null
           created_at?: string
           email?: string | null
           id?: string
+          name?: string | null
           request_id?: string
           source?: string
+          steam_app_id?: number | null
+          store_url?: string | null
         }
         Relationships: [
           {
@@ -3564,11 +3392,14 @@ export type Database = {
           cover_path: string | null
           created_at: string
           created_by: string | null
+          first_name_key: string | null
           game_id: string | null
           icon_path: string | null
           id: string
           likes: number
+          link_key: string | null
           name: string
+          name_fts: unknown
           name_key: string | null
           number: number
           requests_count: number
@@ -3586,11 +3417,14 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          first_name_key?: string | null
           game_id?: string | null
           icon_path?: string | null
           id?: string
           likes?: number
+          link_key?: never
           name: string
+          name_fts?: never
           name_key?: never
           number?: never
           requests_count?: number
@@ -3607,11 +3441,14 @@ export type Database = {
           cover_path?: string | null
           created_at?: string
           created_by?: string | null
+          first_name_key?: string | null
           game_id?: string | null
           icon_path?: string | null
           id?: string
           likes?: number
+          link_key?: never
           name?: string
+          name_fts?: never
           name_key?: never
           number?: never
           requests_count?: number
@@ -3783,6 +3620,7 @@ export type Database = {
           telegram_chat_ids: number[] | null
           telegram_link_token: string | null
           telegram_notifications: boolean
+          tg_signup_message_id: number | null
           unsubscribe_token: string
           updated_at: string
           verified_user: boolean
@@ -3815,6 +3653,7 @@ export type Database = {
           telegram_chat_ids?: number[] | null
           telegram_link_token?: string | null
           telegram_notifications?: boolean
+          tg_signup_message_id?: number | null
           unsubscribe_token?: string
           updated_at?: string
           verified_user?: boolean
@@ -3846,6 +3685,7 @@ export type Database = {
           telegram_chat_ids?: number[] | null
           telegram_link_token?: string | null
           telegram_notifications?: boolean
+          tg_signup_message_id?: number | null
           unsubscribe_token?: string
           updated_at?: string
           verified_user?: boolean
@@ -3888,9 +3728,11 @@ export type Database = {
           id: string | null
           likes: number | null
           name: string | null
+          name_fts: unknown
           number: number | null
           public_stage: string | null
           raised: number | null
+          requests_after_rejection: number | null
           requests_count: number | null
           revision: number | null
           source: string | null
@@ -4155,6 +3997,13 @@ export type Database = {
           views: number
         }[]
       }
+      get_daily_active_users: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          day: string
+          unique_users: number
+        }[]
+      }
       get_downloads_per_player: {
         Args: { p_end_date?: string; p_start_date?: string }
         Returns: {
@@ -4209,6 +4058,20 @@ export type Database = {
           reviews: number
           subscriptions: number
           touched_at: string
+        }[]
+      }
+      get_game_download_statistics: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          ai: string
+          downloads: number
+          id: string
+          name: string
+          status: Database["public"]["Enums"]["game_status"]
+          team: string
+          textures_progress: number
+          translation_progress: number
+          voice_archive_path: string
         }[]
       }
       get_game_reviews: {
@@ -4684,9 +4547,7 @@ export type Database = {
       scan_verdict_rank: { Args: { verdict: string }; Returns: number }
       search_game_ids: {
         Args: {
-          p_exclude_kuli?: boolean
           p_hidden_only?: boolean
-          p_kuli_only?: boolean
           p_limit?: number
           p_listed_only?: boolean
           p_owner_id?: string
@@ -4705,6 +4566,19 @@ export type Database = {
           app_id: number
           installdir: string
           name: string
+        }[]
+      }
+      search_translation_request_ids: {
+        Args: {
+          p_limit?: number
+          p_public?: boolean
+          p_query: string
+          p_query_translit?: string
+          p_stage?: string
+        }
+        Returns: {
+          id: string
+          score: number
         }[]
       }
       send_review_event: {
@@ -4841,6 +4715,7 @@ export type Database = {
         }
         Returns: number
       }
+      translation_request_link_key: { Args: { p_url: string }; Returns: string }
       translation_request_name_key: {
         Args: { p_name: string }
         Returns: string
@@ -4881,6 +4756,7 @@ export type Database = {
       }
     }
     Enums: {
+      ad_pricing_model: "cpm" | "flat"
       ai_status: "edited" | "non-edited"
       banner_placement: "game_page" | "global"
       banner_type: "narrow" | "small_square" | "large_popup" | "wide"
@@ -5060,6 +4936,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_pricing_model: ["cpm", "flat"],
       ai_status: ["edited", "non-edited"],
       banner_placement: ["game_page", "global"],
       banner_type: ["narrow", "small_square", "large_popup", "wide"],

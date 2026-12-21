@@ -36,7 +36,7 @@ export function GlobalModal() {
         <div className="flex items-center justify-center w-16 h-16 rounded-full bg-glass">
           {getIcon()}
         </div>
-        <p className="text-text-muted whitespace-pre-line wrap-break-word">
+        <p className="text-text-muted whitespace-pre-line wrap-anywhere">
           {config.message}
         </p>
 

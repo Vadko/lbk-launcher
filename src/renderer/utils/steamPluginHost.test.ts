@@ -56,6 +56,7 @@ describe('achievementsBadgeDetail', () => {
       'after-restart',
       'needs-millennium',
       'needs-decky-plugin',
+      'needs-decky-update',
       'needs-decky',
     ] as const) {
       expect(achievementsBadgeDetail(badge(state))).toBeNull();

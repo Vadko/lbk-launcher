@@ -6,7 +6,7 @@ import { t } from '@/shared/i18n/i18n';
 import type { InstallationInfo, InstallOptions } from '@/shared/types';
 import { hasBackupOf, restoreBackupNew } from './backup';
 import { deleteFileAndCleanupDirs } from './files';
-import { rewriteInstallationRecord } from './installation-info';
+import { componentFiles, rewriteInstallationRecord } from './installation-info';
 
 type Reinstalled = Pick<InstallOptions, 'installText' | 'installVoice'>;
 
@@ -14,8 +14,6 @@ interface Component {
   installed: boolean;
   files: string[];
 }
-
-const filesOf = (component?: Component) => (component?.installed ? component.files : []);
 
 // Files the previous version of a reinstalled component wrote that the new one no longer ships.
 export function droppedFiles(
@@ -25,8 +23,10 @@ export function droppedFiles(
   nextFiles: readonly string[]
 ): string[] {
   const { components } = existing;
-  const text = components ? filesOf(components.text) : (existing.installedFiles ?? []);
-  const voice = filesOf(components?.voice);
+  const text = components
+    ? componentFiles(components.text)
+    : (existing.installedFiles ?? []);
+  const voice = componentFiles(components?.voice);
   const kept = new Set([
     ...nextFiles,
     ...(reinstalled.installText ? [] : text),
