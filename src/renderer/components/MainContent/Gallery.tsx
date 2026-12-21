@@ -6,15 +6,9 @@ import { createPortal } from 'react-dom';
 import { useGamepadModeStore } from '@/renderer/store/useGamepadModeStore';
 import { playNavigateSound } from '@/renderer/utils/gamepadSounds';
 import { getGameImageUrl } from '@/renderer/utils/imageUrl';
-import { isValidGamepad } from '@/renderer/utils/isValidGamepad';
+import { readDirection } from '@/renderer/utils/readDirection';
+import { INPUT_POLL_MS, subscribeGamepad } from '@/renderer/utils/subscribeGamepad';
 
-// D-pad/stick only for navigating slides in the fullscreen view;
-// the rest of the buttons (A/B) are already handled by the shared useGamepadModeNavigation
-// via role="dialog" + data-gamepad-cancel.
-const GAMEPAD_DPAD_LEFT = 14;
-const GAMEPAD_DPAD_RIGHT = 15;
-const GAMEPAD_AXIS_LEFT_X = 0;
-const GAMEPAD_DEADZONE = 0.5;
 const GAMEPAD_INPUT_DELAY = 220;
 
 type Props = {
@@ -169,36 +163,27 @@ export default function Gallery({
       return;
     }
 
-    let rafId = 0;
     let lastInputAt = 0;
+    // A direction still held from another window steps nothing until let go
+    let blocked = false;
 
-    const tick = () => {
-      const pads = navigator.getGamepads();
-      const gp = pads.find((pad) => pad?.connected && isValidGamepad(pad)) ?? null;
+    return subscribeGamepad(
+      ({ pad, now, resumed }) => {
+        const direction = readDirection(pad);
+        const held = direction === 'left' || direction === 'right';
 
-      if (gp && document.hasFocus()) {
-        const leftPressed =
-          gp.buttons[GAMEPAD_DPAD_LEFT]?.pressed ||
-          gp.axes[GAMEPAD_AXIS_LEFT_X] < -GAMEPAD_DEADZONE;
-        const rightPressed =
-          gp.buttons[GAMEPAD_DPAD_RIGHT]?.pressed ||
-          gp.axes[GAMEPAD_AXIS_LEFT_X] > GAMEPAD_DEADZONE;
-
-        if (
-          (leftPressed || rightPressed) &&
-          Date.now() - lastInputAt > GAMEPAD_INPUT_DELAY
-        ) {
-          lastInputAt = Date.now();
-          playNavigateSound();
-          stepFullscreenSlide(leftPressed ? -1 : 1);
+        if (resumed || blocked) {
+          blocked = held;
+          return;
         }
-      }
-
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+        if (held && now - lastInputAt > GAMEPAD_INPUT_DELAY) {
+          lastInputAt = now;
+          playNavigateSound();
+          stepFullscreenSlide(direction === 'left' ? -1 : 1);
+        }
+      },
+      { intervalMs: INPUT_POLL_MS }
+    );
   }, [isFullscreenOpen, isGamepadMode, stepFullscreenSlide]);
 
   // Size of one thumb slide accounting for gap, so all slidesPerView fit the height without scrolling
