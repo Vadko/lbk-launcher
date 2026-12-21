@@ -1,3 +1,4 @@
+import type { AdEventType } from '@/main/ad-events';
 import type {
   BannerData,
   GameBannersResult,
@@ -454,6 +455,7 @@ export interface ElectronAPI
     bannerId: string,
     impressionType?: ImpressionType
   ) => Promise<boolean>;
+  recordAdEvent: (serveId: string, type: AdEventType) => Promise<void>;
 }
 
 declare global {

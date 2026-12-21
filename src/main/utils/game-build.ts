@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { getSteamPath } from '../game-detector/steam';
+import { findRunGamePrefix } from '../installer/game-prefix';
 import { winePrefixRefOf } from '../wine/prefixes';
 import { getPlatform } from './platform';
 import { parseCompatToolName } from './vdf-parser';
@@ -203,8 +204,8 @@ async function buildOsFromCompatTool(
 }
 
 /**
- * Strongest evidence first: files, Steam's compat tool, host OS. The Wine prefix
- * is skipped — it appears only on first launch, too late to be useful here.
+ * Strongest evidence first: files, Steam's compat tool, the game's Proton prefix
+ * (only once the game has run), host OS.
  * `ignoredFiles`: the translation's own installers a previous install left in the folder.
  */
 export async function resolveGameBuildOs(
@@ -233,6 +234,15 @@ export async function resolveGameBuildOs(
         `[GameBuild] Inconclusive folder; Steam compat tool → ${fromCompatTool}`
       );
       return fromCompatTool;
+    }
+
+    // A translation's own leftover binaries can make the folder look like both builds
+    const prefix = await findRunGamePrefix(gamePath);
+    if (prefix) {
+      console.log(
+        `[GameBuild] Inconclusive folder; Proton ran it in ${prefix} → windows`
+      );
+      return 'windows';
     }
 
     console.warn(

@@ -44,6 +44,7 @@ import {
   getAllFiles,
   partialDownloadBytes,
 } from './installer/files';
+import { findGameProton } from './installer/game-prefix';
 import {
   keepInstalledText,
   recordedFiles,
@@ -512,6 +513,9 @@ export async function installTranslation(
       }
       const lastProtonPath =
         existingInfo?.gameId === game.id ? existingInfo.protonPath : undefined;
+      const gameProton = needsProton
+        ? await findGameProton(installerPath, protons)
+        : undefined;
       const decision: RunInstallerDecision = onConfirmRunInstaller
         ? await onConfirmRunInstaller({
             gameId: game.id,
@@ -521,7 +525,11 @@ export async function installTranslation(
             protons: needsProton ? protons : undefined,
             wineBottle: gamePath.wine?.label,
             protonPath: needsProton
-              ? (protons.find((p) => p.path === lastProtonPath) ?? protons[0])?.path
+              ? (
+                  gameProton ??
+                  protons.find((p) => p.path === lastProtonPath) ??
+                  protons[0]
+                )?.path
               : undefined,
           })
         : { run: true };

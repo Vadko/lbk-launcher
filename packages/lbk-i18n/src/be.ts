@@ -826,6 +826,9 @@ export const be = {
     noGamesText:
       'На жаль, мы не знайшлі ўсталяваных гульняў, для якіх ёсць пераклады.<br/>Пераканайцеся, што маеце хаця б адну гульню з нашага каталога ў Steam, GOG, Epic Games Store, Ubisoft Connect, EA App або Battle.net. Таксама можна адкрыць меню фільтраў і паглядзець гульні, якія яшчэ не ўсталяваныя.',
   },
+  adPlacement: {
+    label: 'Рэклама',
+  },
   kuliPlacement: {
     supported: 'Пераклад даступны пры падтрымцы KULI',
     beFirst: 'Будзьце <b>першымі</b>, хто згуляе з перакладам!',
@@ -865,7 +868,7 @@ export const be = {
       'steam-rt64':
         'Millennium не працуе з 64-бітнай бэта-версіяй кліента Steam. Выйдзіце з бэта-праграмы ў наладах Steam («Сумяшчальнасць»/«Бэта-версіі»).',
       'missing-libssl32':
-        'Не хапае 32-бітнай бібліятэкі OpenSSL 3 (пакет libssl3:i386 або lib32-openssl). Усталюйце яе і паспрабуйце яшчэ раз.',
+        'Не хапае 32-бітнай бібліятэкі OpenSSL 3 (libssl.so.3). Усталюйце пакет: Ubuntu і Debian — libssl3t64:i386 (на старэйшых libssl3:i386), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (з Fedora 45 openssl-libs — гэта ўжо OpenSSL 4, ён не падыходзіць). Потым паспрабуйце яшчэ раз.',
       'steam-home-link':
         'Не знойдзена ~/.steam/steam, які ўказвае на папку Steam. Запусціце Steam адзін раз і паспрабуйце яшчэ раз.',
       nixos:

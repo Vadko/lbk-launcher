@@ -15,6 +15,7 @@ import { existsSync, readFileSync } from 'fs';
 import { machineIdSync } from 'node-machine-id';
 import { join } from 'path';
 import type { TrackingResponse } from '../shared/api-config';
+import type { AdEvent, RolloutArm } from './ad-events';
 import { readFunctionsErrorBody } from './db/functions-error';
 import { getSupabaseClient } from './db/supabase-client';
 import { getLogFileDirectory } from './utils/logger';
@@ -85,7 +86,7 @@ export function getMachineId(): string | null {
 type TrackPayload = Record<string, unknown>;
 type TrackResult = TrackingResponse & { sessionId?: string; isFirstLaunch?: boolean };
 
-const PRODUCT_ANALYTICS_EVENTS = new Set(['session_start', 'session_end']);
+const PRODUCT_ANALYTICS_EVENTS = new Set(['session_start', 'session_end', 'ad_events']);
 const LOCALIZATION_ANALYTICS_EVENTS = new Set([
   'support_click',
   'failed_search',
@@ -314,10 +315,24 @@ export async function trackSessionStart(appVersion: string): Promise<TrackingRes
   return result;
 }
 
+/** Track what happened to the banners the server served */
+export async function trackAdEvents(events: AdEvent[]): Promise<TrackingResponse> {
+  if (IS_E2E) {
+    return { success: false, error: 'E2E mode' };
+  }
+  const machineId = getMachineId();
+  if (!machineId) {
+    return { success: false, error: 'Machine ID not available' };
+  }
+  return invokeTrack({ type: 'ad_events', userIdentifier: machineId, events });
+}
+
 /**
  * Track session end (when launcher closes)
  */
-export async function trackSessionEnd(): Promise<TrackingResponse> {
+export async function trackSessionEnd(
+  adRolloutArm?: RolloutArm
+): Promise<TrackingResponse> {
   if (IS_E2E) {
     return { success: false, error: 'E2E mode' } as TrackingResponse;
   }
@@ -337,6 +352,7 @@ export async function trackSessionEnd(): Promise<TrackingResponse> {
     type: 'session_end',
     userIdentifier: machineId,
     sessionId: currentSessionId,
+    adRolloutArm,
   });
   console.log('[Tracking] Session end response:', result);
 

@@ -66,6 +66,9 @@ vi.mock('@/main/installer/platform', () => ({
   runUninstaller: vi.fn(),
 }));
 vi.mock('@/main/installer/proton', () => ({ findProtons: () => [] }));
+vi.mock('@/main/installer/game-prefix', () => ({
+  findGameProton: () => Promise.resolve(undefined),
+}));
 vi.mock('@/main/installer/disk', () => ({ checkDiskSpace: () => Promise.resolve(1e15) }));
 vi.mock('@/main/utils/game-build', () => ({
   resolveGameBuildOs: () => Promise.resolve('windows'),

@@ -11,6 +11,22 @@ const EXECUTABLE_EXTENSIONS = [
   '.appimage',
 ];
 
+export function isWindowsBatchFile(installerPath: string): boolean {
+  return /\.(bat|cmd)$/i.test(installerPath);
+}
+
+// Inno Setup / NSIS folder switches; a script gets them in %* and may take one for its path.
+export function installDirArgs(installerPath: string, installPath: string): string[] {
+  if (isWindowsBatchFile(installerPath)) {
+    return [];
+  }
+  return [
+    `/installpath=${installPath}`,
+    `/DIR=${installPath}`,
+    `/INSTALLDIR=${installPath}`,
+  ];
+}
+
 /**
  * Check if file is an executable installer
  */
