@@ -9,6 +9,7 @@ import {
   LOGO_B_PATH,
   LOGO_L_PATH,
 } from '../../utils/lbkLogoArt';
+import { svgIdSuffix } from '../../utils/svgIdSuffix';
 import { CandyStripes } from '../Festive/CandyStripes';
 import { SantaHat } from '../Festive/SantaHat';
 
@@ -71,8 +72,7 @@ export function SidebarLogo({ className, onClick }: SidebarLogoProps) {
   const [isPressed, setIsPressed] = useState(false);
   const arrows = logoArrows();
   const festive = useFestiveMode();
-  // React's ids carry characters that a url(#…) reference does not parse
-  const stripesId = `candy-${useId().replace(/[^\w-]/g, '')}`;
+  const stripesId = `candy-${svgIdSuffix(useId())}`;
 
   return (
     <motion.button

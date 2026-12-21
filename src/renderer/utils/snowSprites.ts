@@ -1,3 +1,4 @@
+import { A } from '@mobily/ts-belt';
 import { CREAM, PEACH, SNOW } from './festiveColors';
 import type { FlakeKind } from './snowflakes';
 
@@ -17,7 +18,7 @@ function sprite(draw: (ctx: CanvasRenderingContext2D) => void): HTMLCanvasElemen
 
 // The eight-petal rose of Ukrainian embroidery, which reads as a snowflake
 const rose = (petal: string) => (ctx: CanvasRenderingContext2D) => {
-  for (let i = 0; i < 8; i++) {
+  for (const i of A.range(0, 7)) {
     ctx.save();
     ctx.rotate((i * Math.PI) / 4);
     ctx.beginPath();
@@ -44,7 +45,7 @@ const crystal = (ctx: CanvasRenderingContext2D) => {
   ctx.strokeStyle = SNOW;
   ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
-  for (let i = 0; i < 6; i++) {
+  for (const i of A.range(0, 5)) {
     ctx.save();
     ctx.rotate((i * Math.PI) / 3);
     ctx.beginPath();

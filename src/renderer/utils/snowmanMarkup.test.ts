@@ -3,7 +3,7 @@ import { SANTA_HAT_TRIM_PATH } from './festiveLogoArt';
 import { LOGO_B_PATH } from './lbkLogoArt';
 import { PART_ART, SCENE_BACKDROP } from './snowmanArt';
 import { partMarkup, sceneMarkup, withIdSuffix } from './snowmanMarkup';
-import { type PartId, partsOf } from './snowmanParts';
+import { ALL_PARTS, isBallSlot, type PartId, slotOf } from './snowmanParts';
 
 describe('withIdSuffix', () => {
   it('rewrites ids and every reference to them', () => {
@@ -31,7 +31,7 @@ describe('partMarkup', () => {
   it('draws every ball at one scale, so the bottom ball reads larger than the head', () => {
     const side = (partId: PartId) =>
       Number(/viewBox="[\d.-]+ [\d.-]+ ([\d.]+) /.exec(partMarkup(partId, 's'))?.[1]);
-    const balls = (['ballBottom', 'ballMiddle', 'ballHead'] as const).flatMap(partsOf);
+    const balls = ALL_PARTS.filter((part) => isBallSlot(slotOf(part)));
     expect(new Set(balls.map(side)).size).toBe(1);
   });
 

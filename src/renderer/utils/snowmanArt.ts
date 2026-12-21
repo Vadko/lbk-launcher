@@ -1,4 +1,4 @@
-// Generated from the Figma snowman part tiles; regenerate instead of editing by hand.
+// Exported from the Figma snowman part tiles; no generator for it lives in the repo
 import type { PartId } from './snowmanParts';
 
 interface PartArt {

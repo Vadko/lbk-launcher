@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DROP_CHANCE, localDay, pickPart, rollDrop } from './snowmanDrops';
-import { ALL_PARTS, type PartId, partsOf } from './snowmanParts';
+import { ALL_PARTS, partsOf } from './snowmanParts';
 import type { SnowmanProgress } from './snowmanProgress';
 
 // Returns the given values in turn, then 0
@@ -53,7 +53,7 @@ describe('pickPart', () => {
     expect(partsOf('hat')).toContain(pickPart(progress, sequence(0, 0.99)));
   });
 
-  it.each([
+  const SLOT_CASES = [
     ['nothing found yet', empty, 'ballBottom'],
     [
       'only the bottom ball worn',
@@ -73,23 +73,27 @@ describe('pickPart', () => {
       },
       'hat',
     ],
-  ] as const)(
-    '%s: fills the slots in the modal row order, so nothing hangs in the air',
-    (_label, progress, slot) => {
-      for (const r of [0, 0.5, 0.99]) {
-        expect(partsOf(slot)).toContain(pickPart(progress, sequence(r, r)));
-      }
+  ] as const;
+
+  it.each(
+    SLOT_CASES.flatMap(([label, progress, slot]) =>
+      [0, 0.5, 0.99].map((r) => [label, r, progress, slot] as const)
+    )
+  )(
+    '%s, random %d: fills the slots in the modal row order, so nothing hangs in the air',
+    (_label, r, progress, slot) => {
+      expect(partsOf(slot)).toContain(pickPart(progress, sequence(r, r)));
     }
   );
 
-  it('once full, picks only parts not found yet', () => {
-    const found = new Set<PartId>(full.found);
-    for (const r of [0, 0.25, 0.5, 0.75, 0.999]) {
+  it.each([0, 0.25, 0.5, 0.75, 0.999])(
+    'once full, random %d picks a part not found yet',
+    (r) => {
       const part = pickPart(full, sequence(r));
       expect(part).not.toBeNull();
-      expect(found.has(part as PartId)).toBe(false);
+      expect(part !== null && full.found.includes(part)).toBe(false);
     }
-  });
+  );
 
   it('gives nothing once all 35 are found', () => {
     expect(pickPart({ ...full, found: ALL_PARTS }, sequence(0.5))).toBeNull();

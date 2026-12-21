@@ -1,4 +1,4 @@
-import { G } from '@mobily/ts-belt';
+import { A, D, G, pipe } from '@mobily/ts-belt';
 
 const BALLS = ['plain', 'sparkly', 'icy', 'fluffy', 'pearl'] as const;
 
@@ -18,26 +18,36 @@ export type PartId = {
   [S in SnowmanSlot]: `${S}_${(typeof SNOWMAN_VARIANTS)[S][number]}`;
 }[SnowmanSlot];
 
-// Bottom layer first: the head sits over the middle ball and under the torso decor
-export const DRAW_ORDER: readonly SnowmanSlot[] = [
-  'ballBottom',
-  'ballMiddle',
-  'ballHead',
-  'torso',
-  'arms',
-  'face',
-  'hat',
-];
+// Ranks rather than lists, so a slot missing from an order is a compile error
+const ordered = (rank: Record<SnowmanSlot, number>): readonly SnowmanSlot[] =>
+  pipe(
+    D.keys(rank),
+    A.sortBy((slot) => rank[slot])
+  );
 
-export const ROW_ORDER: readonly SnowmanSlot[] = [
-  'ballBottom',
-  'ballMiddle',
-  'ballHead',
-  'hat',
-  'face',
-  'arms',
-  'torso',
-];
+// Bottom layer first: the head sits over the middle ball and under the torso decor
+export const DRAW_ORDER = ordered({
+  ballBottom: 0,
+  ballMiddle: 1,
+  ballHead: 2,
+  torso: 3,
+  arms: 4,
+  face: 5,
+  hat: 6,
+});
+
+export const ROW_ORDER = ordered({
+  ballBottom: 0,
+  ballMiddle: 1,
+  ballHead: 2,
+  hat: 3,
+  face: 4,
+  arms: 5,
+  torso: 6,
+});
+
+export const isBallSlot = (slot: SnowmanSlot): boolean =>
+  SNOWMAN_VARIANTS[slot] === BALLS;
 
 export const partsOf = (slot: SnowmanSlot): PartId[] =>
   SNOWMAN_VARIANTS[slot].map((variant) => `${slot}_${variant}` as PartId);

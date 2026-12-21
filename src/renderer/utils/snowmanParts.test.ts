@@ -9,12 +9,12 @@ import {
 } from './snowmanParts';
 
 describe('snowman parts', () => {
-  it('has 35 unique parts, 5 per slot', () => {
-    expect(ALL_PARTS).toHaveLength(35);
+  it('has 35 unique parts', () => {
     expect(new Set(ALL_PARTS).size).toBe(35);
-    for (const slot of DRAW_ORDER) {
-      expect(partsOf(slot)).toHaveLength(5);
-    }
+  });
+
+  it.each(DRAW_ORDER)('%s has 5 variants', (slot) => {
+    expect(partsOf(slot)).toHaveLength(5);
   });
 
   it('lists every slot once in both orders', () => {

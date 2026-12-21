@@ -1,4 +1,9 @@
-export type FlakeKind = 'dot' | 'crystal' | 'rose' | 'rosePeach';
+import { A, O } from '@mobily/ts-belt';
+
+// Also the order a roll walks the weights in
+const FLAKE_KINDS = ['dot', 'crystal', 'rose', 'rosePeach'] as const;
+
+export type FlakeKind = (typeof FLAKE_KINDS)[number];
 
 export interface Flake {
   kind: FlakeKind;
@@ -40,7 +45,6 @@ const KINDS: Record<FlakeKind, KindStyle> = {
   },
 };
 
-const KIND_ORDER: FlakeKind[] = ['dot', 'crystal', 'rose', 'rosePeach'];
 const AREA_PER_FLAKE = 12000;
 const MAX_FLAKES = 140;
 const WIND = 6;
@@ -48,15 +52,23 @@ const WIND = 6;
 const between = ([min, max]: [number, number], random: () => number) =>
   min + (max - min) * random();
 
+// Each kind with the running total of the weights up to it
+const KIND_THRESHOLDS = FLAKE_KINDS.map((kind, index) => ({
+  kind,
+  upTo: A.reduce(
+    FLAKE_KINDS.slice(0, index + 1),
+    0,
+    (sum, each) => sum + KINDS[each].weight
+  ),
+}));
+
 function pickKind(random: () => number): FlakeKind {
-  let roll = random();
-  for (const kind of KIND_ORDER) {
-    roll -= KINDS[kind].weight;
-    if (roll <= 0) {
-      return kind;
-    }
-  }
-  return 'dot';
+  const roll = random();
+  return O.mapWithDefault(
+    A.find(KIND_THRESHOLDS, ({ upTo }) => roll <= upTo),
+    'dot',
+    ({ kind }) => kind
+  );
 }
 
 export function flakeCount(width: number, height: number, light: boolean): number {

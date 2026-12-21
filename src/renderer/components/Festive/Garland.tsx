@@ -1,3 +1,4 @@
+import { A } from '@mobily/ts-belt';
 import { BULB_COLORS } from '../../utils/festiveColors';
 
 interface GarlandProps {
@@ -20,12 +21,12 @@ const PHASES = 8;
 const wireY = (t: number) =>
   (1 - t) * (1 - t) * TOP + 2 * (1 - t) * t * (TOP + 2 * SAG) + t * t * TOP;
 
-const wire = Array.from(
-  { length: SEGMENTS },
-  (_, i) => `Q${i * SEGMENT + SEGMENT / 2} ${TOP + 2 * SAG} ${(i + 1) * SEGMENT} ${TOP}`
+const wire = A.makeWithIndex(
+  SEGMENTS,
+  (i) => `Q${i * SEGMENT + SEGMENT / 2} ${TOP + 2 * SAG} ${(i + 1) * SEGMENT} ${TOP}`
 ).join(' ');
 
-const bulbs = Array.from({ length: SEGMENTS * BULBS_PER_SEGMENT }, (_, index) => {
+const bulbs = A.makeWithIndex(SEGMENTS * BULBS_PER_SEGMENT, (index) => {
   const segment = Math.floor(index / BULBS_PER_SEGMENT);
   const t = ((index % BULBS_PER_SEGMENT) + 1) / (BULBS_PER_SEGMENT + 1);
   return {
@@ -38,10 +39,12 @@ const bulbs = Array.from({ length: SEGMENTS * BULBS_PER_SEGMENT }, (_, index) =>
   };
 });
 
-const phases = Array.from({ length: PHASES }, (_, phase) => ({
+const bulbsByPhase = A.groupBy(bulbs, (bulb) => bulb.phase);
+
+const phases = A.makeWithIndex(PHASES, (phase) => ({
   phase,
   delay: `${((phase / PHASES) * TWINKLE_SECONDS).toFixed(2)}s`,
-  bulbs: bulbs.filter((bulb) => bulb.phase === phase),
+  bulbs: bulbsByPhase[phase] ?? [],
 }));
 
 const SVG_PROPS = {

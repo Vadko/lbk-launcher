@@ -20,7 +20,6 @@ export function FestiveBackdrop({ isHorizontal }: FestiveBackdropProps) {
       {animationsEnabled && !loaderVisible && (
         <Snowfall light={isHorizontal} paused={paused} />
       )}
-      {/* The gamepad cannot shovel, so the drift would cover the corner cards for good */}
       <Garland className="inset-x-0 top-0 z-10" paused={paused} />
     </>
   );

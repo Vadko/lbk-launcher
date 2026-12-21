@@ -26,57 +26,10 @@ export function useSnowmanDropPlacement(
   const [placement, setPlacement] = useState<DropPlacement | null>(null);
   const [frame, setFrame] = useState<RootFrame | null>(null);
 
+  const isPlaced = pending !== null && placement?.drop === pending;
+
   useEffect(() => {
-    if (!pending) {
-      return;
-    }
-    if (placement?.drop === pending) {
-      const { root } = placement;
-      // Switching to gamepad mode remounts the page, so its old root leaves the document
-      const leave = () => {
-        if (flying) {
-          setPending(null);
-        } else {
-          setPlacement(null);
-        }
-      };
-      if (!root.isConnected) {
-        leave();
-        return;
-      }
-      const recheck = F.makeControlledDebounce(
-        () => {
-          if (!flying && isDropCovered(placement)) {
-            setPlacement(placeDrop(pending));
-          }
-        },
-        { delay: RECHECK_MS, leading: false }
-      );
-      const observer = new MutationObserver(() => {
-        if (!root.isConnected) {
-          observer.disconnect();
-          recheck.cancel();
-          leave();
-          return;
-        }
-        recheck.schedule();
-      });
-      observer.observe(document.body, { childList: true, subtree: true });
-      // The root scrolls, and moves when the gamepad games strip folds or unfolds
-      const follow = () => setFrame(frameOf(root));
-      const resize = new ResizeObserver(follow);
-      resize.observe(root);
-      root.addEventListener('scroll', follow, { passive: true });
-      window.addEventListener('resize', follow);
-      return () => {
-        observer.disconnect();
-        recheck.cancel();
-        resize.disconnect();
-        root.removeEventListener('scroll', follow);
-        window.removeEventListener('resize', follow);
-      };
-    }
-    if (!catalogReady) {
+    if (!pending || isPlaced || !catalogReady) {
       return;
     }
     const timer = setTimeout(() => {
@@ -85,7 +38,57 @@ export function useSnowmanDropPlacement(
       setPlacement(next);
     }, PLACE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pending, placement, flying, setPending, catalogReady]);
+  }, [pending, isPlaced, catalogReady]);
 
-  return pending && placement?.drop === pending && frame ? { placement, frame } : null;
+  useEffect(() => {
+    if (!pending || !placement || placement.drop !== pending) {
+      return;
+    }
+    const { root } = placement;
+    // Switching to gamepad mode remounts the page, so its old root leaves the document
+    const leave = () => {
+      if (flying) {
+        setPending(null);
+      } else {
+        setPlacement(null);
+      }
+    };
+    if (!root.isConnected) {
+      leave();
+      return;
+    }
+    const recheck = F.makeControlledDebounce(
+      () => {
+        if (!flying && isDropCovered(placement)) {
+          setPlacement(placeDrop(pending));
+        }
+      },
+      { delay: RECHECK_MS, leading: false }
+    );
+    const observer = new MutationObserver(() => {
+      if (!root.isConnected) {
+        observer.disconnect();
+        recheck.cancel();
+        leave();
+        return;
+      }
+      recheck.schedule();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    // The root scrolls, and moves when the gamepad games strip folds or unfolds
+    const follow = () => setFrame(frameOf(root));
+    const resize = new ResizeObserver(follow);
+    resize.observe(root);
+    root.addEventListener('scroll', follow, { passive: true });
+    window.addEventListener('resize', follow);
+    return () => {
+      observer.disconnect();
+      recheck.cancel();
+      resize.disconnect();
+      root.removeEventListener('scroll', follow);
+      window.removeEventListener('resize', follow);
+    };
+  }, [pending, placement, flying, setPending]);
+
+  return isPlaced && placement && frame ? { placement, frame } : null;
 }
