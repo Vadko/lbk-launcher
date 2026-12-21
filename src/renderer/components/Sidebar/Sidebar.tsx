@@ -6,6 +6,7 @@ import { useDebounce } from '../../hooks/useDebounce';
 import { useFacetData } from '../../hooks/useFacetData';
 import { useGames } from '../../hooks/useGames';
 import { useResource } from '../../hooks/useResource';
+import { useSnapshot } from '../../hooks/useSnapshot';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useSidebarGroupsStore } from '../../store/useSidebarGroupsStore';
 import { useStore } from '../../store/useStore';
@@ -56,6 +57,7 @@ export function Sidebar({ onOpenHistory, isHorizontal = false }: SidebarProps) {
     }))
   );
   const detectedGames = useStore((state) => state.detectedGames);
+  const installedVersionsChecked = useStore((state) => state.installedVersionsChecked);
   const isGameDetected = (gameId: string) => detectedGames.has(gameId);
   const {
     openSettingsModal,
@@ -184,7 +186,23 @@ export function Sidebar({ onOpenHistory, isHorizontal = false }: SidebarProps) {
     }
   }, [debouncedSearchQuery, isLoading, totalGames]);
 
-  const gameGroups = buildGameGroups(visibleGames, specialFilter, gamesWithUpdates);
+  // Pinned per view: a live reorder resets the scroll and shifts the gamepad's indexed focus
+  const updatesOnOpen = useSnapshot(
+    gamesWithUpdates,
+    JSON.stringify([
+      specialFilter,
+      sortOrder,
+      debouncedSearchQuery,
+      hideAiTranslations,
+      selectedStatuses,
+      selectedAuthors,
+      selectedTagIds,
+      selectedContentTypes,
+      selectedTranslationTypes,
+      installedVersionsChecked,
+    ])
+  );
+  const gameGroups = buildGameGroups(visibleGames, specialFilter, updatesOnOpen);
 
   const expandedGroups = useSidebarGroupsStore((state) => state.expanded);
   const toggleGroupExpanded = useSidebarGroupsStore((state) => state.toggle);

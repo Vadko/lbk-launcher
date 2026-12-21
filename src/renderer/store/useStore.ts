@@ -23,6 +23,7 @@ interface Store {
   installedTranslations: Map<string, InstallationInfo>; // Metadata about installed translations
   detectedGames: Map<string, DetectedGameInfo>; // Games found on the system
   gamesWithUpdates: Set<string>; // Games with available updates
+  installedVersionsChecked: boolean;
   installationProgress: Map<string, InstallationProgress>;
   isCheckingInstallation: Map<string, boolean>;
 
@@ -79,6 +80,7 @@ export const useStore = create<Store>((set, get) => ({
   installedTranslations: new Map(),
   detectedGames: new Map(), // Not persisted
   gamesWithUpdates: new Set(),
+  installedVersionsChecked: false,
   installationProgress: new Map(),
   isCheckingInstallation: new Map(),
 
@@ -123,6 +125,7 @@ export const useStore = create<Store>((set, get) => ({
         set({
           installedTranslations: new Map(),
           gamesWithUpdates: new Set(),
+          installedVersionsChecked: true,
         });
         return;
       }
@@ -176,6 +179,7 @@ export const useStore = create<Store>((set, get) => ({
 
       // The single check for new versions (badges + notifications) — same as for realtime
       get().checkInstalledVersionUpdates(gamesWithTranslations);
+      set({ installedVersionsChecked: true });
 
       console.log(
         `[Store] Loaded ${installedTranslationsMap.size} installed translations`
