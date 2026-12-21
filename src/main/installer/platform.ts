@@ -3,6 +3,7 @@ import { clipboard } from 'electron';
 import fs from 'fs';
 import path from 'path';
 import { t } from '@/shared/i18n/i18n';
+import { isExeInstaller } from '@/shared/installer-kind';
 import type { Game, InstallationStatus } from '../../shared/types';
 import { getTransliteratedPath } from '../utils/files';
 import type { GameBuildOs } from '../utils/game-build';
@@ -206,11 +207,14 @@ export async function runInstaller(
 
       onStatus?.({ message: t('installPlatform.protonSetup'), phase: 'install' });
 
-      const args = [
-        `/installpath=${installPath}`,
-        `/DIR=${installPath}`,
-        `/INSTALLDIR=${installPath}`,
-      ];
+      // Inno/NSIS keys only: a translator's .bat passes %* on to its own tool, which takes them for a path.
+      const args = isExeInstaller(installerFileName)
+        ? [
+            `/installpath=${installPath}`,
+            `/DIR=${installPath}`,
+            `/INSTALLDIR=${installPath}`,
+          ]
+        : [];
 
       const exitCode = await runProton({
         protonPath,
