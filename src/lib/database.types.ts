@@ -414,6 +414,8 @@ export type Database = {
           link: string | null
           name: string
           placement: Database["public"]["Enums"]["banner_placement"]
+          price: number | null
+          pricing_model: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority: number
           start_date: string | null
           target_all_games: boolean | null
@@ -434,6 +436,8 @@ export type Database = {
           link?: string | null
           name: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          price?: number | null
+          pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
           start_date?: string | null
           target_all_games?: boolean | null
@@ -453,6 +457,8 @@ export type Database = {
           link?: string | null
           name?: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          price?: number | null
+          pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
           start_date?: string | null
           target_all_games?: boolean | null
@@ -4750,6 +4756,7 @@ export type Database = {
       }
     }
     Enums: {
+      ad_pricing_model: "cpm" | "flat"
       ai_status: "edited" | "non-edited"
       banner_placement: "game_page" | "global"
       banner_type: "narrow" | "small_square" | "large_popup" | "wide"
@@ -4929,6 +4936,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      ad_pricing_model: ["cpm", "flat"],
       ai_status: ["edited", "non-edited"],
       banner_placement: ["game_page", "global"],
       banner_type: ["narrow", "small_square", "large_popup", "wide"],
