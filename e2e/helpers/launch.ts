@@ -201,21 +201,17 @@ export async function launchApp(): Promise<AppInstance> {
   return { browser, context, page, close };
 }
 
-/**
- * Wait for the app to finish Supabase sync and show the main UI.
- * The search bar becoming visible means sync is done and the loader is gone.
- * Also waits for at least one game item to render in the sidebar.
- */
+// The search bar is already there under the sync loader; only a row in the list means the sync is done.
 export async function waitForAppReady(page: Page) {
   await page
     .getByPlaceholder(t('gameSearch.placeholder'))
     .waitFor({ state: 'visible', timeout: 60_000 });
 
-  // Wait for at least one game item to render (sync data → UI rendering may take a moment)
+  // The app gives a hung request 30 s (REQUEST_TIMEOUT_MS) before it retries, so the list may need longer than that
   await page
     .locator('[data-nav-group="game-list"]')
     .first()
-    .waitFor({ state: 'visible', timeout: 30_000 });
+    .waitFor({ state: 'visible', timeout: 90_000 });
 }
 
 /**

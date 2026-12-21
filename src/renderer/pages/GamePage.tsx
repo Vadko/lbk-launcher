@@ -40,6 +40,7 @@ import { Button } from '../components/ui/Button';
 import { MarkdownText } from '../components/ui/MarkdownText';
 import { SubscribeButton } from '../components/ui/SubscribeButton';
 import { TeamSubscribeButton } from '../components/ui/TeamSubscribeButton';
+import { Tooltip } from '../components/ui/Tooltip';
 import { WorkshopInstallButton } from '../components/ui/WorkshopInstallButton';
 import { isSpecialTranslator } from '../constants/specialTranslators';
 import { type ActionPhase, useActionPhase } from '../hooks/useActionPhase';
@@ -423,6 +424,10 @@ export function GamePage() {
 
   const installButtonPhase: ActionPhase =
     isInstalling && !isPaused ? 'pending' : installPhase;
+  const installHint =
+    isTechImprovement && isOnline && !isTombstoned
+      ? t('installButton.techImprovementHint')
+      : null;
   const installVariant =
     isGameInstalledOnSystem && isTranslationInstalled ? 'secondary' : 'primary';
 
@@ -555,38 +560,40 @@ export function GamePage() {
                   />
                 )}
                 {!isWorkshop && (
-                  <Button
-                    variant={installVariant}
-                    width="narrow"
-                    icon={
-                      <AppActionIcon
-                        phase={installButtonPhase}
-                        icon={isUpdateAvailable ? RefreshCw : Download}
-                        size={20}
-                        inheritColor={installVariant === 'primary'}
-                      />
-                    }
-                    onClick={() => void handleInstall()}
-                    aria-busy={installButtonPhase === 'pending'}
-                    disabled={
-                      isInstalling ||
-                      isUninstalling ||
-                      !isInstallable ||
-                      !isOnline ||
-                      isTombstoned
-                    }
-                    title={
-                      isTombstoned
-                        ? t('gameActions.removedFromCatalog')
-                        : !isOnline
-                          ? t('gameActions.offline')
-                          : undefined
-                    }
-                    data-gamepad-primary-action
-                    data-gamepad-action
-                  >
-                    {getInstallButtonText()}
-                  </Button>
+                  <Tooltip content={installHint} align="right" multiline>
+                    <Button
+                      variant={installVariant}
+                      width="narrow"
+                      icon={
+                        <AppActionIcon
+                          phase={installButtonPhase}
+                          icon={isUpdateAvailable ? RefreshCw : Download}
+                          size={20}
+                          inheritColor={installVariant === 'primary'}
+                        />
+                      }
+                      onClick={() => void handleInstall()}
+                      aria-busy={installButtonPhase === 'pending'}
+                      disabled={
+                        isInstalling ||
+                        isUninstalling ||
+                        !isInstallable ||
+                        !isOnline ||
+                        isTombstoned
+                      }
+                      title={
+                        isTombstoned
+                          ? t('gameActions.removedFromCatalog')
+                          : !isOnline
+                            ? t('gameActions.offline')
+                            : undefined
+                      }
+                      data-gamepad-primary-action
+                      data-gamepad-action
+                    >
+                      {getInstallButtonText()}
+                    </Button>
+                  </Tooltip>
                 )}
                 {!isWorkshop &&
                   installationInfo?.installerPath &&

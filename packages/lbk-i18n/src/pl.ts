@@ -609,6 +609,8 @@ export const pl = {
     offline: 'Brak połączenia z internetem',
     planned: 'Planowane',
     techImprovement: 'Dopracowanie techniczne',
+    techImprovementHint:
+      'Lokalizacja jest dopracowywana, najczęściej po to, aby działała z nową wersją gry. Do zakończenia prac nie można jej zainstalować.',
     reload: 'Pobierz ponownie (v{{version}})',
     update: 'Zaktualizuj do v{{version}}',
     install: 'Zainstaluj ukraińską lokalizację',
