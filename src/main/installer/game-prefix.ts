@@ -38,12 +38,17 @@ export async function findGamePrefix(filePath: string): Promise<string | null> {
   return (await findSteamPrefix(filePath)) ?? findEglPrefix(filePath);
 }
 
+// The prefix only once Proton has run the game: pfx is its own first write.
+export async function findRunGamePrefix(filePath: string): Promise<string | null> {
+  const prefix = await findGamePrefix(filePath).catch(() => null);
+  return prefix && fs.existsSync(path.join(prefix, 'pfx')) ? prefix : null;
+}
+
 // Native Linux scripts get the prefix of a game that already ran under Proton, so they need not guess it.
 export async function gamePrefixEnv(filePath: string): Promise<Record<string, string>> {
-  const prefix = await findGamePrefix(filePath).catch(() => null);
-  const pfx = prefix && path.join(prefix, 'pfx');
-  return pfx && fs.existsSync(pfx)
-    ? { STEAM_COMPAT_DATA_PATH: prefix, WINEPREFIX: pfx }
+  const prefix = await findRunGamePrefix(filePath);
+  return prefix
+    ? { STEAM_COMPAT_DATA_PATH: prefix, WINEPREFIX: path.join(prefix, 'pfx') }
     : {};
 }
 
