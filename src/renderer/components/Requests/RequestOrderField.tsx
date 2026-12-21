@@ -1,3 +1,4 @@
+import { A, G, pipe } from '@mobily/ts-belt';
 import { useId } from 'react';
 import { t } from '@/shared/i18n/i18n';
 
@@ -24,7 +25,11 @@ export function RequestOrderField({
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [error && errorId, hint && hintId].filter(Boolean).join(' ');
+  const describedBy = pipe(
+    [error ? errorId : null, hint ? hintId : null],
+    A.filter(G.isNotNullable),
+    A.join(' ')
+  );
 
   return (
     <div className="flex flex-col gap-2">

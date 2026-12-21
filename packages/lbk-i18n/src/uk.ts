@@ -639,6 +639,8 @@ export const uk = {
     subtitle:
       'Ігри, які замовила спільнота. Підтримайте збір або проголосуйте — голоси визначають чергу.',
     stats: {
+      // Before the stats have come
+      unknown: '—',
       active_one: 'активна заявка',
       active_few: 'активні заявки',
       active_many: 'активних заявок',
@@ -705,6 +707,8 @@ export const uk = {
       optional: '(необов’язково)',
       gameName: 'Назва гри',
       gameNamePlaceholder: 'Наприклад, Hollow Knight',
+      storeUrlPlaceholder: 'https://store.steampowered.com/app/…',
+      emailPlaceholder: 'you@example.com',
       storeUrl: 'Посилання на магазин',
       email: 'Email для зв’язку',
       emailHint: 'Бачить лише команда LBK',
@@ -724,7 +728,7 @@ export const uk = {
       successText_joined:
         '«{{name}}» уже є на дошці замовлень під №{{number}}, тож ми додали вашу заявку до неї.',
       invalidField: {
-        gameName: 'Вкажіть назву гри.',
+        name: 'Вкажіть назву гри.',
         storeUrl:
           'Вкажіть посилання на сторінку гри в магазині, наприклад store.steampowered.com/app/367520.',
         email: 'Перевірте адресу: вона має бути на зразок you@example.com.',

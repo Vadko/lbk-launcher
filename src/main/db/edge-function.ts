@@ -42,7 +42,7 @@ export async function callEdgeFunction<T>({
     }
     return { ok: true, data: parsed.data };
   } catch (error) {
-    console.error(`[Reviews] ${endpoint} threw:`, errorMessage(error));
+    console.error(`[EdgeFunction] ${endpoint} threw:`, errorMessage(error));
     return { ok: false, failure: reviewFailure('unreachable', endpoint) };
   }
 }

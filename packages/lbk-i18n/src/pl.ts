@@ -611,6 +611,8 @@ export const pl = {
     subtitle:
       'Gry, o które poprosiła społeczność. Wesprzyj zbiórkę lub zagłosuj — głosy ustalają kolejkę.',
     stats: {
+      // Before the stats have come
+      unknown: '—',
       active_one: 'aktywne zgłoszenie',
       active_few: 'aktywne zgłoszenia',
       active_many: 'aktywnych zgłoszeń',
@@ -677,6 +679,8 @@ export const pl = {
       optional: '(opcjonalnie)',
       gameName: 'Nazwa gry',
       gameNamePlaceholder: 'Na przykład Hollow Knight',
+      storeUrlPlaceholder: 'https://store.steampowered.com/app/…',
+      emailPlaceholder: 'you@example.com',
       storeUrl: 'Link do sklepu',
       email: 'Email do kontaktu',
       emailHint: 'Widzi go tylko zespół LBK',
@@ -696,7 +700,7 @@ export const pl = {
       successText_joined:
         '{{name}} jest już na tablicy zamówień pod nr {{number}}, więc dołączyliśmy do niego Twoje zgłoszenie.',
       invalidField: {
-        gameName: 'Podaj nazwę gry.',
+        name: 'Podaj nazwę gry.',
         storeUrl:
           'Podaj link do strony gry w sklepie, na przykład store.steampowered.com/app/367520.',
         email: 'Sprawdź adres: powinien wyglądać jak you@example.com.',

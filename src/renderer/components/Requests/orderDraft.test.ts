@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_ORDER_DRAFT, invalidOrderFields } from './orderDraft';
 
-const DRAFT = { ...EMPTY_ORDER_DRAFT, gameName: 'Celeste' };
+const DRAFT = { ...EMPTY_ORDER_DRAFT, name: 'Celeste' };
 
 describe('invalidOrderFields', () => {
   it('takes a name alone', () => {
@@ -9,9 +9,9 @@ describe('invalidOrderFields', () => {
   });
 
   it('names every wrong field in the order of the form', () => {
-    const draft = { gameName: '  ', storeUrl: 'foo:bar', email: 'me' };
+    const draft = { name: '  ', storeUrl: 'foo:bar', email: 'me' };
 
-    expect(invalidOrderFields(draft)).toEqual(['gameName', 'storeUrl', 'email']);
+    expect(invalidOrderFields(draft)).toEqual(['name', 'storeUrl', 'email']);
   });
 
   it.each([

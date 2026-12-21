@@ -1,6 +1,8 @@
 import type { ReviewFailure } from '@/shared/game-reviews-api-types';
 import type { RequestLikeInput } from '@/shared/translation-requests-types';
 
+export type VoteFailure = ReviewFailure['code'] | null;
+
 // What the row shows until the server has answered and the list is read again
 export interface RequestLikeClick extends RequestLikeInput {
   votes: number;
@@ -8,13 +10,13 @@ export interface RequestLikeClick extends RequestLikeInput {
 
 export interface RequestLikeWrite extends RequestLikeClick {
   isPending: boolean;
-  failure: ReviewFailure['code'] | null;
+  failure: VoteFailure;
 }
 
 interface RequestVote {
   isVoted: boolean;
   votes: number;
-  failure: ReviewFailure['code'] | null;
+  failure: VoteFailure;
 }
 
 export function requestVote(

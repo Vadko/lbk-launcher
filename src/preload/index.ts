@@ -79,6 +79,7 @@ const electronAPI: ElectronAPI = {
   onInstalledGamesChanged: listen('installed-games-changed'),
   launchGame: invoke('launch-game'),
   openAppLink: invoke('open-app-link'),
+  openLinkInApp: invoke('open-link-in-app'),
   restartSteam: invoke('restart-steam'),
   applyPendingLaunchOptions: invoke('apply-pending-launch-options'),
   getSteamBridgeStatus: invoke('get-steam-bridge-status'),

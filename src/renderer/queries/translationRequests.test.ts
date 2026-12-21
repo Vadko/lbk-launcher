@@ -1,3 +1,4 @@
+import { A } from '@mobily/ts-belt';
 import { MutationObserver, QueryClient, QueryObserver } from '@tanstack/react-query';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReviewResult } from '@/shared/game-reviews-api-types';
@@ -32,28 +33,23 @@ const api = {
 };
 vi.stubGlobal('window', { electronAPI: api });
 
-let queryClient: QueryClient;
-
-const watch = () => {
-  const stops = [
-    new QueryObserver(queryClient, translationRequestsQuery(LIST)).subscribe(() => {}),
-    new QueryObserver(queryClient, requestStatsQuery).subscribe(() => {}),
-    new QueryObserver(queryClient, likedRequestsQuery).subscribe(() => {}),
+// Each test gets a client of its own, with the three queries watched as the page does
+function setup() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const observers = [
+    new QueryObserver(queryClient, translationRequestsQuery(LIST)),
+    new QueryObserver(queryClient, requestStatsQuery),
+    new QueryObserver(queryClient, likedRequestsQuery),
   ];
-  return () => {
-    for (const stop of stops) {
-      stop();
-    }
+  const stops = A.map(observers, (observer) => observer.subscribe(() => undefined));
+  return {
+    queryClient,
+    statuses: () => A.map(observers, (observer) => observer.getCurrentResult().status),
+    stop: () => A.forEach(stops, (stop) => stop()),
   };
-};
-
-const statuses = () =>
-  [translationRequestsQuery(LIST), requestStatsQuery, likedRequestsQuery].map(
-    ({ queryKey }) => queryClient.getQueryState(queryKey)?.status
-  );
+}
 
 beforeEach(() => {
-  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   api.fetchTranslationRequests.mockReset().mockResolvedValue(ok(PAGE));
   api.fetchRequestStats.mockReset().mockResolvedValue(ok(STATS));
   api.fetchLikedRequestIds.mockReset().mockResolvedValue(ok(['r1']));
@@ -65,7 +61,7 @@ describe('refreshTranslationRequests', () => {
     api.fetchTranslationRequests.mockResolvedValueOnce(unreachable);
     api.fetchRequestStats.mockResolvedValueOnce(unreachable);
     api.fetchLikedRequestIds.mockResolvedValueOnce(unreachable);
-    const stop = watch();
+    const { queryClient, statuses, stop } = setup();
     await vi.waitFor(() => expect(statuses()).toEqual(['error', 'error', 'error']));
 
     refreshTranslationRequests(queryClient);
@@ -84,7 +80,7 @@ it.each([
 });
 
 describe('requestLikeOptions', () => {
-  const vote = () =>
+  const vote = (queryClient: QueryClient) =>
     new MutationObserver(queryClient, requestLikeOptions(queryClient)).mutate({
       requestId: 'r1',
       liked: true,
@@ -92,12 +88,12 @@ describe('requestLikeOptions', () => {
     });
 
   it('stays pending until the list and the votes are read again', async () => {
-    const stop = watch();
+    const { queryClient, statuses, stop } = setup();
     await vi.waitFor(() => expect(statuses()).toEqual(['success', 'success', 'success']));
     const list = Promise.withResolvers<ReviewResult<TranslationRequestsPage>>();
     api.fetchTranslationRequests.mockReturnValueOnce(list.promise);
 
-    const voted = vote();
+    const voted = vote(queryClient);
     await vi.waitFor(() => expect(api.fetchTranslationRequests).toHaveBeenCalledTimes(2));
     expect(queryClient.isMutating()).toBe(1);
 
@@ -109,14 +105,16 @@ describe('requestLikeOptions', () => {
   });
 
   it('fails with the reason and still reads the server again', async () => {
-    const stop = watch();
+    const { queryClient, statuses, stop } = setup();
     await vi.waitFor(() => expect(statuses()).toEqual(['success', 'success', 'success']));
     api.setRequestLike.mockResolvedValue({
       ok: false,
       failure: { code: 'rate_limit', kind: 'retry' },
     });
 
-    await expect(vote()).rejects.toMatchObject({ failure: { code: 'rate_limit' } });
+    await expect(vote(queryClient)).rejects.toMatchObject({
+      failure: { code: 'rate_limit' },
+    });
     expect(api.fetchLikedRequestIds).toHaveBeenCalledTimes(2);
     expect(api.fetchTranslationRequests).toHaveBeenCalledTimes(2);
     stop();

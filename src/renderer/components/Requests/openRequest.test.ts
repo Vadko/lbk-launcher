@@ -3,8 +3,7 @@ import { openRequest } from './openRequest';
 
 const electronAPI = {
   findDeepLinkGameId: vi.fn<() => Promise<string | null>>(),
-  openAppLink: vi.fn(() => Promise.resolve()),
-  openExternal: vi.fn(() => Promise.resolve()),
+  openLinkInApp: vi.fn(() => Promise.resolve()),
 };
 const navigate = vi.fn();
 
@@ -28,7 +27,7 @@ describe('openRequest', () => {
 
     expect(electronAPI.findDeepLinkGameId).toHaveBeenCalledWith('celeste', 'A, B');
     expect(navigate).toHaveBeenCalledWith('/game/g1');
-    expect(electronAPI.openAppLink).not.toHaveBeenCalled();
+    expect(electronAPI.openLinkInApp).not.toHaveBeenCalled();
   });
 
   it('opens the store when the catalog does not have the translation yet', async () => {
@@ -37,23 +36,19 @@ describe('openRequest', () => {
     await openRequest({ translation: TRANSLATION, storeUrl: STEAM }, navigate);
 
     expect(navigate).not.toHaveBeenCalled();
-    expect(electronAPI.openAppLink).toHaveBeenCalledWith('steam', STEAM);
+    expect(electronAPI.openLinkInApp).toHaveBeenCalledWith(STEAM);
   });
 
-  it.each([
-    ['Steam', STEAM, 'steam'],
-    ['Epic', 'https://store.epicgames.com/en-US/p/celeste', 'epic'],
-  ])("opens a %s page in the store's app", async (_label, storeUrl, app) => {
-    await openRequest({ translation: null, storeUrl }, navigate);
+  it('opens the store without a translation', async () => {
+    await openRequest({ translation: null, storeUrl: STEAM }, navigate);
 
-    expect(electronAPI.openAppLink).toHaveBeenCalledWith(app, storeUrl);
+    expect(electronAPI.openLinkInApp).toHaveBeenCalledWith(STEAM);
   });
 
-  it('opens any other store in the browser', async () => {
-    const storeUrl = 'https://www.gog.com/en/game/celeste';
+  it('does nothing without a translation or a store', async () => {
+    await openRequest({ translation: null, storeUrl: null }, navigate);
 
-    await openRequest({ translation: null, storeUrl }, navigate);
-
-    expect(electronAPI.openExternal).toHaveBeenCalledWith(storeUrl);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(electronAPI.openLinkInApp).not.toHaveBeenCalled();
   });
 });

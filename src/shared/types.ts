@@ -371,6 +371,8 @@ export interface ElectronAPI
   // Game launcher
   launchGame: (game: Game) => Promise<LaunchGameResult>;
   openAppLink: (app: LinkApp, url: string) => Promise<void>;
+  // The app that knows the link, Steam or Epic, else the browser
+  openLinkInApp: (url: string) => Promise<void>;
   // Steam integration
   applyPendingLaunchOptions: (game: Game) => Promise<ApplyPendingLaunchOptionsResult>;
   /**

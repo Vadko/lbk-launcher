@@ -14,7 +14,7 @@ import {
 import { getMachineId } from '../tracking';
 import { callEdgeFunction } from './edge-function';
 import { keepValid } from './keep-valid';
-import { reviewFailure } from './review-failure';
+import { failureOf } from './review-failure';
 
 const pageSchema = z
   .object({
@@ -56,10 +56,10 @@ export function fetchRequestStats(): Promise<ReviewResult<RequestStats>> {
   });
 }
 
-export async function fetchLikedRequestIds(): Promise<ReviewResult<string[]>> {
+export function fetchLikedRequestIds(): Promise<ReviewResult<string[]>> {
   const userIdentifier = getMachineId();
   if (!userIdentifier) {
-    return { ok: true, data: [] };
+    return Promise.resolve({ ok: true, data: [] });
   }
   return callEdgeFunction({
     endpoint: 'translation-requests?action=liked',
@@ -69,17 +69,15 @@ export async function fetchLikedRequestIds(): Promise<ReviewResult<string[]>> {
   });
 }
 
-export async function setRequestLike({
+export function setRequestLike({
   requestId,
   liked,
 }: RequestLikeInput): Promise<ReviewResult<null>> {
   const endpoint = 'translation-requests?action=like';
   const userIdentifier = getMachineId();
+  // Tracking has logged the missing id already, so a vote click adds no Sentry event of its own
   if (!userIdentifier) {
-    return {
-      ok: false,
-      failure: reviewFailure('invalid_body', endpoint, 'no machine id'),
-    };
+    return Promise.resolve({ ok: false, failure: failureOf('invalid_body') });
   }
   return callEdgeFunction({
     endpoint,

@@ -611,6 +611,8 @@ export const en = {
     subtitle:
       'Games the community asked for. Back a fundraiser or vote, and votes decide the queue.',
     stats: {
+      // Before the stats have come
+      unknown: '—',
       active_one: 'active request',
       active_few: 'active requests',
       active_many: 'active requests',
@@ -677,6 +679,8 @@ export const en = {
       optional: '(optional)',
       gameName: 'Game title',
       gameNamePlaceholder: 'For example, Hollow Knight',
+      storeUrlPlaceholder: 'https://store.steampowered.com/app/…',
+      emailPlaceholder: 'you@example.com',
       storeUrl: 'Store link',
       email: 'Contact email',
       emailHint: 'Only the LBK team sees it',
@@ -696,7 +700,7 @@ export const en = {
       successText_joined:
         '{{name}} is already on the requests board as #{{number}}, so we added your request to it.',
       invalidField: {
-        gameName: 'Enter the game title.',
+        name: 'Enter the game title.',
         storeUrl:
           'Enter a link to the game’s store page, such as store.steampowered.com/app/367520.',
         email: 'Check the address: it should look like you@example.com.',

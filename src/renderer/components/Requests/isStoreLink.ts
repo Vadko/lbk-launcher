@@ -1,4 +1,4 @@
-const MAX_LENGTH = 500;
+export const STORE_LINK_MAX_LENGTH = 500;
 const SCHEME = /^[a-z][a-z0-9+.-]*:(?!\d)/i;
 const STORE_HOST = /\.[a-z][a-z0-9-]*$/i;
 
@@ -12,6 +12,6 @@ export function isStoreLink(text: string): boolean {
   return (
     url?.protocol === 'https:' &&
     STORE_HOST.test(url.hostname) &&
-    url.href.length <= MAX_LENGTH
+    url.href.length <= STORE_LINK_MAX_LENGTH
   );
 }

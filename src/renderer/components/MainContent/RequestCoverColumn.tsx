@@ -1,10 +1,8 @@
-interface RequestCover {
-  id: string;
-  url: string | null;
-}
+import { A } from '@mobily/ts-belt';
+import type { BannerCover } from './bannerCovers';
 
 interface RequestCoverColumnProps {
-  covers: RequestCover[];
+  covers: readonly BannerCover[];
   slots: number;
   className: string;
 }
@@ -14,7 +12,7 @@ export function RequestCoverColumn({
   slots,
   className,
 }: RequestCoverColumnProps) {
-  const tiles = Array.from({ length: slots }, (_, index) => covers.at(index));
+  const tiles = A.makeWithIndex(slots, (index) => covers.at(index));
 
   return (
     <div className={`flex w-[109px] shrink-0 flex-col ${className}`}>

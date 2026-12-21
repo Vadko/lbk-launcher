@@ -116,7 +116,7 @@ describe('callReviewFunction', () => {
 
       expect(await reply()).toEqual({ ok: false, failure: { code, kind } });
       expect((level === 'warn' ? warn : error).mock.calls).toEqual([
-        [`[Reviews] reviews?action=reply failed: ${code}`],
+        [`[EdgeFunction] reviews?action=reply failed: ${code}`],
       ]);
       expect((level === 'warn' ? error : warn).mock.calls).toEqual([]);
     }
@@ -162,13 +162,13 @@ describe('callReviewFunction', () => {
       'a code newer than this build as a warning',
       new Response('{"success":false,"error":"new_code"}', { status: 400 }),
       'warn',
-      ['[Reviews] reviews?action=reply failed: refused', 'HTTP 400 new_code'],
+      ['[EdgeFunction] reviews?action=reply failed: refused', 'HTTP 400 new_code'],
     ],
     [
       "the gateway's own 4xx as an error",
       new Response('Not found', { status: 404 }),
       'error',
-      ['[Reviews] reviews?action=reply failed: gateway_refused', 'HTTP 404'],
+      ['[EdgeFunction] reviews?action=reply failed: gateway_refused', 'HTTP 404'],
     ],
   ] as const)('logs %s', async (_label, response, level, line) => {
     state.invoke.mockResolvedValue({
@@ -222,7 +222,7 @@ describe('callReviewFunction', () => {
       failure: { code: 'bad_response', kind: 'retry' },
     });
     expect(error).toHaveBeenCalledWith(
-      '[Reviews] reviews?action=reply failed: bad_response',
+      '[EdgeFunction] reviews?action=reply failed: bad_response',
       expect.stringContaining('✖')
     );
   });
@@ -245,7 +245,7 @@ describe('callReviewFunction', () => {
       failure: { code: 'unreachable', kind: 'retry' },
     });
     expect(error).toHaveBeenCalledWith(
-      '[Reviews] reviews?action=reply threw:',
+      '[EdgeFunction] reviews?action=reply threw:',
       'Missing Supabase credentials'
     );
   });

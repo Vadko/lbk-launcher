@@ -68,11 +68,12 @@ export interface RequestLikeInput {
   liked: boolean;
 }
 
-export interface TranslationRequestInput {
+// A type, not an interface, so the form can map over its fields
+export type TranslationRequestInput = {
   name: string;
   storeUrl: string;
   email: string;
-}
+};
 
 export const submittedRequestSchema = z.object({
   number: z.number(),

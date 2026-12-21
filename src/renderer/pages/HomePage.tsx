@@ -1,19 +1,12 @@
-import { useEffect } from 'react';
 import { MainPage } from '../components/MainContent/MainPage';
-import { useStore } from '../store/useStore';
+import { useClearSelectedGame } from '../hooks/useClearSelectedGame';
 
 /**
  * Launcher home page
  * Shows InstalledGamesSection, NewGamesSection, TrendGamesSection
  */
 export function HomePage() {
-  const setSelectedGame = useStore((state) => state.setSelectedGame);
-
-  // Clear the selected game when navigating to the home page
-  // This prevents the animation from the previous game to the new one
-  useEffect(() => {
-    setSelectedGame(null);
-  }, [setSelectedGame]);
+  useClearSelectedGame();
 
   return <MainPage />;
 }

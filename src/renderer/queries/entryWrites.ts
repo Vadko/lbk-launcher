@@ -1,6 +1,7 @@
 import type { Mutation, QueryClient } from '@tanstack/react-query';
+import type { FailureError } from './failureError';
 import { feedbackPostsKey, reviewWritesKey } from './gameReviewsQueryKey';
-import type { ReviewAnswer, ReviewWrite, ReviewWriteError } from './reviewWrite';
+import type { ReviewAnswer, ReviewWrite } from './reviewWrite';
 import type { FeedbackPostResult } from './sendFeedbackPost';
 import type { FeedbackPostVariables } from './submitFeedbackPost';
 
@@ -19,12 +20,10 @@ export function findReviewWrite(
   gameId: string,
   entryId: string
 ) {
-  return queryClient
-    .getMutationCache()
-    .find<ReviewAnswer, ReviewWriteError, ReviewWrite>({
-      mutationKey: reviewWritesKey(gameId),
-      predicate: writesEntry(entryId),
-    });
+  return queryClient.getMutationCache().find<ReviewAnswer, FailureError, ReviewWrite>({
+    mutationKey: reviewWritesKey(gameId),
+    predicate: writesEntry(entryId),
+  });
 }
 
 export function forgetReviewWrite(

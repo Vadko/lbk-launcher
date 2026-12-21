@@ -1,8 +1,9 @@
+import { A } from '@mobily/ts-belt';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
 import { useResource } from '../../hooks/useResource';
-import { getGameImageUrl } from '../../utils/imageUrl';
 import { Button } from '../ui/Button';
+import { bannerCovers } from './bannerCovers';
 import { RequestCoverColumn } from './RequestCoverColumn';
 import { RequestsBannerStats } from './RequestsBannerStats';
 
@@ -12,28 +13,22 @@ const LEFT_COLUMN_COVERS = 4;
 export function TranslationRequestsBanner() {
   const navigate = useNavigate();
   const popular = useResource('popularGames');
-  const covers = (popular.value ?? [])
-    .filter((game) => !game.is_adult && game.capsule_path)
-    .slice(0, COVER_COUNT)
-    .map((game) => ({
-      id: game.id,
-      url: getGameImageUrl(game.capsule_path, game.updated_at),
-    }));
+  const covers = bannerCovers(popular.value ?? [], COVER_COUNT);
 
   return (
     <section className="glass-card-no-motion glass-card-gold @container relative overflow-hidden">
       <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-16 rounded-full bg-color-mixed/60 blur-[86px]" />
-      <div className="pointer-events-none absolute -bottom-16 left-16 h-20 w-88.75 rounded-full bg-[#f38e3b]/60 blur-[86px]" />
+      <div className="pointer-events-none absolute -bottom-16 left-16 h-20 w-88.75 rounded-full bg-color-ember/60 blur-[86px]" />
       <div className="absolute inset-y-0 left-5 flex gap-3.75">
         <div className="hidden @4xl:block">
           <RequestCoverColumn
-            covers={covers.slice(0, LEFT_COLUMN_COVERS)}
+            covers={A.take(covers, LEFT_COLUMN_COVERS)}
             slots={LEFT_COLUMN_COVERS}
             className="-mt-27.5 gap-4.25"
           />
         </div>
         <RequestCoverColumn
-          covers={covers.slice(LEFT_COLUMN_COVERS)}
+          covers={A.drop(covers, LEFT_COLUMN_COVERS)}
           slots={COVER_COUNT - LEFT_COLUMN_COVERS}
           className="-mt-7 gap-5"
         />

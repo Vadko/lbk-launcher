@@ -42,9 +42,8 @@ vi.mock('../store/useReviewAuthorStore', () => ({
   },
 }));
 
-const { ReviewWriteError, reviewWriteOptions, writeReview } = await import(
-  './reviewWrite'
-);
+const { FailureError } = await import('./failureError');
+const { reviewWriteOptions, writeReview } = await import('./reviewWrite');
 
 const reply: ReviewWrite = {
   kind: 'reply',
@@ -115,7 +114,7 @@ describe('writeReview', () => {
     mocks.sendReviewReply.mockResolvedValue(rateLimit);
 
     await expect(writeReview(reply)).rejects.toEqual(
-      new ReviewWriteError({ code: 'rate_limit', kind: 'retry' })
+      new FailureError({ code: 'rate_limit', kind: 'retry' })
     );
   });
 
@@ -143,7 +142,7 @@ describe('writeReview', () => {
     mocks.sendReviewReply.mockResolvedValue(needsAuthor);
     mocks.ensureAuthor.mockResolvedValue(OWL);
 
-    await expect(writeReview(reply)).rejects.toBeInstanceOf(ReviewWriteError);
+    await expect(writeReview(reply)).rejects.toBeInstanceOf(FailureError);
     expect(mocks.ensureAuthor).toHaveBeenCalledTimes(1);
     expect(sentReplies()).toHaveLength(2);
   });

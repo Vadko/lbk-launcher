@@ -1,3 +1,4 @@
+import { A, D } from '@mobily/ts-belt';
 import type { LinkApp } from '../../shared/types';
 import { type AppOpener, openWithFallback } from './open-external';
 import { openInSteamClient } from './steam-launcher';
@@ -86,4 +87,10 @@ export function appUrlFor(app: LinkApp, url: string): string | null {
 
 export function openAppLink(app: LinkApp, url: string): Promise<void> {
   return openWithFallback(appUrlFor(app, url), url, APP_LINKS[app].open);
+}
+
+// The first app that knows the link opens it, and any other link goes to the browser
+export function openLinkInApp(url: string): Promise<void> {
+  const app = A.find(D.keys(APP_LINKS), (each) => appUrlFor(each, url) !== null);
+  return app ? openAppLink(app, url) : openWithFallback(null, url);
 }

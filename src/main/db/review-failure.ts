@@ -40,16 +40,22 @@ function kindOf(code: ReviewFailureCode): ReviewFailureKind {
   return RETRY.has(code) ? 'retry' : 'rejected';
 }
 
+// For a failure something else has already logged
+export const failureOf = (code: ReviewFailureCode): ReviewFailure => ({
+  code,
+  kind: kindOf(code),
+});
+
 export function reviewFailure(
   code: ReviewFailureCode,
   call: string,
   detail?: string
 ): ReviewFailure {
   console[SENTRY.has(code) ? 'error' : 'warn'](
-    `[Reviews] ${call} failed: ${code}`,
+    `[EdgeFunction] ${call} failed: ${code}`,
     ...(detail === undefined ? [] : [detail])
   );
-  return { code, kind: kindOf(code) };
+  return failureOf(code);
 }
 
 export async function httpFailure(error: unknown, call: string): Promise<ReviewFailure> {

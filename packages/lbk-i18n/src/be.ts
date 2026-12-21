@@ -611,6 +611,8 @@ export const be = {
     subtitle:
       'Гульні, якія папрасіла супольнасць. Падтрымайце збор або прагаласуйце — галасы вызначаюць чаргу.',
     stats: {
+      // Before the stats have come
+      unknown: '—',
       active_one: 'актыўная заяўка',
       active_few: 'актыўныя заяўкі',
       active_many: 'актыўных заявак',
@@ -677,6 +679,8 @@ export const be = {
       optional: '(неабавязкова)',
       gameName: 'Назва гульні',
       gameNamePlaceholder: 'Напрыклад, Hollow Knight',
+      storeUrlPlaceholder: 'https://store.steampowered.com/app/…',
+      emailPlaceholder: 'you@example.com',
       storeUrl: 'Спасылка на краму',
       email: 'Email для сувязі',
       emailHint: 'Бачыць толькі каманда LBK',
@@ -696,7 +700,7 @@ export const be = {
       successText_joined:
         '«{{name}}» ужо ёсць на дошцы заказаў пад №{{number}}, таму мы далучылі вашу заяўку да яе.',
       invalidField: {
-        gameName: 'Пазначце назву гульні.',
+        name: 'Пазначце назву гульні.',
         storeUrl:
           'Пазначце спасылку на старонку гульні ў краме, напрыклад store.steampowered.com/app/367520.',
         email: 'Праверце адрас: ён мае быць накшталт you@example.com.',

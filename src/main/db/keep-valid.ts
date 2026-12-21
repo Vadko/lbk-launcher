@@ -7,7 +7,7 @@ export function keepValid<T>(items: unknown[], schema: z.ZodType<T>, what: strin
   const dropped = results.find((result) => !result.success);
   if (dropped && !dropped.success) {
     console.error(
-      `[Reviews] Dropped ${items.length - kept.length} of ${items.length} ${what}:`,
+      `[EdgeFunction] Dropped ${items.length - kept.length} of ${items.length} ${what}:`,
       z.prettifyError(dropped.error)
     );
   }

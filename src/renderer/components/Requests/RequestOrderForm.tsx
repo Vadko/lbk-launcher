@@ -1,19 +1,20 @@
 import { InfoIcon, LinkIcon, SearchIcon } from 'lucide-react';
 import { useState } from 'react';
 import { t } from '@/shared/i18n/i18n';
+import type { TranslationRequestInput } from '@/shared/translation-requests-types';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { selectGamepadTarget } from '../../utils/selectGamepadTarget';
 import { Input } from '../ui/Input';
-import { invalidOrderFields, type OrderDraft, type OrderField } from './orderDraft';
+import { invalidOrderFields, MAX_LENGTH, type OrderField } from './orderDraft';
 import { RequestOrderField } from './RequestOrderField';
 
 const HOW_IT_WORKS = ['funding', 'free', 'exists'] as const;
 
 interface RequestOrderFormProps {
   id: string;
-  draft: OrderDraft;
+  draft: TranslationRequestInput;
   error: string | null;
-  onChange: (draft: OrderDraft) => void;
+  onChange: (draft: TranslationRequestInput) => void;
   onSubmit: () => void;
 }
 
@@ -58,18 +59,18 @@ export function RequestOrderForm({
     <form id={id} noValidate className="flex flex-col gap-6" onSubmit={handleSubmit}>
       <RequestOrderField
         label={t('translationRequests.orderModal.gameName')}
-        error={errorOf('gameName')}
+        error={errorOf('name')}
         required
       >
         {(control) => (
           <Input
             {...control}
-            name="gameName"
-            value={draft.gameName}
-            onChange={(gameName) => onChange({ ...draft, gameName })}
+            name="name"
+            value={draft.name}
+            onChange={(name) => onChange({ ...draft, name })}
             placeholder={t('translationRequests.orderModal.gameNamePlaceholder')}
             icon={<SearchIcon size={20} className="text-text-muted" />}
-            maxLength={200}
+            maxLength={MAX_LENGTH.name}
             required
             autoFocus
             data-gamepad-modal-item
@@ -88,8 +89,8 @@ export function RequestOrderForm({
             name="storeUrl"
             value={draft.storeUrl}
             onChange={(storeUrl) => onChange({ ...draft, storeUrl })}
-            placeholder="https://store.steampowered.com/app/…"
-            maxLength={500}
+            placeholder={t('translationRequests.orderModal.storeUrlPlaceholder')}
+            maxLength={MAX_LENGTH.storeUrl}
             icon={<LinkIcon size={20} className="text-text-muted" />}
             data-gamepad-modal-item
           />
@@ -108,8 +109,8 @@ export function RequestOrderForm({
             name="email"
             value={draft.email}
             onChange={(email) => onChange({ ...draft, email })}
-            placeholder="you@example.com"
-            maxLength={254}
+            placeholder={t('translationRequests.orderModal.emailPlaceholder')}
+            maxLength={MAX_LENGTH.email}
             data-gamepad-modal-item
           />
         )}

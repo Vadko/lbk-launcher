@@ -64,6 +64,9 @@
   --color-color-main: rgb(var(--color-main));
   --color-color-accent: rgb(var(--color-accent));
   --color-color-mixed: rgb(var(--color-mixed));
+  --color-color-sky: rgb(var(--color-sky));
+  --color-color-lavender: rgb(var(--color-lavender));
+  --color-color-ember: rgb(var(--color-ember));
 }
 
 /* Unlayered rules beat every utility in v4, so element-level resets must live in a layer */
@@ -105,6 +108,9 @@
     --color-main: 168 207 150;
     --color-accent: 255 164 122;
     --color-mixed: 239 238 173;
+    --color-sky: 165 216 255;
+    --color-lavender: 196 181 253;
+    --color-ember: 243 142 59;
 
     /* RGB triplets behind the --color-* tokens in @theme inline */
     --bg-dark-rgb: 15 15 16;

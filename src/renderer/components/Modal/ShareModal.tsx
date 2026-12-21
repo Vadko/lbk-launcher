@@ -20,9 +20,10 @@ import { Modal } from './Modal';
 interface ShareModalProps {
   isOpen: boolean;
   onClose: () => void;
-  url: string;
-  text: string;
-  analytics: Record<string, string>;
+  gameSlug: string;
+  teamSlug: string;
+  gameName: string;
+  teamName: string;
 }
 
 interface SocialPlatform {
@@ -101,13 +102,16 @@ const GHOST_LABEL_STYLE: React.CSSProperties = {
 export function ShareModal({
   isOpen,
   onClose,
-  url: shareUrl,
-  text: shareText,
-  analytics,
+  gameSlug,
+  teamSlug,
+  gameName,
+  teamName,
 }: ShareModalProps) {
   const [urlCopied, setUrlCopied] = useState(false);
   const copyPhase = useActionPhase({ minPendingMs: 0 });
   const copied = copyPhase.phase === 'done';
+  const shareUrl = `https://lbklauncher.com/open/${gameSlug}/${teamSlug}`;
+  const shareText = t('shareModal.text', { game: gameName, team: teamName });
   const socialPlatforms = createSocialPlatforms();
 
   const handleCopy = () => {
@@ -135,7 +139,11 @@ export function ShareModal({
 
   const handleShare = (platform: SocialPlatform) => {
     const url = platform.getShareUrl(shareUrl, shareText);
-    trackEvent('Share', { Platform: platform.name, ...analytics });
+    trackEvent('Share', {
+      Platform: platform.name,
+      'Game Name': gameName,
+      Team: teamName,
+    });
     window.open(url, '_blank', 'noopener,noreferrer');
   };
 

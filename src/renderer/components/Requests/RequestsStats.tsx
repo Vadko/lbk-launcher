@@ -1,36 +1,31 @@
 import { useQuery } from '@tanstack/react-query';
+import { formatNumber } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
-import { perLocale } from '@/shared/i18n/locale';
 import { requestStatsQuery } from '../../queries/translationRequests';
-
-const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
-
-const UNKNOWN = '—';
 
 const VALUE =
   'bg-linear-to-r/srgb from-color-main to-color-accent whitespace-nowrap bg-clip-text font-head text-3xl font-black leading-none text-transparent @3xl:text-5xl';
 
 export function RequestsStats() {
   const { data: stats } = useQuery(requestStatsQuery);
-  const format = numberFormat();
   const cards = [
     {
       id: 'active',
-      value: stats ? format.format(stats.active) : UNKNOWN,
+      value: stats ? formatNumber(stats.active) : t('translationRequests.stats.unknown'),
       label: t('translationRequests.stats.active', { count: stats?.active ?? 0 }),
     },
     {
       id: 'raised',
       value: stats
         ? t('translationRequests.stats.raisedValue', {
-            amount: format.format(stats.raised),
+            amount: formatNumber(stats.raised),
           })
-        : UNKNOWN,
+        : t('translationRequests.stats.unknown'),
       label: t('translationRequests.stats.raised'),
     },
     {
       id: 'translated',
-      value: stats ? format.format(stats.done) : UNKNOWN,
+      value: stats ? formatNumber(stats.done) : t('translationRequests.stats.unknown'),
       label: t('translationRequests.stats.translated', { count: stats?.done ?? 0 }),
     },
   ];

@@ -203,9 +203,10 @@ export function GameHero({ game }: GameHeroProps) {
               <ShareModal
                 isOpen={isModalOpen}
                 onClose={() => setIsModalOpen(false)}
-                url={`https://lbklauncher.com/open/${game.slug}/${teamSlug}`}
-                text={t('shareModal.text', { game: game.name, team: game.team })}
-                analytics={{ 'Game Name': game.name, Team: game.team }}
+                gameSlug={game.slug}
+                teamSlug={teamSlug}
+                gameName={game.name}
+                teamName={game.team}
               />
               <Button
                 variant="secondary"

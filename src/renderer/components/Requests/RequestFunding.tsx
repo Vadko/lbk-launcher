@@ -1,7 +1,5 @@
+import { formatNumber } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
-import { perLocale } from '@/shared/i18n/locale';
-
-const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
 
 interface RequestFundingProps {
   raised: number;
@@ -9,10 +7,9 @@ interface RequestFundingProps {
 }
 
 export function RequestFunding({ raised, goal }: RequestFundingProps) {
-  const format = numberFormat();
   const amounts = t('translationRequests.funding', {
-    raised: format.format(raised),
-    goal: format.format(goal),
+    raised: formatNumber(raised),
+    goal: formatNumber(goal),
   });
   const percent = Math.min(100, Math.round((raised / goal) * 100));
 

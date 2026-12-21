@@ -1,3 +1,4 @@
+import { A, G } from '@mobily/ts-belt';
 import {
   useMutation,
   useMutationState,
@@ -5,30 +6,29 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import type { TranslationRequest } from '@/shared/translation-requests-types';
-import {
-  type RequestLikeClick,
-  type RequestLikeWrite,
-  requestVote,
-} from '../components/Requests/requestVote';
+import { type RequestLikeWrite, requestVote } from './requestVote';
 import {
   likedRequestsQuery,
+  type RequestLikeMutation,
   requestLikeOptions,
   requestLikesKey,
-  TranslationRequestError,
 } from './translationRequests';
+
+const likeWriteOf = ({ state }: RequestLikeMutation): RequestLikeWrite | undefined =>
+  state.variables && {
+    ...state.variables,
+    isPending: state.status === 'pending',
+    failure: state.error?.failure.code ?? null,
+  };
 
 export function useRequestVotes() {
   const { data: likedIds = [] } = useQuery(likedRequestsQuery);
   const { mutate } = useMutation(requestLikeOptions(useQueryClient()));
-  const writes = useMutationState({
+  const states = useMutationState<RequestLikeWrite | undefined, RequestLikeMutation>({
     filters: { mutationKey: requestLikesKey },
-    select: ({ state }): RequestLikeWrite => ({
-      ...(state.variables as RequestLikeClick),
-      isPending: state.status === 'pending',
-      failure:
-        state.error instanceof TranslationRequestError ? state.error.failure.code : null,
-    }),
+    select: likeWriteOf,
   });
+  const writes = A.filter(states, G.isNotNullable);
   const voteOf = (request: TranslationRequest) => requestVote(request, likedIds, writes);
 
   return {

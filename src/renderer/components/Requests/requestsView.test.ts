@@ -8,21 +8,17 @@ const STATS = {
   stages: { queued: 2, fundraising: 1, in_progress: 2, done: 3 },
 };
 
+const NO_STAGES = { ...STATS, stages: undefined };
+
 describe('tabCount', () => {
   it.each([
-    ['all', 8],
-    ['queued', 2],
-    ['done', 3],
-  ] as const)('%s', (tab, count) => {
-    expect(tabCount(tab, STATS)).toBe(count);
-  });
-
-  it('knows no count of a stage before the stats, or from a server that sends none', () => {
-    expect(tabCount('queued', undefined)).toBeUndefined();
-    expect(tabCount('queued', { ...STATS, stages: undefined })).toBeUndefined();
-  });
-
-  it('counts all requests from the totals alone', () => {
-    expect(tabCount('all', { ...STATS, stages: undefined })).toBe(8);
+    ['all', 'all', STATS, 8],
+    ['a stage', 'queued', STATS, 2],
+    ['the done stage', 'done', STATS, 3],
+    ['a stage before the stats', 'queued', undefined, undefined],
+    ['a stage from a server that sends none', 'queued', NO_STAGES, undefined],
+    ['all from the totals alone', 'all', NO_STAGES, 8],
+  ] as const)('%s', (_label, tab, stats, count) => {
+    expect(tabCount(tab, stats)).toBe(count);
   });
 });

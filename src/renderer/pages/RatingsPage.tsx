@@ -1,16 +1,17 @@
 import { ThumbsUpIcon } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDownloads } from '@/shared/formatters';
+import { formatDownloads, formatNumber } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
-import { perLocale } from '@/shared/i18n/locale';
 import type { GameRatingItem, TeamRatingItem } from '@/shared/ratings-types';
 import { StatusBadge } from '../components/Elements/StatusBadge';
+import { PageScroll } from '../components/Layout/PageScroll';
 import { RatingsSearch } from '../components/Ratings/RatingsSearch';
 import { type RatingsColumn, RatingsTable } from '../components/Ratings/RatingsTable';
 import type { RatingsFilter } from '../components/Ratings/ratingsFilter';
 import { Button } from '../components/ui/Button';
 import { SlidingTabs } from '../components/ui/SlidingTabs';
+import { useClearSelectedGame } from '../hooks/useClearSelectedGame';
 import { useResource } from '../hooks/useResource';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
 import { useStore } from '../store/useStore';
@@ -27,12 +28,10 @@ const teamKey = (team: TeamRatingItem) => team.name;
 const gameKey = (game: GameRatingItem) => game.id;
 const gameName = (game: GameRatingItem) => game.name;
 
-const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
-
 const likesCell = (likes: number) => (
   <span className="inline-flex items-center gap-1.5 font-bold text-color-main">
     <ThumbsUpIcon size={14} />
-    {numberFormat().format(likes)}
+    {formatNumber(likes)}
   </span>
 );
 
@@ -48,7 +47,7 @@ const detailsButton = (onClick: () => void) => (
 
 export function RatingsPage() {
   const navigate = useNavigate();
-  const setSelectedGame = useStore((state) => state.setSelectedGame);
+  useClearSelectedGame();
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
   const [tab, setTab] = useState<RatingsTab>('teams');
   const [pages, setPages] = useState<Record<RatingsTab, number>>({
@@ -68,10 +67,6 @@ export function RatingsPage() {
   const teams = ratings.value?.teams ?? null;
   const games = ratings.value?.games ?? null;
   const failed = ratings.status === 'failed';
-
-  useEffect(() => {
-    setSelectedGame(null);
-  }, [setSelectedGame]);
 
   const teamColumns: RatingsColumn<TeamRatingItem>[] = [
     {
@@ -146,10 +141,7 @@ export function RatingsPage() {
   ];
 
   return (
-    <div
-      data-gamepad-main-content
-      className={`flex-1 grid grid-cols-1 justify-items-center items-start px-8 ${isGamepadMode ? 'py-4' : ''} overflow-y-auto justify-center custom-scrollbar`}
-    >
+    <PageScroll>
       <div className="main-page flex flex-col gap-6 h-auto w-full max-w-[1564px]">
         <div className="grid gap-2">
           <h1 className="text-4xl font-head font-semibold text-text-main">
@@ -214,6 +206,6 @@ export function RatingsPage() {
           />
         )}
       </div>
-    </div>
+    </PageScroll>
   );
 }

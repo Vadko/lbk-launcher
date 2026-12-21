@@ -1,7 +1,6 @@
 import { type Mutation, mutationOptions, type QueryClient } from '@tanstack/react-query';
 import type {
   ReviewEditResult,
-  ReviewFailure,
   ReviewResult,
   ReviewWriteResult,
 } from '@/shared/game-reviews-api-types';
@@ -11,6 +10,7 @@ import { useSubscriptionsStore } from '../store/useSubscriptionsStore';
 import { type ModerationVerdict, moderationVerdict } from '../utils/moderationVerdict';
 import type { ReviewRefusalReason } from '../utils/reviewRefusalMessage';
 import { reviewRefusalNotice } from '../utils/reviewRefusalNotice';
+import { FailureError } from './failureError';
 import { reviewWritesKey } from './gameReviewsQueryKey';
 import { refreshGameReviews } from './refreshGameReviews';
 import { sendReviewEdit, sendReviewReply } from './reviewsClient';
@@ -40,14 +40,7 @@ export interface ReviewAnswer {
   answeredAt: number;
 }
 
-// A failure a resend may get past, so the write stays with its resend button
-export class ReviewWriteError extends Error {
-  constructor(readonly failure: ReviewFailure) {
-    super(failure.code);
-  }
-}
-
-export type ReviewWriteMutation = Mutation<ReviewAnswer, ReviewWriteError, ReviewWrite>;
+export type ReviewWriteMutation = Mutation<ReviewAnswer, FailureError, ReviewWrite>;
 
 type WriteResult = ReviewResult<ReviewWriteResult | ReviewEditResult>;
 
@@ -97,7 +90,8 @@ export async function writeReview(write: ReviewWrite): Promise<ReviewAnswer> {
     }
   }
   if (!result.ok && result.failure.kind !== 'rejected') {
-    throw new ReviewWriteError(result.failure);
+    // A failure a resend may get past, so the write stays with its resend button
+    throw new FailureError(result.failure);
   }
   return { ...answerOf(write, result), answeredAt: Date.now() };
 }
@@ -107,7 +101,7 @@ export function reviewWriteOptions(
   gameId: string,
   gameName: string
 ) {
-  return mutationOptions<ReviewAnswer, ReviewWriteError, ReviewWrite>({
+  return mutationOptions<ReviewAnswer, FailureError, ReviewWrite>({
     mutationKey: reviewWritesKey(gameId),
     mutationFn: writeReview,
     // Main reports an unreachable server as a failure, which a paused mutation would hide

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { useClearSelectedGame } from '../hooks/useClearSelectedGame';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
-import { useStore } from '../store/useStore';
 
 const SITE_ORIGIN = 'https://lbklauncher.com';
 
@@ -9,17 +9,11 @@ const SITE_ORIGIN = 'https://lbklauncher.com';
  * Page for pages from the site
  */
 export function SitePage() {
-  const setSelectedGame = useStore((state) => state.setSelectedGame);
+  useClearSelectedGame();
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
   const { page } = useParams<{ page: string }>();
   const [iframeHeight, setIframeHeight] = useState<number | null>(null);
   const [measuredPage, setMeasuredPage] = useState(page);
-
-  // Clear the selected game when navigating to this page
-  // This prevents the animation from the previous game to the new one
-  useEffect(() => {
-    setSelectedGame(null);
-  }, [setSelectedGame]);
 
   // Reset the height when navigating to another site page, to avoid briefly
   // showing the previous page's height before the new postMessage arrives

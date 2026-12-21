@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { appUrlFor, openAppLink } from './app-links';
+import { appUrlFor, openAppLink, openLinkInApp } from './app-links';
 
 const links = vi.hoisted(() => ({
   openWithFallback: vi.fn(() => Promise.resolve()),
@@ -116,6 +116,42 @@ describe('openAppLink', () => {
       null,
       'https://example.test/x',
       undefined
+    );
+  });
+});
+
+describe('openLinkInApp', () => {
+  it.each([
+    [
+      'a Steam store page in Steam',
+      'https://store.steampowered.com/app/504230',
+      'steam://openurl/https://store.steampowered.com/app/504230',
+      links.openInSteamClient,
+    ],
+    [
+      'a Steam community page in Steam',
+      'https://steamcommunity.com/app/504230',
+      'steam://openurl/https://steamcommunity.com/app/504230',
+      links.openInSteamClient,
+    ],
+    [
+      'an Epic store page in the Epic Games Launcher',
+      'https://store.epicgames.com/en-US/p/celeste',
+      'com.epicgames.launcher://store/p/celeste',
+      undefined,
+    ],
+  ])('opens %s', async (_label, url, appUrl, opener) => {
+    await openLinkInApp(url);
+
+    expect(links.openWithFallback).toHaveBeenCalledWith(appUrl, url, opener);
+  });
+
+  it('opens a store no app knows in the browser', async () => {
+    await openLinkInApp('https://www.gog.com/en/game/celeste');
+
+    expect(links.openWithFallback).toHaveBeenCalledWith(
+      null,
+      'https://www.gog.com/en/game/celeste'
     );
   });
 });

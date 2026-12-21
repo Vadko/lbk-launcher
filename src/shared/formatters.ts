@@ -42,7 +42,9 @@ export function formatTime(seconds: number): string {
 }
 
 const MIN_SHOWN_DOWNLOADS = 20;
-const downloadsFormat = perLocale((locale) => new Intl.NumberFormat(locale));
+const numberFormat = perLocale((locale) => new Intl.NumberFormat(locale));
+
+export const formatNumber = (value: number): string => numberFormat().format(value);
 
 export function hasExactDownloads(
   downloads: number | null | undefined
@@ -52,6 +54,6 @@ export function hasExactDownloads(
 
 export function formatDownloads(downloads: number | null | undefined): string {
   return hasExactDownloads(downloads)
-    ? downloadsFormat().format(downloads)
+    ? formatNumber(downloads)
     : t('gameInfo.downloadsUnder20');
 }
