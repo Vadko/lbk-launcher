@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
-import { findGamePrefix, findGameProton } from './game-prefix';
+import { findGamePrefix, findGameProton, gamePrefixEnv } from './game-prefix';
 
 const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-game-prefix-'));
 const STEAM = path.join(ROOT, 'Steam');
@@ -110,5 +110,21 @@ describe('findGameProton', () => {
   it('skips a Proton that is not installed', async () => {
     const proton = await findGameProton(path.join(MAIN_GAME, 'setup.exe'), [PROTONS[1]]);
     expect(proton).toBeUndefined();
+  });
+});
+
+describe('gamePrefixEnv', () => {
+  it.each([
+    [
+      'a game that ran under Proton',
+      MAIN_GAME,
+      {
+        STEAM_COMPAT_DATA_PATH: path.join(STEAM, 'steamapps/compatdata/440'),
+        WINEPREFIX: path.join(STEAM, 'steamapps/compatdata/440/pfx'),
+      },
+    ],
+    ['a game whose prefix does not exist yet', FRESH_GAME, {}],
+  ])('%s', async (_case, gameDir, expected) => {
+    expect(await gamePrefixEnv(path.join(gameDir, 'install.sh'))).toEqual(expected);
   });
 });

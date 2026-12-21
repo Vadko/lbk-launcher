@@ -38,6 +38,15 @@ export async function findGamePrefix(filePath: string): Promise<string | null> {
   return (await findSteamPrefix(filePath)) ?? findEglPrefix(filePath);
 }
 
+// Native Linux scripts get the prefix of a game that already ran under Proton, so they need not guess it.
+export async function gamePrefixEnv(filePath: string): Promise<Record<string, string>> {
+  const prefix = await findGamePrefix(filePath).catch(() => null);
+  const pfx = prefix && path.join(prefix, 'pfx');
+  return pfx && fs.existsSync(pfx)
+    ? { STEAM_COMPAT_DATA_PATH: prefix, WINEPREFIX: pfx }
+    : {};
+}
+
 // config_info lists the paths of the Proton that last ran the prefix, its fonts dir among them (dist/ before Proton 5.13).
 function protonDirOfPrefix(compatDataPath: string): string | null {
   const lines =
