@@ -2,6 +2,7 @@ import { t } from '@/shared/i18n/i18n';
 import type { NoticeContent } from '../store/subscriptions/types';
 import { reviewRefusalMessage } from './reviewRefusalMessage';
 import { reviewReplyText } from './reviewReplyText';
+import { slotOf } from './snowmanParts';
 import { statusLabel } from './statusLabel';
 
 const MESSAGES: Record<NoticeContent['type'], (notice: NoticeContent) => string> = {
@@ -34,6 +35,13 @@ const MESSAGES: Record<NoticeContent['type'], (notice: NoticeContent) => string>
       ? reviewRefusalMessage(refusalReason)
       : (message ?? t('gameReviews.rejected.generic')),
   'review-published': () => t('notificationMessage.reviewPublished'),
+  'snowman-part': ({ snowmanPart }) =>
+    snowmanPart
+      ? t('notificationMessage.snowmanPart', {
+          part: t(`snowman.parts.${snowmanPart}`),
+          slot: t(`snowman.slots.${slotOf(snowmanPart)}`),
+        })
+      : '',
 };
 
 // Worded when shown, so a notice follows the language it is read in

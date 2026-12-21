@@ -10,6 +10,7 @@ import { t } from '@/shared/i18n/i18n';
 import { useFestiveMode } from '../../hooks/useFestiveMode';
 import { useOpenNewsPage } from '../../hooks/useOpenNewsPage';
 import { SnowCap } from '../Festive/SnowCap';
+import { SnowmanButton } from '../Snowman/SnowmanButton';
 import { SidebarLogo } from './SidebarLogo';
 
 interface SidebarHeaderProps {
@@ -35,6 +36,7 @@ export function SidebarHeader({ isCompact = false }: SidebarHeaderProps) {
       />
       {!isCompact && (
         <div className="flex items-center gap-1">
+          {festive && <SnowmanButton />}
           <button
             onClick={() => navigate('/site/guides&tools')}
             className="w-8 h-8 rounded-lg flex items-center justify-center text-text-main hover:bg-white/10 active:scale-95 transition-all"

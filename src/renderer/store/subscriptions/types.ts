@@ -1,6 +1,7 @@
 import type { ReviewEvent } from '../../../shared/game-reviews-types';
 import type { Game } from '../../../shared/types';
 import type { ReviewRefusalReason } from '../../utils/reviewRefusalMessage';
+import type { PartId } from '../../utils/snowmanParts';
 
 // The translationProgress dictionary keys
 export type ProgressKind = 'translation' | 'editing' | 'voice' | 'textures' | 'fonts';
@@ -17,7 +18,8 @@ interface BaseNotification {
     | 'first-favorite'
     | 'feedback-reply'
     | 'review-rejected'
-    | 'review-published';
+    | 'review-published'
+    | 'snowman-part';
   gameName: string;
   timestamp: number;
   // The review thread and entry a review notice is about
@@ -31,6 +33,7 @@ interface BaseNotification {
   progress?: { kind: ProgressKind; from: number; to: number };
   reply?: Pick<ReviewEvent, 'authorRole' | 'authorName' | 'message'>;
   refusalReason?: ReviewRefusalReason;
+  snowmanPart?: PartId;
   // The worded reply or refusal of a notice stored before its raw values
   message?: string;
 }
