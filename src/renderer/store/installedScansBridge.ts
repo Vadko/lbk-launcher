@@ -1,11 +1,15 @@
 import { isCatalogReady } from './isCatalogReady';
+import { useSettingsStore } from './useSettingsStore';
 import { useStore } from './useStore';
 import { useWorkshopInstallsStore } from './useWorkshopInstallsStore';
 
 const IDLE_TIMEOUT_MS = 2000;
 
 function scanInstalled(): void {
-  void useStore.getState().loadInstalledGamesFromSystem();
+  void useStore
+    .getState()
+    .loadInstalledGamesFromSystem()
+    .then(() => useStore.getState().pinUpdatesFirst());
   void useWorkshopInstallsStore.getState().reconcileAll();
   void useStore.getState().detectInstalledGames();
 }
@@ -15,6 +19,11 @@ export function initInstalledScans(): void {
   if (!window.electronAPI) {
     return;
   }
+  useSettingsStore.subscribe((state, prev) => {
+    if (state.specialFilter !== prev.specialFilter) {
+      useStore.getState().pinUpdatesFirst();
+    }
+  });
   let idleId = 0;
   useStore.subscribe((state, prev) => {
     if (state.syncStatus === prev.syncStatus) {
