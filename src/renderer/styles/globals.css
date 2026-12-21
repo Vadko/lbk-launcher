@@ -520,9 +520,15 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-/* Stepped: every frame of a smooth twinkle makes the glass panels redo their blur */
+/* Blinks in two steps: every frame of a smooth twinkle makes the glass panels redo their blur */
+/* The window lost focus: nothing festive moves */
+.festive-paused,
+.festive-paused * {
+  animation-play-state: paused !important;
+}
+
 .garland-phase {
-  animation: garland-twinkle 2.6s steps(10) infinite;
+  animation: garland-twinkle 2.6s steps(2) infinite;
   will-change: opacity;
 }
 

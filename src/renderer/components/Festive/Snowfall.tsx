@@ -4,6 +4,7 @@ import { createSnowSprites } from '../../utils/snowSprites';
 
 interface SnowfallProps {
   light: boolean;
+  paused: boolean;
 }
 
 // A frame after a long stall (a hidden window, a blocked main thread) would teleport every flake
@@ -11,8 +12,11 @@ const MAX_STEP_SECONDS = 0.1;
 // The canvas lies under every glass panel, so each frame makes them all redo their blur
 const FRAME_MS = 1000 / 30;
 
-export function Snowfall({ light }: SnowfallProps) {
+export function Snowfall({ light, paused }: SnowfallProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  // Pausing keeps the flakes where they are; restarting the effect would scatter new ones
+  const loopRef = useRef<{ start: () => void; stop: () => void } | null>(null);
+  const pausedRef = useRef(paused);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -83,27 +87,38 @@ export function Snowfall({ light }: SnowfallProps) {
     };
 
     const onVisibilityChange = () => {
-      if (document.hidden) {
+      if (document.hidden || pausedRef.current) {
         stop();
       } else {
         start();
       }
     };
+    loopRef.current = { start, stop };
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
     document.addEventListener('visibilitychange', onVisibilityChange);
-    if (!document.hidden) {
+    if (!document.hidden && !pausedRef.current) {
       start();
     }
 
     return () => {
       stop();
+      loopRef.current = null;
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, [light]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    if (paused) {
+      loopRef.current?.stop();
+    } else if (!document.hidden) {
+      loopRef.current?.start();
+    }
+  }, [paused]);
 
   return (
     <canvas

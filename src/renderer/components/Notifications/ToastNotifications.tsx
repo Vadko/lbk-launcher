@@ -15,9 +15,11 @@ import { t } from '@/shared/i18n/i18n';
 import type { ToastNotification } from '../../store/subscriptions/types';
 import { useChangelogStore } from '../../store/useChangelogStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
+import { useSnowmanStore } from '../../store/useSnowmanStore';
 import { useSubscriptionsStore } from '../../store/useSubscriptionsStore';
 import { gameLink } from '../../utils/gameLink';
 import { notificationMessage } from '../../utils/notificationMessage';
+import { SnowmanIcon } from '../Icons/SnowmanIcon';
 
 const getToastIcon = (type: ToastNotification['type']) => {
   switch (type) {
@@ -37,6 +39,8 @@ const getToastIcon = (type: ToastNotification['type']) => {
       return <MessageSquareXIcon size={20} className="text-white" />;
     case 'review-published':
       return <MessageSquareCheckIcon size={20} className="text-white" />;
+    case 'snowman-part':
+      return <SnowmanIcon size={20} className="text-white" />;
     default:
       return <RefreshCwIcon size={20} className="text-white" />;
   }
@@ -60,6 +64,8 @@ const getToastGradient = (type: ToastNotification['type']) => {
       return 'from-red-500 to-red-600';
     case 'review-published':
       return 'from-green-500 to-green-600';
+    case 'snowman-part':
+      return 'from-color-main to-color-accent';
     default:
       return 'from-color-accent to-color-main';
   }
@@ -83,6 +89,8 @@ const getToastBorder = (type: ToastNotification['type']) => {
       return 'border-red-500';
     case 'review-published':
       return 'border-green-500';
+    case 'snowman-part':
+      return 'border-color-main';
     default:
       return 'border-color-accent';
   }
@@ -97,6 +105,12 @@ export function ToastNotifications() {
   const handleToastClick = (toast: ToastNotification) => {
     if (toast.type === 'app-update') {
       useChangelogStore.getState().openModal();
+      dismissToast(toast.id);
+      return;
+    }
+
+    if (toast.type === 'snowman-part') {
+      useSnowmanStore.getState().openModal();
       dismissToast(toast.id);
       return;
     }
@@ -140,7 +154,8 @@ export function ToastNotifications() {
                   {t(`notificationToast.${toast.type}`)}
                 </h4>
                 <p className="text-xs text-text-muted">
-                  {toast.gameName} • {notificationMessage(toast)}
+                  {toast.gameName ? `${toast.gameName} • ` : ''}
+                  {notificationMessage(toast)}
                 </p>
               </div>
               <button
