@@ -4,10 +4,10 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { getAllInstalledSteamGames, getSteamPath } from '../game-detector/steam';
-import { findSteamAppId } from '../game-launcher';
+import { getAllInstalledSteamGames } from '../game-detector/steam';
 import { renameFileToTranslit } from '../utils/files';
 import { isGamescopeSession, isLinux } from '../utils/platform';
+import { findGamePrefix } from './game-prefix';
 
 const HOME = os.homedir();
 const PREFIX_BASE = path.join(HOME, 'lbk-proton-prefixes');
@@ -298,37 +298,17 @@ function ensureTempDirectory(prefix: string): void {
 }
 
 async function findOrCreateProtonPrefix(
-  protonPath: string,
+  filePath: string,
   appName: string
 ): Promise<{ prefix: string; keepPrefix: boolean }> {
-  let keepPrefix = false;
-  let prefix: string;
-  let appId: string | null = null;
-
-  try {
-    appId = await findSteamAppId(path.dirname(protonPath));
-  } catch (err) {
-    // Error getting Steam AppID
-  }
-
-  if (appId) {
-    const steamPath = getSteamPath();
-    const compatPrefix = path.join(steamPath || '', 'steamapps', 'compatdata', appId);
-    if (steamPath && fs.existsSync(compatPrefix)) {
-      keepPrefix = true;
-      prefix = compatPrefix;
-    } else {
-      prefix = path.join(PREFIX_BASE, appName);
-      fs.mkdirSync(prefix, { recursive: true });
-    }
-  } else {
-    prefix = path.join(PREFIX_BASE, appName);
-    fs.mkdirSync(prefix, { recursive: true });
-  }
-
+  const gamePrefix = await findGamePrefix(filePath).catch(() => null);
+  const prefix = gamePrefix ?? path.join(PREFIX_BASE, appName);
+  fs.mkdirSync(prefix, { recursive: true });
+  console.log(
+    `[Proton] Prefix: ${prefix}${gamePrefix ? " (the game's own)" : ' (temporary)'}`
+  );
   ensureTempDirectory(prefix);
-
-  return { prefix, keepPrefix };
+  return { prefix, keepPrefix: gamePrefix !== null };
 }
 
 export function findProtons() {
@@ -378,7 +358,7 @@ export function runProton({
         .normalize('NFKD')
         .replace(/[^\w.-]+/g, '_');
 
-      const { prefix, keepPrefix } = await findOrCreateProtonPrefix(protonPath, appName);
+      const { prefix, keepPrefix } = await findOrCreateProtonPrefix(filePath, appName);
 
       // TODO: Registry tracking functionality commented out for future implementation
       /*
@@ -507,7 +487,11 @@ export function runProton({
 
         logProtonOutcome(protonLogDir, code);
 
-        if (!keepPrefix && prefix.startsWith(PREFIX_BASE)) {
+        if (keepPrefix) {
+          await fs.promises
+            .rm(protonLogDir, { recursive: true, force: true })
+            .catch(() => undefined);
+        } else if (prefix.startsWith(PREFIX_BASE)) {
           setTimeout(() => {
             try {
               fs.rmSync(prefix, { recursive: true, force: true });

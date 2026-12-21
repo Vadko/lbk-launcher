@@ -898,7 +898,7 @@ export const uk = {
       'steam-rt64':
         'Millennium не працює з 64-бітною бета-версією клієнта Steam. Вийдіть із бета-програми в налаштуваннях Steam («Сумісність»/«Бета-версії»).',
       'missing-libssl32':
-        'Бракує 32-бітної бібліотеки OpenSSL 3 (пакет libssl3:i386 або lib32-openssl). Встановіть її й спробуйте ще раз.',
+        'Бракує 32-бітної бібліотеки OpenSSL 3 (libssl.so.3). Встановіть пакет: Ubuntu і Debian — libssl3t64:i386 (на старіших libssl3:i386), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (з Fedora 45 openssl-libs — це вже OpenSSL 4, він не підходить). Потім спробуйте ще раз.',
       'steam-home-link':
         'Не знайдено ~/.steam/steam, який вказує на теку Steam. Запустіть Steam один раз і спробуйте ще раз.',
       nixos:

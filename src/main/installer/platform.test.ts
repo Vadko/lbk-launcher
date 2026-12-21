@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { isExecutableInstaller } from '@/main/installer/executable';
+import { installDirArgs, isExecutableInstaller } from '@/main/installer/executable';
 
 // The helper reads `process.platform` through `isWindows()` at call time, so
 // swapping the property is enough — same approach as utils/platform.test.ts.
@@ -31,5 +31,18 @@ describe('isExecutableInstaller', () => {
   it('still rejects a plain data file', () => {
     setPlatform('linux');
     expect(isExecutableInstaller('readme.txt')).toBe(false);
+  });
+});
+
+describe('installDirArgs', () => {
+  const dir = 'Z:\\games\\The Witcher 3';
+
+  it.each([
+    ['install.bat', []],
+    ['INSTALL.CMD', []],
+    ['setup.exe', [`/installpath=${dir}`, `/DIR=${dir}`, `/INSTALLDIR=${dir}`]],
+    ['setup.msi', [`/installpath=${dir}`, `/DIR=${dir}`, `/INSTALLDIR=${dir}`]],
+  ])('%s', (file, expected) => {
+    expect(installDirArgs(`/games/The Witcher 3/${file}`, dir)).toEqual(expected);
   });
 });

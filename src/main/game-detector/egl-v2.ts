@@ -166,6 +166,20 @@ export interface EglLaunchTarget {
   protonDir: string;
 }
 
+// The compat data dir EGL runs a game with, for any file inside that game's folder
+export function findEglPrefix(filePath: string): string | null {
+  const root = isLinux() ? getEglDataRoot() : null;
+  const artifactId = root
+    ? getEglInstalls().find(({ dir }) => isPathInside(dir, filePath))?.artifactId
+    : undefined;
+  if (!root || !artifactId) {
+    return null;
+  }
+  const compatData = path.join(root, 'compat/compatdata');
+  const prefix = path.join(compatData, artifactId);
+  return isPathInside(compatData, prefix) ? prefix : null;
+}
+
 // Proton is the Linux build's own runner; the Windows preview runs the game itself
 export function getEglLaunchTarget(gameDir: string): EglLaunchTarget | null {
   const root = isLinux() ? getEglDataRoot() : null;
