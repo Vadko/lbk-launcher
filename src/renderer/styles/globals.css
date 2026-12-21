@@ -520,41 +520,6 @@ input[type="search"]::-webkit-search-cancel-button {
   }
 }
 
-/* Festive drift: grows from --left to full height, and a click first shrinks it from --was to --left */
-.snow-drift {
-  transform-origin: bottom;
-}
-
-@keyframes snow-drift-grow {
-  from {
-    transform: scaleY(var(--left));
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-@keyframes snow-drift-shrink {
-  from {
-    transform: scaleY(var(--was));
-  }
-  to {
-    transform: scaleY(var(--left));
-  }
-}
-
-.snow-puff-flake {
-  translate: -50% -50%;
-  animation: snow-puff 0.9s ease-out forwards;
-}
-
-@keyframes snow-puff {
-  to {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.4);
-  }
-}
-
 /* Stepped: every frame of a smooth twinkle makes the glass panels redo their blur */
 .garland-phase {
   animation: garland-twinkle 2.6s steps(10) infinite;
