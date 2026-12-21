@@ -49,7 +49,7 @@ import { getUplayGameId } from '../game-detector/uplay';
 import { refreshXboxRootsForGame, whenXboxRootsScanned } from '../game-detector/xbox';
 import { findSteamAppId } from '../game-launcher';
 import { checkInstallation } from '../installer/cache';
-import { findProtons } from '../installer/proton';
+import { findProtons } from '../installer/proton-builds';
 import { checkStoreLibraries } from '../store-library-watcher';
 import {
   getMachineId,

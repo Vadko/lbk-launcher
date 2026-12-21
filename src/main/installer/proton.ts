@@ -4,7 +4,6 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { getAllInstalledSteamGames } from '../game-detector/steam';
 import { renameFileToTranslit } from '../utils/files';
 import { isGamescopeSession, isLinux } from '../utils/platform';
 import { findGamePrefix } from './game-prefix';
@@ -309,33 +308,6 @@ async function findOrCreateProtonPrefix(
   );
   ensureTempDirectory(prefix);
   return { prefix, keepPrefix: gamePrefix !== null };
-}
-
-export function findProtons() {
-  if (!isLinux()) {
-    return [];
-  }
-
-  const steamGames = getAllInstalledSteamGames();
-  const result = [] as Array<{ name: string; path: string }>;
-
-  steamGames.forEach((gamePath) => {
-    const protonName = path.basename(gamePath);
-    const protonNameLower = protonName.toLowerCase();
-    if (protonNameLower.includes('proton') && !protonNameLower.includes('beta')) {
-      const protonPath = path.join(gamePath, 'proton');
-      if (fs.existsSync(protonPath)) {
-        result.push({ name: protonName, path: protonPath });
-      }
-    }
-  });
-
-  // Default to the highest numbered Proton; Experimental/Hotfix (no number) last.
-  const version = (name: string) =>
-    Number.parseFloat(name.match(/\d+(\.\d+)?/)?.[0] ?? '0');
-  result.sort((a, b) => version(b.name) - version(a.name));
-
-  return result;
 }
 
 export function runProton({
