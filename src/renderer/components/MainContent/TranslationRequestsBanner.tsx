@@ -21,7 +21,7 @@ export function TranslationRequestsBanner() {
     }));
 
   return (
-    <section className="glass-card-no-motion glass-card-gold @container overflow-hidden ">
+    <section className="glass-card-no-motion glass-card-gold @container relative overflow-hidden">
       <div className="pointer-events-none absolute -bottom-24 -left-10 h-48 w-16 rounded-full bg-color-mixed/60 blur-[86px]" />
       <div className="pointer-events-none absolute -bottom-16 left-16 h-20 w-88.75 rounded-full bg-[#f38e3b]/60 blur-[86px]" />
       <div className="absolute inset-y-0 left-5 flex gap-3.75">
