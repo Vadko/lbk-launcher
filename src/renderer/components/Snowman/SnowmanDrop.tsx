@@ -8,7 +8,7 @@ import { useSubscriptionsStore } from '../../store/useSubscriptionsStore';
 import { flightTarget } from '../../utils/snowmanDropPlacement';
 import { localDay } from '../../utils/snowmanDrops';
 import { partMarkup } from '../../utils/snowmanMarkup';
-import { DROP_SIZE } from '../../utils/snowmanSpot';
+import { covers, DROP_SIZE } from '../../utils/snowmanSpot';
 import { svgIdSuffix } from '../../utils/svgIdSuffix';
 
 interface Flight {
@@ -45,6 +45,7 @@ export function SnowmanDrop() {
   const top = frame.top + placement.y - frame.scrollTop;
   // Fixed to the window, so it hides once the content it sits on scrolls out of view
   const inView = top >= frame.top && top + DROP_SIZE <= frame.bottom;
+  const underBar = frame.bars.some((bar) => covers({ x: left, y: top }, bar));
   const handleCollect = () => {
     collect(partId, localDay(new Date()));
     useSubscriptionsStore
@@ -59,13 +60,14 @@ export function SnowmanDrop() {
       onClick={flying ? undefined : handleCollect}
       aria-label={t('snowman.dropLabel', { part: t(`snowman.parts.${partId}`) })}
       data-gamepad-action
+      data-snowman-drop
       className="fixed z-40 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-color-main/60 drop-shadow-[0_0_14px_rgba(255,236,170,0.55)]"
       style={{
         left,
         top,
         width: DROP_SIZE,
         height: DROP_SIZE,
-        visibility: inView || flying ? 'visible' : 'hidden',
+        visibility: (inView && !underBar) || flying ? 'visible' : 'hidden',
       }}
       initial={{ opacity: 0, scale: 0.6 }}
       animate={

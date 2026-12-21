@@ -36,12 +36,13 @@ describe('freeSpot', () => {
   it('skips spots that cover a control, so the gamepad can step onto the drop', () => {
     const values = [0, 0, 0.99, 0.99];
     const spot = freeSpot(square, obstacles, () => values.shift() ?? 0.5);
-    expect(overlaps(spot, obstacles[0])).toBe(false);
+    expect(spot).not.toBeNull();
+    expect(spot && overlaps(spot, obstacles[0])).toBe(false);
   });
 
-  it('falls back to the first spot when every spot is covered', () => {
+  it('places no drop when every spot is covered, as the gamepad could not reach it', () => {
     const full = [{ left: 0, top: 0, right: 400, bottom: 400 }];
-    expect(freeSpot(square, full, () => 0)).toEqual(randomSpot(square, () => 0));
+    expect(freeSpot(square, full, () => 0)).toBeNull();
   });
 
   it('prefers a spot in line with a control, so a straight step reaches the drop', () => {

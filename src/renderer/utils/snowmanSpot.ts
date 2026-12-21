@@ -28,7 +28,7 @@ export const randomSpot = (area: SpotArea, random: () => number) => ({
   y: along(area.top, area.height, MARGIN.top, MARGIN.bottom, random()),
 });
 
-interface Obstacle {
+export interface Obstacle {
   left: number;
   top: number;
   right: number;
@@ -37,7 +37,7 @@ interface Obstacle {
 
 const FREE_SPOT_TRIES = 24;
 
-const covers = (spot: { x: number; y: number }, box: Obstacle) =>
+export const covers = (spot: { x: number; y: number }, box: Obstacle) =>
   spot.x < box.right &&
   spot.x + DROP_SIZE > box.left &&
   spot.y < box.bottom &&
@@ -47,15 +47,15 @@ const inLine = (spot: { x: number; y: number }, box: Obstacle) =>
   (spot.x < box.right && spot.x + DROP_SIZE > box.left) ||
   (spot.y < box.bottom && spot.y + DROP_SIZE > box.top);
 
-// The gamepad's spatial step reaches neither a drop over a card nor, easily, one off every row and column
+// The gamepad's spatial step reaches neither a drop over a card nor, easily, one off every row and column, so a full page gets none
 export function freeSpot(
   area: SpotArea,
   obstacles: readonly Obstacle[],
   random: () => number
-): { x: number; y: number } {
+): { x: number; y: number } | null {
   const spots = Array.from({ length: FREE_SPOT_TRIES }, () => randomSpot(area, random));
   const free = spots.filter((spot) => !obstacles.some((box) => covers(spot, box)));
   return (
-    free.find((spot) => obstacles.some((box) => inLine(spot, box))) ?? free[0] ?? spots[0]
+    free.find((spot) => obstacles.some((box) => inLine(spot, box))) ?? free[0] ?? null
   );
 }

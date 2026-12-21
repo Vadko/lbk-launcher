@@ -1,5 +1,5 @@
 import type { SnowmanDropState } from '../store/useSnowmanStore';
-import { DROP_SIZE, freeSpot } from './snowmanSpot';
+import { covers, DROP_SIZE, freeSpot, type Obstacle } from './snowmanSpot';
 
 export interface DropPlacement {
   drop: SnowmanDropState;
@@ -14,11 +14,16 @@ export interface RootFrame {
   top: number;
   bottom: number;
   scrollTop: number;
+  // The game page's sticky actions bar, which the drop must not float over
+  bars: readonly Obstacle[];
 }
 
 export const frameOf = (root: HTMLElement): RootFrame => {
   const { left, top, bottom } = root.getBoundingClientRect();
-  return { left, top, bottom, scrollTop: root.scrollTop };
+  const bars = Array.from(root.querySelectorAll('[data-gamepad-sticky]'), (bar) =>
+    bar.getBoundingClientRect()
+  );
+  return { left, top, bottom, scrollTop: root.scrollTop, bars };
 };
 
 // The visible main content area, so the gamepad reaches the drop like any page action
@@ -27,17 +32,32 @@ const findMainContent = (): HTMLElement | null =>
     .filter((element) => element.getClientRects().length > 0)
     .at(-1) ?? null;
 
+// The drop itself is a gamepad action inside the same root; the sticky bar is avoided whole, not only its buttons
+const obstaclesOf = (root: HTMLElement): DOMRect[] =>
+  Array.from(
+    root.querySelectorAll(
+      ':is([data-gamepad-action], [data-gamepad-card], [data-gamepad-sticky]):not([data-snowman-drop])'
+    ),
+    (element) => element.getBoundingClientRect()
+  );
+
+// Content rendered after the drop was placed (a sync finishing, a slow game page) can land under it
+export function isDropCovered({ root, x, y }: DropPlacement): boolean {
+  const area = root.getBoundingClientRect();
+  const spot = { x: area.left + x, y: area.top + y - root.scrollTop };
+  return obstaclesOf(root).some((box) => covers(spot, box));
+}
+
 export function placeDrop(drop: SnowmanDropState): DropPlacement | null {
   const root = findMainContent();
   if (!root) {
     return null;
   }
   const area = root.getBoundingClientRect();
-  const obstacles = Array.from(
-    root.querySelectorAll('[data-gamepad-action], [data-gamepad-card]'),
-    (element) => element.getBoundingClientRect()
-  );
-  const spot = freeSpot(area, obstacles, Math.random);
+  const spot = freeSpot(area, obstaclesOf(root), Math.random);
+  if (!spot) {
+    return null;
+  }
   return {
     drop,
     root,
