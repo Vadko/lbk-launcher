@@ -467,7 +467,17 @@ export function useGamepadModeNavigation(enabled = true) {
     };
 
     const handleDropdown = (f: Frame, dropdown: HTMLElement) => {
-      if (!f.hasInput && dropdown.contains(document.activeElement)) {
+      // Already on an item it would pick as current: an idle frame has nothing to fix
+      const item = document.activeElement?.closest<HTMLElement>(
+        '[data-gamepad-dropdown-item]'
+      );
+      if (
+        !f.hasInput &&
+        item &&
+        dropdown.contains(item) &&
+        isEnabled(item) &&
+        isVisible(item)
+      ) {
         return;
       }
       const items = getDropdownItems(dropdown);

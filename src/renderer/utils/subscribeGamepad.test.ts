@@ -13,8 +13,18 @@ let windowTarget: EventTarget;
 let documentTarget: EventTarget;
 let getGamepads: ReturnType<typeof vi.fn>;
 let requestFrame: ReturnType<typeof vi.fn>;
+let reportError: ReturnType<typeof vi.fn>;
 
 const fire = (target: EventTarget, type: string) => target.dispatchEvent(new Event(type));
+
+const connect = (pad: Gamepad) =>
+  windowTarget.dispatchEvent(
+    Object.assign(new Event('gamepadconnected'), { gamepad: pad })
+  );
+
+const boom = () => {
+  throw new Error('boom');
+};
 
 const load = async () => (await import('./subscribeGamepad')).subscribeGamepad;
 
@@ -38,6 +48,8 @@ beforeEach(() => {
   );
   vi.stubGlobal('navigator', { getGamepads });
   vi.stubGlobal('requestAnimationFrame', requestFrame);
+  reportError = vi.fn();
+  vi.stubGlobal('reportError', reportError);
   vi.stubGlobal('cancelAnimationFrame', (id: ReturnType<typeof setTimeout>) =>
     clearTimeout(id)
   );
@@ -197,17 +209,66 @@ describe('subscribeGamepad', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
-  it('keeps polling when a listener throws', async () => {
+  it('hands every valid pad to the tick, the first one as pad', async () => {
+    const first = fakePad();
+    const second = fakePad({ index: 1, id: 'DualSense Wireless Controller' });
+    env.pads = [first, fakePad({ index: 2, id: 'Thrustmaster T.16000M' }), second];
     const subscribe = await load();
-    const listener = vi.fn(() => {
-      throw new Error('boom');
-    });
+    const ticks: GamepadTick[] = [];
+    const unsubscribe = subscribe((tick) => ticks.push(tick), { intervalMs: 16 });
+
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(ticks[0].pad).toBe(first);
+    expect(ticks[0].pads).toEqual([first, second]);
+    unsubscribe();
+  });
+
+  it('rechecks focus after a pad connected while the window was in the background', async () => {
+    env.pads = [];
+    const subscribe = await load();
+    const listener = vi.fn();
     const unsubscribe = subscribe(listener, { intervalMs: 16 });
+    await vi.advanceTimersByTimeAsync(0);
+    env.focused = false;
+    fire(windowTarget, 'blur');
+    await vi.advanceTimersByTimeAsync(0);
 
-    await vi.advanceTimersByTimeAsync(0).catch(() => undefined);
-    await vi.advanceTimersByTimeAsync(16).catch(() => undefined);
+    env.pads = [fakePad()];
+    connect(fakePad());
+    await vi.advanceTimersByTimeAsync(100);
+    env.focused = true;
+    await vi.advanceTimersByTimeAsync(500);
 
-    expect(listener).toHaveBeenCalledTimes(2);
+    expect(listener).toHaveBeenCalled();
+    unsubscribe();
+  });
+
+  it('runs the other listeners when one throws, and reports the error', async () => {
+    const subscribe = await load();
+    const other = vi.fn();
+    const stopFailing = subscribe(boom, { intervalMs: 16 });
+    const stopOther = subscribe(other, { intervalMs: 16 });
+
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(16);
+
+    expect(other).toHaveBeenCalledTimes(2);
+    expect(reportError).toHaveBeenCalledTimes(2);
+    stopFailing();
+    stopOther();
+  });
+
+  it('keeps polling when wantsFrame throws', async () => {
+    const subscribe = await load();
+    const listener = vi.fn();
+    const unsubscribe = subscribe(listener, { intervalMs: 16, wantsFrame: boom });
+
+    await vi.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(32);
+
+    expect(listener).toHaveBeenCalledTimes(3);
+    expect(reportError).toHaveBeenCalled();
     unsubscribe();
   });
 });

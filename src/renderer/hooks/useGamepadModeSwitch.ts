@@ -65,8 +65,8 @@ export function useGamepadModeSwitch(): void {
     // What was held for a game when focus came back has to be let go before a press counts
     let armed = true;
     return subscribeGamepad(
-      ({ pad, resumed }) => {
-        const touched = isTouched(pad);
+      ({ pads, resumed }) => {
+        const touched = pads.some(isTouched);
         if (resumed || !armed) {
           armed = !touched;
           return;

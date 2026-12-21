@@ -1,7 +1,10 @@
 import { isValidGamepad } from './isValidGamepad';
 
 export interface GamepadTick {
+  // The first valid pad, which navigation follows
   pad: Gamepad;
+  // Every valid pad: Steam's virtual pad can sit in front of the one in the player's hands
+  pads: readonly Gamepad[];
   now: number;
   // Seconds since the previous tick, capped; 0 on a resumed tick
   dt: number;
@@ -23,13 +26,19 @@ const MAX_DT_SECONDS = 0.1;
 // Focus can move into an iframe (SitePage) and back without a focus event on this window
 const FOCUS_RECHECK_MS = 500;
 
-const firstValidPad = (): Gamepad | null => {
-  for (const pad of navigator.getGamepads()) {
-    if (pad?.connected && isValidGamepad(pad)) {
-      return pad;
-    }
+const validPads = (): Gamepad[] =>
+  navigator
+    .getGamepads()
+    .filter((pad): pad is Gamepad => !!pad?.connected && isValidGamepad(pad));
+
+// One reader's failure must not skip the others or stop the poll
+const isolated = <T>(run: () => T, fallback: T): T => {
+  try {
+    return run();
+  } catch (error) {
+    reportError(error);
+    return fallback;
   }
-  return null;
 };
 
 // One poll for every reader; a bare rAF loop would keep the compositor at the display's rate
@@ -38,7 +47,7 @@ function createGamepadPoller() {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let frame = 0;
   let suspended = false;
-  // Without a pad at the last focused read nothing waits on the focus recheck; focus and gamepadconnected wake the poll
+  // Without a known pad nothing waits on the focus recheck; focus and gamepadconnected wake the poll
   let hadPad = false;
   let lastTickAt = 0;
 
@@ -54,7 +63,8 @@ function createGamepadPoller() {
     let wantsFrame = false;
     for (const subscription of subscriptions.values()) {
       intervalMs = Math.min(intervalMs, subscription.intervalMs);
-      wantsFrame = wantsFrame || (subscription.wantsFrame?.(pad) ?? false);
+      wantsFrame =
+        wantsFrame || isolated(() => subscription.wantsFrame?.(pad) ?? false, false);
     }
     if (wantsFrame) {
       frame = requestAnimationFrame(step);
@@ -80,8 +90,9 @@ function createGamepadPoller() {
       }
       return;
     }
-    const pad = firstValidPad();
-    hadPad = pad !== null;
+    const pads = validPads();
+    const pad = pads[0];
+    hadPad = pad !== undefined;
     if (!pad) {
       suspended = true;
       return;
@@ -91,11 +102,10 @@ function createGamepadPoller() {
     const dt = resumed ? 0 : Math.min(MAX_DT_SECONDS, (now - lastTickAt) / 1000);
     suspended = false;
     lastTickAt = now;
-    // Scheduled first, so a listener that throws does not stop the poll
     schedule(pad);
     for (const listener of Array.from(subscriptions.keys())) {
       if (subscriptions.has(listener)) {
-        listener({ pad, now, dt, resumed });
+        isolated(() => listener({ pad, pads, now, dt, resumed }), undefined);
       }
     }
   }
@@ -105,17 +115,25 @@ function createGamepadPoller() {
     timer = setTimeout(step, 0);
   };
 
+  // The event carries the pad, so a background window learns it exists without reading it
+  const onConnected = (event: GamepadEvent) => {
+    if (isValidGamepad(event.gamepad)) {
+      hadPad = true;
+    }
+    wake();
+  };
+
   const listen = () => {
     window.addEventListener('focus', wake);
     window.addEventListener('blur', wake);
-    window.addEventListener('gamepadconnected', wake);
+    window.addEventListener('gamepadconnected', onConnected);
     document.addEventListener('visibilitychange', wake);
   };
 
   const unlisten = () => {
     window.removeEventListener('focus', wake);
     window.removeEventListener('blur', wake);
-    window.removeEventListener('gamepadconnected', wake);
+    window.removeEventListener('gamepadconnected', onConnected);
     document.removeEventListener('visibilitychange', wake);
   };
 
