@@ -867,7 +867,7 @@ export const pl = {
       'steam-rt64':
         'Millennium nie obsługuje bety 64-bitowego klienta Steam. Opuść program beta w ustawieniach Steam („Zgodność” / „Wersje beta”).',
       'missing-libssl32':
-        'Brakuje 32-bitowej biblioteki OpenSSL 3 (libssl3:i386 lub lib32-openssl). Zainstaluj ją i spróbuj ponownie.',
+        'Brakuje 32-bitowej biblioteki OpenSSL 3 (libssl.so.3). Zainstaluj pakiet: Ubuntu i Debian — libssl3t64:i386 (w starszych wydaniach libssl3:i386), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (od Fedory 45 openssl-libs to już OpenSSL 4, który nie pasuje). Potem spróbuj ponownie.',
       'steam-home-link':
         'Nie znaleziono łącza ~/.steam/steam do folderu Steam. Uruchom Steam raz i spróbuj ponownie.',
       nixos:

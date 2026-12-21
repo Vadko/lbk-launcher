@@ -864,7 +864,7 @@ export const en = {
       'steam-rt64':
         'Millennium does not support the 64-bit Steam client beta. Leave the beta program in Steam settings (“Compatibility” / “Betas”).',
       'missing-libssl32':
-        'The 32-bit OpenSSL 3 library is missing (libssl3:i386 or lib32-openssl). Install it and try again.',
+        'The 32-bit OpenSSL 3 library (libssl.so.3) is missing. Install the package: Ubuntu and Debian — libssl3t64:i386 (libssl3:i386 on older releases), Arch — lib32-openssl, Fedora — openssl3-libs.i686 (since Fedora 45 openssl-libs is OpenSSL 4, which does not fit). Then try again.',
       'steam-home-link':
         'The ~/.steam/steam link to the Steam folder was not found. Start Steam once and try again.',
       nixos:
