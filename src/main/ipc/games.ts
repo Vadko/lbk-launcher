@@ -98,6 +98,7 @@ const toBannerData = (banner: BannerData): BannerData => ({
   type: banner.type,
   image_path: buildBannerImageUrl(banner.image_path) || '',
   link: banner.link || '',
+  is_paid: banner.is_paid ?? false,
 });
 
 export function setupGamesHandlers(): void {
