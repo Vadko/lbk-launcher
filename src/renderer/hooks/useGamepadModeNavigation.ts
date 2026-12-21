@@ -15,38 +15,19 @@ import {
 } from '../utils/gamepadSounds';
 import { getTopDialog } from '../utils/getTopDialog';
 import { isTextInput } from '../utils/isTextInput';
-import { isValidGamepad } from '../utils/isValidGamepad';
 import { type DialogFocusEntry, nextDialogFocus } from '../utils/nextDialogFocus';
+import { readDirection } from '../utils/readDirection';
 import { scrollBehavior } from '../utils/scrollBehavior';
 import { selectEntryAction } from '../utils/selectEntryAction';
 import { selectGamepadTarget } from '../utils/selectGamepadTarget';
 import { type Direction, findNextInDirection } from '../utils/spatialNavigation';
+import { GAMEPAD_AXIS, GAMEPAD_BUTTON } from '../utils/standardGamepad';
+import {
+  type GamepadTick,
+  INPUT_POLL_MS,
+  subscribeGamepad,
+} from '../utils/subscribeGamepad';
 
-// Standard Gamepad API mapping (Xbox layout; PlayStation reports the same indices)
-const BUTTON = {
-  A: 0,
-  B: 1,
-  X: 2,
-  Y: 3,
-  LB: 4,
-  RB: 5,
-  LT: 6,
-  RT: 7,
-  VIEW: 8,
-  MENU: 9,
-  DPAD_UP: 12,
-  DPAD_DOWN: 13,
-  DPAD_LEFT: 14,
-  DPAD_RIGHT: 15,
-} as const;
-
-const AXIS = {
-  LEFT_X: 0,
-  LEFT_Y: 1,
-  RIGHT_Y: 3,
-} as const;
-
-const STICK_DEADZONE = 0.5;
 const SCROLL_STICK_DEADZONE = 0.2;
 const SCROLL_STICK_SPEED = 1800;
 const REPEAT_DELAY = 380;
@@ -387,30 +368,6 @@ const focusCard = (index: number) => {
   });
 };
 
-const readDirection = (gp: Gamepad): Direction | null => {
-  if (gp.buttons[BUTTON.DPAD_UP]?.pressed) {
-    return 'up';
-  }
-  if (gp.buttons[BUTTON.DPAD_DOWN]?.pressed) {
-    return 'down';
-  }
-  if (gp.buttons[BUTTON.DPAD_LEFT]?.pressed) {
-    return 'left';
-  }
-  if (gp.buttons[BUTTON.DPAD_RIGHT]?.pressed) {
-    return 'right';
-  }
-  const x = gp.axes[AXIS.LEFT_X] ?? 0;
-  const y = gp.axes[AXIS.LEFT_Y] ?? 0;
-  if (Math.max(Math.abs(x), Math.abs(y)) < STICK_DEADZONE) {
-    return null;
-  }
-  if (Math.abs(x) > Math.abs(y)) {
-    return x > 0 ? 'right' : 'left';
-  }
-  return y > 0 ? 'down' : 'up';
-};
-
 // The full button map is mirrored in GamepadHelpOverlay — keep the two in sync
 export function useGamepadModeNavigation(enabled = true) {
   const navigate = useNavigate();
@@ -428,8 +385,6 @@ export function useGamepadModeNavigation(enabled = true) {
     }
 
     const store = useGamepadModeStore.getState;
-    let rafId = 0;
-    let lastFrameAt = performance.now();
     let prevButtons: boolean[] = [];
     let heldDirection: Direction | null = null;
     let heldSince = 0;
@@ -512,10 +467,13 @@ export function useGamepadModeNavigation(enabled = true) {
     };
 
     const handleDropdown = (f: Frame, dropdown: HTMLElement) => {
+      if (!f.hasInput && dropdown.contains(document.activeElement)) {
+        return;
+      }
       const items = getDropdownItems(dropdown);
       const current = findCurrent(items);
 
-      if (f.pressed(BUTTON.B)) {
+      if (f.pressed(GAMEPAD_BUTTON.B)) {
         playBackSound();
         closeDropdown();
         return;
@@ -542,7 +500,7 @@ export function useGamepadModeNavigation(enabled = true) {
           playNavigateSound();
         }
       }
-      if (f.pressed(BUTTON.A)) {
+      if (f.pressed(GAMEPAD_BUTTON.A)) {
         activate(current);
       }
     };
@@ -559,7 +517,10 @@ export function useGamepadModeNavigation(enabled = true) {
 
       // Level-triggered B: the Steam Deck keyboard swallows the edge of the first press
       if (isTyping) {
-        if (f.held(BUTTON.B) && f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE) {
+        if (
+          f.held(GAMEPAD_BUTTON.B) &&
+          f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE
+        ) {
           lastBWhileTyping = f.now;
           playBackSound();
           active.blur();
@@ -569,7 +530,7 @@ export function useGamepadModeNavigation(enabled = true) {
         return;
       }
 
-      if (f.pressed(BUTTON.B)) {
+      if (f.pressed(GAMEPAD_BUTTON.B)) {
         const back =
           modal.querySelector<HTMLElement>('[data-gamepad-drill-back]') ??
           modal.querySelector<HTMLElement>('[data-gamepad-cancel]');
@@ -580,9 +541,9 @@ export function useGamepadModeNavigation(enabled = true) {
         return;
       }
 
-      if (f.pressed(BUTTON.LT) || f.pressed(BUTTON.RT)) {
+      if (f.pressed(GAMEPAD_BUTTON.LT) || f.pressed(GAMEPAD_BUTTON.RT)) {
         const container = getModalScrollContainer(modal);
-        const sign = f.pressed(BUTTON.LT) ? -1 : 1;
+        const sign = f.pressed(GAMEPAD_BUTTON.LT) ? -1 : 1;
         scrollBy(container, sign * (container?.clientHeight ?? 0) * PAGE_SCROLL_RATIO);
       }
 
@@ -616,7 +577,7 @@ export function useGamepadModeNavigation(enabled = true) {
         }
       }
 
-      if (f.pressed(BUTTON.A)) {
+      if (f.pressed(GAMEPAD_BUTTON.A)) {
         activate(current);
       }
     };
@@ -626,7 +587,10 @@ export function useGamepadModeNavigation(enabled = true) {
       const inHeader = !!active?.closest('[data-gamepad-header]');
 
       if (isTextInput(active) && inHeader) {
-        if (f.held(BUTTON.B) && f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE) {
+        if (
+          f.held(GAMEPAD_BUTTON.B) &&
+          f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE
+        ) {
           lastBWhileTyping = f.now;
           playBackSound();
           active.blur();
@@ -641,7 +605,7 @@ export function useGamepadModeNavigation(enabled = true) {
         return;
       }
 
-      if (f.pressed(BUTTON.B)) {
+      if (f.pressed(GAMEPAD_BUTTON.B)) {
         playBackSound();
         switchArea('games');
         return;
@@ -675,7 +639,7 @@ export function useGamepadModeNavigation(enabled = true) {
         switchArea('games');
       }
 
-      if (f.pressed(BUTTON.A)) {
+      if (f.pressed(GAMEPAD_BUTTON.A)) {
         const before = pathnameRef.current;
         activate(current);
         // Header links (news, guides, home) open a page — follow focus into it
@@ -700,20 +664,20 @@ export function useGamepadModeNavigation(enabled = true) {
         if (f.direction === 'left' || f.direction === 'right') {
           navigateToGame(index + (f.direction === 'left' ? -1 : 1));
         }
-        if (f.pressed(BUTTON.LB) || f.pressed(BUTTON.RB)) {
+        if (f.pressed(GAMEPAD_BUTTON.LB) || f.pressed(GAMEPAD_BUTTON.RB)) {
           const pageSize = Math.max(
             1,
             Math.floor((container?.clientWidth ?? 0) / GAMEPAD_CARD_STRIDE) - 1
           );
-          navigateToGame(index + (f.pressed(BUTTON.LB) ? -pageSize : pageSize));
+          navigateToGame(index + (f.pressed(GAMEPAD_BUTTON.LB) ? -pageSize : pageSize));
         }
-        if (f.pressed(BUTTON.LT)) {
+        if (f.pressed(GAMEPAD_BUTTON.LT)) {
           navigateToGame(0);
         }
-        if (f.pressed(BUTTON.RT)) {
+        if (f.pressed(GAMEPAD_BUTTON.RT)) {
           navigateToGame(total - 1);
         }
-        if (f.pressed(BUTTON.A)) {
+        if (f.pressed(GAMEPAD_BUTTON.A)) {
           openCard(index, false);
           return;
         }
@@ -733,7 +697,7 @@ export function useGamepadModeNavigation(enabled = true) {
         switchArea('main-content');
       }
 
-      if (f.pressed(BUTTON.B) && !isHome()) {
+      if (f.pressed(GAMEPAD_BUTTON.B) && !isHome()) {
         goHome();
       }
     };
@@ -747,7 +711,10 @@ export function useGamepadModeNavigation(enabled = true) {
       const active = document.activeElement;
       // The review composer: leaving the area or switching games would unmount it with the text
       if (isTextInput(active) && root.contains(active)) {
-        if (f.held(BUTTON.B) && f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE) {
+        if (
+          f.held(GAMEPAD_BUTTON.B) &&
+          f.now - lastBWhileTyping > B_WHILE_TYPING_THROTTLE
+        ) {
           lastBWhileTyping = f.now;
           playBackSound();
           active.blur();
@@ -762,7 +729,7 @@ export function useGamepadModeNavigation(enabled = true) {
         return;
       }
 
-      if (f.pressed(BUTTON.B)) {
+      if (f.pressed(GAMEPAD_BUTTON.B)) {
         playBackSound();
         switchArea('games');
         return;
@@ -800,14 +767,17 @@ export function useGamepadModeNavigation(enabled = true) {
         return;
       }
 
-      if (f.pressed(BUTTON.LT) || f.pressed(BUTTON.RT)) {
-        const sign = f.pressed(BUTTON.LT) ? -1 : 1;
+      if (f.pressed(GAMEPAD_BUTTON.LT) || f.pressed(GAMEPAD_BUTTON.RT)) {
+        const sign = f.pressed(GAMEPAD_BUTTON.LT) ? -1 : 1;
         scrollBy(root, sign * root.clientHeight * PAGE_SCROLL_RATIO);
       }
 
-      if (isGamePage() && (f.pressed(BUTTON.LB) || f.pressed(BUTTON.RB))) {
+      if (
+        isGamePage() &&
+        (f.pressed(GAMEPAD_BUTTON.LB) || f.pressed(GAMEPAD_BUTTON.RB))
+      ) {
         const total = getTotalGameCards();
-        const target = currentGameIndex() + (f.pressed(BUTTON.LB) ? -1 : 1);
+        const target = currentGameIndex() + (f.pressed(GAMEPAD_BUTTON.LB) ? -1 : 1);
         if (target >= 0 && target < total) {
           indexBeforeSwitch = {
             index: store().focusedGameIndex,
@@ -854,7 +824,7 @@ export function useGamepadModeNavigation(enabled = true) {
         }
       }
 
-      if (f.pressed(BUTTON.A)) {
+      if (f.pressed(GAMEPAD_BUTTON.A)) {
         if (current && currentVisible) {
           activate(current);
         } else if (visibleItems[0]) {
@@ -865,7 +835,7 @@ export function useGamepadModeNavigation(enabled = true) {
     };
 
     const scrollWithRightStick = (f: Frame, modal: HTMLElement | null) => {
-      const y = f.gp.axes[AXIS.RIGHT_Y] ?? 0;
+      const y = f.gp.axes[GAMEPAD_AXIS.RIGHT_Y] ?? 0;
       if (Math.abs(y) < SCROLL_STICK_DEADZONE) {
         return;
       }
@@ -957,28 +927,12 @@ export function useGamepadModeNavigation(enabled = true) {
       return modal ? 'modal' : area;
     };
 
-    const tick = () => {
-      rafId = requestAnimationFrame(tick);
-
-      let gp: Gamepad | null = null;
-      for (const pad of navigator.getGamepads()) {
-        if (pad?.connected && isValidGamepad(pad)) {
-          gp = pad;
-          break;
-        }
-      }
-      const now = performance.now();
-      const dt = Math.min(0.1, (now - lastFrameAt) / 1000);
-      lastFrameAt = now;
-      if (!gp) {
-        return;
-      }
-
+    const tick = ({ pad: gp, now, dt, resumed }: GamepadTick) => {
       const buttons = gp.buttons.map((b) => b?.pressed ?? false);
       const previous = prevButtons;
       prevButtons = buttons;
-      // Chromium keeps reporting the pad to a window in the background, so a game played with it pressed our buttons
-      if (!document.hasFocus()) {
+      // Back from another window: what was held there is not a press here
+      if (resumed) {
         heldDirection = readDirection(gp);
         suppressDirection = true;
         return;
@@ -1003,20 +957,22 @@ export function useGamepadModeNavigation(enabled = true) {
 
       const isTyping = isTextInput(document.activeElement);
       const area = store().navigationArea;
-      const searchInput = f.pressed(BUTTON.Y) ? getActiveSearchInput(modal) : null;
+      const searchInput = f.pressed(GAMEPAD_BUTTON.Y)
+        ? getActiveSearchInput(modal)
+        : null;
       if (searchInput && searchInput.value !== '') {
         playBackSound();
         clearInput(searchInput);
-      } else if (f.pressed(BUTTON.VIEW) && !isTyping) {
+      } else if (f.pressed(GAMEPAD_BUTTON.VIEW) && !isTyping) {
         playNavigateSound();
         store().setHelpOpen(!store().isHelpOpen);
       } else if (modal) {
         handleModal(f, modal);
-      } else if (!isTyping && f.pressed(BUTTON.Y)) {
+      } else if (!isTyping && f.pressed(GAMEPAD_BUTTON.Y)) {
         goHome();
-      } else if (!isTyping && f.pressed(BUTTON.X)) {
+      } else if (!isTyping && f.pressed(GAMEPAD_BUTTON.X)) {
         focusSearch();
-      } else if (!isTyping && f.pressed(BUTTON.MENU)) {
+      } else if (!isTyping && f.pressed(GAMEPAD_BUTTON.MENU)) {
         playConfirmSound();
         useSettingsStore.getState().openSettingsModal();
       } else if (area === 'header') {
@@ -1035,14 +991,22 @@ export function useGamepadModeNavigation(enabled = true) {
         scrollWithRightStick(f, modal);
       }
 
-      const hint = computeHintContext(getTopDialog(), store().navigationArea);
+      // Only input can have opened or closed a dialog since the frame began
+      const hint = computeHintContext(
+        f.hasInput ? getTopDialog() : modal,
+        store().navigationArea
+      );
       if (store().hintContext !== hint) {
         store().setHintContext(hint);
       }
     };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
+    return subscribeGamepad(tick, {
+      intervalMs: INPUT_POLL_MS,
+      // Right-stick scrolling moves the page every tick, so it follows the display
+      wantsFrame: (pad) =>
+        Math.abs(pad.axes[GAMEPAD_AXIS.RIGHT_Y] ?? 0) >= SCROLL_STICK_DEADZONE,
+    });
   }, [enabled]);
 
   // Also covers components that send focus back to the strip (e.g. "view all")
