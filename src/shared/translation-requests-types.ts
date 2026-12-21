@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import type { ReviewResult } from './game-reviews-api-types';
 
-// Mirrors PUBLIC_STAGES in lbk-admin's supabase/functions/_shared/translationRequestFields.ts
-const REQUEST_STAGES = ['queued', 'fundraising', 'in_progress', 'done'] as const;
+// Mirrors PUBLIC_STAGES in lbk-admin's supabase/functions/_shared/translationRequestFields.ts, in the requests page's tab order
+export const REQUEST_STAGES = ['fundraising', 'queued', 'in_progress', 'done'] as const;
 
 export type RequestStage = (typeof REQUEST_STAGES)[number];
 

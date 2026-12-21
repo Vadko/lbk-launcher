@@ -1,18 +1,13 @@
-import type {
-  RequestStage,
-  RequestStats,
-  RequestsSort,
+import {
+  REQUEST_STAGES,
+  type RequestStage,
+  type RequestStats,
+  type RequestsSort,
 } from '@/shared/translation-requests-types';
 
 export type RequestsTab = 'all' | RequestStage;
 
-export const REQUESTS_TABS: readonly RequestsTab[] = [
-  'all',
-  'fundraising',
-  'queued',
-  'in_progress',
-  'done',
-];
+export const REQUESTS_TABS: readonly RequestsTab[] = ['all', ...REQUEST_STAGES];
 
 export const NEXT_SORT: Record<RequestsSort, RequestsSort> = {
   popular: 'newest',
