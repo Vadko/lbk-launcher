@@ -54,6 +54,12 @@ const PROTONS = [
   { name: 'Proton - Experimental', path: path.join(PROTON_EXP, 'proton') },
 ];
 
+// Steam's choice for app 620 differs from the Proton that last built its prefix.
+write(
+  path.join(STEAM, 'config/config.vdf'),
+  '"InstallConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n\t\t\t\t"CompatToolMapping"\n\t\t\t\t{\n\t\t\t\t\t"620"\n\t\t\t\t\t{\n\t\t\t\t\t\t"name"\t\t"proton_9"\n\t\t\t\t\t\t"config"\t\t""\n\t\t\t\t\t\t"priority"\t\t"250"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n'
+);
+
 afterAll(() => {
   fs.rmSync(ROOT, { recursive: true, force: true });
 });
@@ -100,7 +106,11 @@ describe('findGamePrefix', () => {
 describe('findGameProton', () => {
   it.each([
     ['the Proton that built the prefix', MAIN_GAME, 'Proton 9.0'],
-    ['the one of a prefix on another library', CARD_GAME, 'Proton - Experimental'],
+    [
+      'the one picked in Steam over the one that built the prefix',
+      CARD_GAME,
+      'Proton 9.0',
+    ],
     ['none for a prefix not created yet', FRESH_GAME, undefined],
   ])('%s', async (_case, gameDir, expected) => {
     const proton = await findGameProton(path.join(gameDir, 'setup.exe'), PROTONS);

@@ -4,6 +4,7 @@ import { findEglPrefix } from '../game-detector/egl-v2';
 import { getSteamPath } from '../game-detector/steam';
 import { findSteamAppId } from '../game-launcher';
 import { readTextOrNull, realpathOrNull } from '../utils/fs-safe';
+import { steamChosenProton } from './steam-compat-tool';
 
 // <library>/steamapps/common/<installdir>/…: the game folder and its library's steamapps.
 function steamGameDir(filePath: string): { steamapps: string; gameDir: string } | null {
@@ -18,12 +19,20 @@ function steamGameDir(filePath: string): { steamapps: string; gameDir: string } 
   };
 }
 
-async function findSteamPrefix(filePath: string): Promise<string | null> {
+async function findSteamGame(
+  filePath: string
+): Promise<{ steamapps: string; appId: string } | null> {
   const game = steamGameDir(filePath);
   const appId = game && (await findSteamAppId(game.gameDir));
-  if (!game || !appId) {
+  return game && appId ? { steamapps: game.steamapps, appId } : null;
+}
+
+async function findSteamPrefix(filePath: string): Promise<string | null> {
+  const game = await findSteamGame(filePath);
+  if (!game) {
     return null;
   }
+  const { appId } = game;
   const steamPath = getSteamPath();
   const candidates = [
     path.join(game.steamapps, 'compatdata', appId),
@@ -62,11 +71,16 @@ function protonDirOfPrefix(compatDataPath: string): string | null {
   return fonts ? fonts[1] : null;
 }
 
-// The listed Proton that built the game's prefix, so the installer does not up- or downgrade it.
-export async function findGameProton<T extends { path: string }>(
+// The Proton the game runs with: Steam's choice in its properties, else the one that built its prefix, so the installer does not up- or downgrade it.
+export async function findGameProton<T extends { name: string; path: string }>(
   filePath: string,
   protons: T[]
 ): Promise<T | undefined> {
+  const steamGame = await findSteamGame(filePath).catch(() => null);
+  const chosen = steamGame && (await steamChosenProton(steamGame.appId, protons));
+  if (chosen) {
+    return chosen;
+  }
   const prefix = await findGamePrefix(filePath).catch(() => null);
   const dir = prefix && protonDirOfPrefix(prefix);
   const real = dir && realpathOrNull(dir);
