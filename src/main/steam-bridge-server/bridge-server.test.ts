@@ -337,6 +337,26 @@ describe('plugin server', () => {
     second.send({ t: 'res', id: req.id, ok: true, value: { ok: true } });
     await expect(result).resolves.toEqual({ ok: true });
   });
+
+  it('answers an open request only when it was accepted', async () => {
+    const asked: string[] = [];
+    const onOpen = (gameId: string, accept: () => void) => {
+      asked.push(gameId);
+      if (gameId === 'known') {
+        accept();
+      }
+    };
+    appEvents.on('steam-open-request', onOpen);
+    const plugin = connect();
+    await plugin.handshake(bridge.secret);
+    await connected();
+    plugin.send({ t: 'open', id: 1, gameId: 'x'.repeat(200) });
+    plugin.send({ t: 'open', id: 2, gameId: 'unknown' });
+    plugin.send({ t: 'open', id: 3, gameId: 'known' });
+    expect(await plugin.next()).toEqual({ t: 'opened', id: 3 });
+    expect(asked).toEqual(['unknown', 'known']);
+    appEvents.off('steam-open-request', onOpen);
+  });
 });
 
 describe('shutdown', () => {

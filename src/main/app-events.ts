@@ -9,6 +9,8 @@ interface AppEventMap {
   'steam-exited': [];
   'plugin-connection': [connected: boolean];
   'bridge-ready': [];
+  // A click in Steam's library; accept() tells the plugin LBK is opening the game
+  'steam-open-request': [gameId: string, accept: () => void];
   'millennium-phase': [phase: 'install-files' | 'installed'];
   'millennium-applied': [report: MillenniumApplyReport];
   'sync-status': [status: SyncStatus];

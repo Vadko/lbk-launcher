@@ -86,6 +86,11 @@ const authSchema = z.object({ t: z.literal('auth'), cp: z.string() });
 const sessionMessageSchema = z.discriminatedUnion('t', [
   z.object({ t: z.literal('pong') }),
   z.object({
+    t: z.literal('open'),
+    id: z.int(),
+    gameId: z.string().min(1).max(128),
+  }),
+  z.object({
     t: z.literal('res'),
     id: z.number(),
     ok: z.boolean().catch(false),

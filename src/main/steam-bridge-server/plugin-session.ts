@@ -1,5 +1,6 @@
 import type { BridgeHost, SteamOpName } from '@lbk/bridge-core/contract';
 import type { WebSocket } from 'ws';
+import { appEvents } from '@/main/app-events';
 import {
   PluginBridgeError,
   type PluginHello,
@@ -123,6 +124,12 @@ export class PluginSession {
       for (const waiter of this.pongWaiters.splice(0)) {
         waiter();
       }
+      return;
+    }
+    if (msg.t === 'open') {
+      appEvents.emit('steam-open-request', msg.gameId, () =>
+        sendFrame(this.ws, { t: 'opened', id: msg.id })
+      );
       return;
     }
     const inFlight = this.inFlight;

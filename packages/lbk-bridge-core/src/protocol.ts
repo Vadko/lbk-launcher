@@ -33,11 +33,14 @@ const requestFrameSchema = z.object({
   args: z.optional(z.unknown()),
 });
 
+const openedFrameSchema = z.object({ t: z.literal('opened'), id: z.int() });
+
 export const serverFrameSchema = z.union([
   challengeFrameSchema,
   readyFrameSchema,
   pingFrameSchema,
   requestFrameSchema,
+  openedFrameSchema,
 ]);
 
 export type RequestFrame = z.infer<typeof requestFrameSchema>;
@@ -54,6 +57,7 @@ export type PluginFrame =
     }
   | { t: 'auth'; cp: string }
   | { t: 'pong'; id: unknown }
+  | { t: 'open'; id: number; gameId: string }
   | { t: 'res'; id: number; ok: true; value: unknown }
   | { t: 'res'; id: number; ok: false; error: string };
 
