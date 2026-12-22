@@ -1,3 +1,4 @@
+import { F } from '@mobily/ts-belt';
 import pWaitFor from 'p-wait-for';
 import type { OpHandlers, PluginOnlySteamOps } from './contract';
 import {
@@ -14,7 +15,7 @@ import {
 import { createTranslationsView } from './library-translations-view';
 import { createOpener, sitePageUrl } from './open-in-lbk';
 import type { SteamGlobals } from './steam-globals';
-import { steamReact } from './steam-react';
+import { type SteamReact, steamReact } from './steam-react';
 
 const LOOK_INTERVAL_MS = 1000;
 const GAME_PAGE = /^\/library\/app\/\d+/;
@@ -45,13 +46,21 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
     }
   };
 
-  const findRow = (): LinkRow | undefined => {
+  const warnOnce = F.once((reason: unknown) =>
+    console.warn('[LBK] Steam link row is not ready', reason)
+  );
+
+  const findRow = (): { row: LinkRow; react: SteamReact } | undefined => {
     for (const window of steam.SteamUIStore?.WindowStore?.SteamUIWindows ?? []) {
       const document = window.BrowserWindow?.document;
       if (document && GAME_PAGE.test(window.History?.location?.pathname ?? '')) {
         const row = findLinkRow(document);
+        const react = row && steamReact(row);
+        if (react) {
+          return { row, react };
+        }
         if (row) {
-          return row;
+          warnOnce('no usable link');
         }
       }
     }
@@ -60,18 +69,18 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
 
   // The component's class is reachable only through a mounted row; once extended it serves every later page.
   const run = async (): Promise<void> => {
-    const row = await pWaitFor(
+    const { row, react } = await pWaitFor(
       () => {
-        const found = findRow();
-        return found !== undefined && pWaitFor.resolveWith(found);
+        try {
+          const found = findRow();
+          return found !== undefined && pWaitFor.resolveWith(found);
+        } catch (e) {
+          warnOnce(e);
+          return false;
+        }
       },
       { interval: LOOK_INTERVAL_MS, signal }
     );
-    const react = steamReact(row);
-    if (!react) {
-      console.warn('[LBK] Steam link row has no usable link');
-      return;
-    }
     const view = createTranslationsView(react);
     const linkFor = (appid: number): SteamLink | undefined => {
       const entries = data?.apps.get(appid);

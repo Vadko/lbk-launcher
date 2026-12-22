@@ -28,7 +28,7 @@ function steamWithPage(pathname: string) {
   };
   const region = {
     __reactFiber$t: { memoizedProps: instance.props, stateNode: instance },
-    querySelector: () => link,
+    querySelector: (): typeof link | null => link,
   };
   const page = { pathname };
   const steam = {
@@ -44,7 +44,7 @@ function steamWithPage(pathname: string) {
       },
     },
   } as unknown as SteamGlobals;
-  return { steam, instance, page };
+  return { steam, instance, page, region };
 }
 
 const lives: AbortController[] = [];
@@ -98,6 +98,29 @@ describe('library translations', () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(instance.props.links).toHaveLength(1);
     await expect(library.ops.translationsReload({})).resolves.toEqual({ apps: 1 });
+    expect(instance.props.links).toHaveLength(2);
+  });
+
+  it.each<[string, () => null]>([
+    ['has no link yet', () => null],
+    [
+      'cannot be read',
+      () => {
+        throw new Error('window is closing');
+      },
+    ],
+  ])('keeps looking when the first page %s, and warns once', async (_case, broken) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    warn.mockClear();
+    const { steam, instance, region } = steamWithPage('/library/app/10');
+    const usable = region.querySelector;
+    region.querySelector = broken;
+    load(steam, () => Promise.resolve(FILE)).start();
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(instance.props.links).toHaveLength(1);
+    expect(warn).toHaveBeenCalledOnce();
+    region.querySelector = usable;
+    await vi.advanceTimersByTimeAsync(1000);
     expect(instance.props.links).toHaveLength(2);
   });
 
