@@ -3613,6 +3613,175 @@ export type Database = {
           },
         ]
       }
+      twitch_app_token: {
+        Row: {
+          access_token: string
+          expires_at: string
+          id: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          access_token: string
+          expires_at: string
+          id?: boolean
+        }
+        Update: {
+          access_token?: string
+          expires_at?: string
+          id?: boolean
+        }
+        Relationships: []
+      }
+      twitch_game_links: {
+        Row: {
+          checked_at: string | null
+          game_key: string
+          listed: boolean
+          name: string
+          source: string
+          steam_app_id: number | null
+          twitch_game_id: string | null
+          twitch_game_name: string | null
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string | null
+          game_key: string
+          listed?: boolean
+          name: string
+          source?: string
+          steam_app_id?: number | null
+          twitch_game_id?: string | null
+          twitch_game_name?: string | null
+          updated_by?: string | null
+        }
+        Update: {
+          checked_at?: string | null
+          game_key?: string
+          listed?: boolean
+          name?: string
+          source?: string
+          steam_app_id?: number | null
+          twitch_game_id?: string | null
+          twitch_game_name?: string | null
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twitch_game_links_updated_by_fkey"
+            columns: ["updated_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      twitch_streams: {
+        Row: {
+          game_ids: string[]
+          language: string
+          started_at: string
+          stream_id: string
+          tags: string[]
+          thumbnail_url: string
+          title: string
+          twitch_game_id: string
+          user_id: string
+          user_login: string
+          user_name: string
+          verified: boolean
+          viewer_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          game_ids: string[]
+          language: string
+          started_at: string
+          stream_id: string
+          tags?: string[]
+          thumbnail_url: string
+          title: string
+          twitch_game_id: string
+          user_id: string
+          user_login: string
+          user_name: string
+          verified: boolean
+          viewer_count: number
+        }
+        Update: {
+          game_ids?: string[]
+          language?: string
+          started_at?: string
+          stream_id?: string
+          tags?: string[]
+          thumbnail_url?: string
+          title?: string
+          twitch_game_id?: string
+          user_id?: string
+          user_login?: string
+          user_name?: string
+          verified?: boolean
+          viewer_count?: number
+        }
+        Relationships: []
+      }
+      twitch_streams_state: {
+        Row: {
+          error: string | null
+          fetched_at: string | null
+          id: boolean
+          ok: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          error?: string | null
+          fetched_at?: string | null
+          id?: boolean
+          ok?: boolean
+        }
+        Update: {
+          error?: string | null
+          fetched_at?: string | null
+          id?: boolean
+          ok?: boolean
+        }
+        Relationships: []
+      }
+      twitch_verified_streamers: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          display_name: string
+          login: string
+          note: string | null
+          twitch_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          display_name: string
+          login: string
+          note?: string | null
+          twitch_user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          display_name?: string
+          login?: string
+          note?: string | null
+          twitch_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twitch_verified_streamers_added_by_fkey"
+            columns: ["added_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_threads: {
         Row: {
           created_at: string | null
@@ -3906,6 +4075,10 @@ export type Database = {
         Args: { p_daily_limit?: number; p_machine_id: string }
         Returns: number
       }
+      check_twitch_snapshot: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       claim_impact_report_send: {
         Args: {
           p_period: Database["public"]["Enums"]["impact_report_frequency"]
@@ -3958,6 +4131,26 @@ export type Database = {
           p_spin_id?: string
         }
         Returns: Json
+      }
+      due_twitch_game_links: {
+        Args: { p_limit: number }
+        Returns: {
+          checked_at: string | null
+          game_key: string
+          listed: boolean
+          name: string
+          source: string
+          steam_app_id: number | null
+          twitch_game_id: string | null
+          twitch_game_name: string | null
+          updated_by: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "twitch_game_links"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       each: { Args: { hs: unknown }; Returns: Record<string, unknown>[] }
       edit_review_entry: {
@@ -4422,6 +4615,16 @@ export type Database = {
           game_id: string
         }[]
       }
+      get_twitch_game_links: {
+        Args: {
+          p_cursor?: string
+          p_limit: number
+          p_missing: boolean
+          p_search: string
+        }
+        Returns: Json
+      }
+      get_twitch_streams: { Args: { p_game_id?: string }; Returns: Json }
       get_uninstall_statistics: {
         Args: { p_end_date?: string; p_start_date?: string }
         Returns: {
@@ -4508,6 +4711,10 @@ export type Database = {
           unsubscribe_token: string
         }[]
       }
+      mark_twitch_streams_failed: {
+        Args: { p_error: string }
+        Returns: undefined
+      }
       mfa_satisfied: { Args: Record<PropertyKey, never>; Returns: boolean }
       normalize_search_text: { Args: { p_text: string }; Returns: string }
       parse_list_cursor: {
@@ -4556,6 +4763,7 @@ export type Database = {
         Args: { p_game_id: string; p_user_identifier: string }
         Returns: undefined
       }
+      replace_twitch_streams: { Args: { p_streams: Json }; Returns: number }
       resolve_review_alerts: { Args: { p_prefix: string }; Returns: string[] }
       review_cleanup_cron: {
         Args: Record<PropertyKey, never>
@@ -4591,6 +4799,7 @@ export type Database = {
         Args: { p_game_ids: string[]; p_title?: string; p_user: string }
         Returns: string
       }
+      save_twitch_game_links: { Args: { p_links: Json }; Returns: number }
       scan_verdict_rank: { Args: { verdict: string }; Returns: number }
       search_game_ids: {
         Args: {
@@ -4731,6 +4940,10 @@ export type Database = {
         Returns: undefined
       }
       sync_news_broadcasts: { Args: { p_entries: Json }; Returns: Json }
+      sync_twitch_game_links: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       take_due_translation_stats_snapshot: {
         Args: { p_now?: string }
         Returns: number
@@ -4776,6 +4989,14 @@ export type Database = {
         Returns: string
       }
       translation_stats_due_day: { Args: { p_now: string }; Returns: string }
+      twitch_game_key: {
+        Args: { p_name: string; p_steam_app_id: number }
+        Returns: string
+      }
+      twitch_snapshot_categories: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       upsert_ad_placement: {
         Args: {
           p_actor_email: string
