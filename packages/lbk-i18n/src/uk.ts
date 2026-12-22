@@ -1895,6 +1895,13 @@ export const uk = {
   steamCollection: {
     name: 'З українізаторами',
   },
+  steamLibrary: {
+    link: 'Українізатор',
+    title: 'Українські переклади в LBK Launcher',
+    open: 'Відкрити в LBK',
+    more: 'Показати ще',
+    workshop: 'Майстерня',
+  },
   steamRestart: {
     steamNotStarted: 'Steam не запустився',
     failed: 'Не вдалося перезапустити Steam',

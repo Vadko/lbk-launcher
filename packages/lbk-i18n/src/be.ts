@@ -1844,6 +1844,13 @@ export const be = {
     addShortcut: 'дадаць ярлык у бібліятэку',
   },
   steamCollection: { name: 'З украінізатарамі' },
+  steamLibrary: {
+    link: 'Украінізатар',
+    title: 'Украінскія пераклады ў LBK Launcher',
+    open: 'Адкрыць у LBK',
+    more: 'Паказаць яшчэ',
+    workshop: 'Майстэрня',
+  },
   steamRestart: {
     steamNotStarted: 'Steam не запусціўся',
     failed: 'Не ўдалося перазапусціць Steam',

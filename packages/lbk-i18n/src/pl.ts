@@ -1557,6 +1557,13 @@ export const pl = {
     addShortcut: 'dodać skrót do biblioteki',
   },
   steamCollection: { name: 'Z ukraińskimi lokalizacjami' },
+  steamLibrary: {
+    link: 'Ukraińska lokalizacja',
+    title: 'Ukraińskie tłumaczenia w LBK Launcher',
+    open: 'Otwórz w LBK',
+    more: 'Pokaż więcej',
+    workshop: 'Warsztat',
+  },
   steamRestart: {
     steamNotStarted: 'Steam nie uruchomił się',
     failed: 'Nie udało się uruchomić Steam ponownie',

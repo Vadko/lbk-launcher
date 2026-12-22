@@ -1541,6 +1541,13 @@ export const en = {
     addShortcut: 'add a shortcut to your library',
   },
   steamCollection: { name: 'With Ukrainian patches' },
+  steamLibrary: {
+    link: 'Ukrainian patch',
+    title: 'Ukrainian translations in LBK Launcher',
+    open: 'Open in LBK',
+    more: 'Show more',
+    workshop: 'Workshop',
+  },
   steamRestart: {
     steamNotStarted: 'Steam did not start',
     failed: 'Could not restart Steam',
