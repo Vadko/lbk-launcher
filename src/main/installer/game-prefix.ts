@@ -1,28 +1,26 @@
 import fs from 'fs';
 import path from 'path';
 import { findEglPrefix } from '../game-detector/egl-v2';
-import { getInstalledSteamGames, getSteamPath } from '../game-detector/steam';
-import { isPathInside, readTextOrNull, realpathOrNull } from '../utils/fs-safe';
+import {
+  findSteamAppId,
+  getInstalledSteamGames,
+  getSteamPath,
+} from '../game-detector/steam';
+import { readTextOrNull, realpathOrNull } from '../utils/fs-safe';
 import { steamChosenProton } from './steam-compat-tool';
 
-// The installed Steam game whose folder holds the file, from the cached library scan.
-function steamGameOf(filePath: string): { appId: number; dir: string } | null {
-  const game = [...getInstalledSteamGames().byAppId].find(
-    ([, dir]) => dir === filePath || isPathInside(dir, filePath)
-  );
-  return game ? { appId: game[0], dir: game[1] } : null;
-}
-
 function findSteamPrefix(filePath: string): string | null {
-  const game = steamGameOf(filePath);
-  if (!game) {
+  const appId = findSteamAppId(filePath);
+  const gameDir = appId && getInstalledSteamGames().byAppId.get(appId);
+  if (!appId || !gameDir) {
     return null;
   }
   const steamPath = getSteamPath();
+  // <library>/steamapps/common/<installdir>: the prefix lives in the same steamapps.
   const candidates = [
-    path.join(path.dirname(path.dirname(game.dir)), 'compatdata', String(game.appId)),
+    path.join(path.dirname(path.dirname(gameDir)), 'compatdata', String(appId)),
     ...(steamPath
-      ? [path.join(steamPath, 'steamapps', 'compatdata', String(game.appId))]
+      ? [path.join(steamPath, 'steamapps', 'compatdata', String(appId))]
       : []),
   ];
   // Steam creates the prefix in the game's own library on its first launch, so a missing one goes there too.
@@ -63,8 +61,8 @@ export async function findGameProton<T extends { name: string; path: string }>(
   filePath: string,
   protons: T[]
 ): Promise<T | undefined> {
-  const steamGame = steamGameOf(filePath);
-  const chosen = steamGame && (await steamChosenProton(steamGame.appId, protons));
+  const appId = findSteamAppId(filePath);
+  const chosen = appId && (await steamChosenProton(appId, protons));
   if (chosen) {
     return chosen;
   }

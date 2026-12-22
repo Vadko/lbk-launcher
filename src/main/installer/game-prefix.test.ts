@@ -14,6 +14,8 @@ const INSTALLED = new Map<number, string>();
 vi.mock('@/main/game-detector/steam', () => ({
   getSteamPath: () => STEAM,
   getInstalledSteamGames: () => ({ byAppId: INSTALLED, byFolder: new Map() }),
+  findSteamAppId: (file: string) =>
+    [...INSTALLED].find(([, dir]) => file.startsWith(`${dir}${path.sep}`))?.[0] ?? null,
 }));
 vi.mock('@/main/game-detector/egl-v2', () => ({
   findEglPrefix: (file: string) =>
