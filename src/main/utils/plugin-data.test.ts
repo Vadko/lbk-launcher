@@ -126,4 +126,12 @@ describe('bridge plugin data files', () => {
     expect(fs.existsSync(deckyData('bridge.json'))).toBe(false);
     expect(fs.existsSync(deckyData('other.txt'))).toBe(true);
   });
+
+  it('writes translations.json next to the other data files', () => {
+    const dir = path.join(root, 'millennium-data');
+    fs.mkdirSync(dir, { recursive: true });
+    fake.millenniumDir = dir;
+    data.writeBridgePluginData('translations.json', { v: 1 });
+    expect(fs.readFileSync(path.join(dir, 'translations.json'), 'utf8')).toBe('{"v":1}');
+  });
 });

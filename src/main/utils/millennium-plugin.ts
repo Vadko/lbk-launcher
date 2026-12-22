@@ -6,6 +6,7 @@ import { bundledBridgeFiles } from '@/main/plugin-host/bundled-bridge';
 import { readPluginManifest } from '@/main/plugin-host/plugin-manifest';
 import { isSteamStopped } from '@/main/steam-process/lifecycle';
 import { dirSwapPath, replaceDirAtomic } from './atomic-write';
+import { BRIDGE_DATA_FILES, type BridgeDataFile } from './bridge-data-files';
 import { readFileOrNull } from './fs-safe';
 import {
   detectMillennium,
@@ -15,9 +16,6 @@ import {
 import { isWindows } from './platform';
 import { writeUserOnlyFile } from './user-only-file';
 
-type PluginDataFile = 'bridge.json' | 'achievements.json';
-
-const DATA_FILES: readonly PluginDataFile[] = ['bridge.json', 'achievements.json'];
 const PLUGIN_JSON = 'plugin.json';
 const FRONTEND_SUBDIR = path.join('.millennium', 'Dist');
 const FRONTEND_ENTRY = 'index.js';
@@ -78,9 +76,9 @@ export function getMillenniumPluginState(): MillenniumPluginState {
 }
 
 // Carried over an update; plugin-data.ts then rewrites whatever this session produced.
-function collectDataFiles(dir: string): Map<PluginDataFile, string | Buffer> {
-  const out = new Map<PluginDataFile, string | Buffer>();
-  for (const file of DATA_FILES) {
+function collectDataFiles(dir: string): Map<BridgeDataFile, string | Buffer> {
+  const out = new Map<BridgeDataFile, string | Buffer>();
+  for (const file of BRIDGE_DATA_FILES) {
     const existing = readFileOrNull(path.join(dir, FRONTEND_SUBDIR, file));
     if (existing) {
       out.set(file, existing);
@@ -123,7 +121,7 @@ function isUpToDate(dir: string, bundle: PluginBundle): boolean {
 function writePluginTree(
   target: string,
   bundle: PluginBundle,
-  data: Map<PluginDataFile, string | Buffer>
+  data: Map<BridgeDataFile, string | Buffer>
 ): void {
   const frontendDir = path.join(target, FRONTEND_SUBDIR);
   fs.mkdirSync(frontendDir, { recursive: true });
