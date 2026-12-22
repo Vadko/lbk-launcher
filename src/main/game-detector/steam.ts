@@ -13,6 +13,7 @@ import {
   readSteamLibraryCache,
   writeSteamLibraryCache,
 } from '../steam-library-api';
+import { isPathInside } from '../utils/fs-safe';
 import { forCurrentOS, getPlatform, isWindows } from '../utils/platform';
 import { getRegistryString } from '../utils/registry';
 import { getSteamBridge } from '../utils/steam-bridge';
@@ -466,6 +467,14 @@ export function getInstalledSteamGames(): InstalledSteamGames {
   // Games of the Steam in a CrossOver bottle count as installed too; macOS only, none elsewhere
   const bottles = bottleInstalledSteamGames();
   return bottles.length === 0 ? native : mergeInstalledSteamGames([native, ...bottles]);
+}
+
+/** The installed Steam game whose folder holds this path, from the cached library scan. */
+export function findSteamAppId(filePath: string): number | null {
+  const game = [...getInstalledSteamGames().byAppId].find(
+    ([, dir]) => dir === filePath || isPathInside(dir, filePath)
+  );
+  return game ? game[0] : null;
 }
 
 /** App ids of installed Steam games (authoritative install signal). */

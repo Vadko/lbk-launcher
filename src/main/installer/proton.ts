@@ -4,7 +4,6 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { getAllInstalledSteamGames } from '../game-detector/steam';
 import { renameFileToTranslit } from '../utils/files';
 import { isGamescopeSession, isLinux } from '../utils/platform';
 import { findGamePrefix } from './game-prefix';
@@ -297,11 +296,11 @@ function ensureTempDirectory(prefix: string): void {
   }
 }
 
-async function findOrCreateProtonPrefix(
+function findOrCreateProtonPrefix(
   filePath: string,
   appName: string
-): Promise<{ prefix: string; keepPrefix: boolean }> {
-  const gamePrefix = await findGamePrefix(filePath).catch(() => null);
+): { prefix: string; keepPrefix: boolean } {
+  const gamePrefix = findGamePrefix(filePath);
   const prefix = gamePrefix ?? path.join(PREFIX_BASE, appName);
   fs.mkdirSync(prefix, { recursive: true });
   console.log(
@@ -309,33 +308,6 @@ async function findOrCreateProtonPrefix(
   );
   ensureTempDirectory(prefix);
   return { prefix, keepPrefix: gamePrefix !== null };
-}
-
-export function findProtons() {
-  if (!isLinux()) {
-    return [];
-  }
-
-  const steamGames = getAllInstalledSteamGames();
-  const result = [] as Array<{ name: string; path: string }>;
-
-  steamGames.forEach((gamePath) => {
-    const protonName = path.basename(gamePath);
-    const protonNameLower = protonName.toLowerCase();
-    if (protonNameLower.includes('proton') && !protonNameLower.includes('beta')) {
-      const protonPath = path.join(gamePath, 'proton');
-      if (fs.existsSync(protonPath)) {
-        result.push({ name: protonName, path: protonPath });
-      }
-    }
-  });
-
-  // Default to the highest numbered Proton; Experimental/Hotfix (no number) last.
-  const version = (name: string) =>
-    Number.parseFloat(name.match(/\d+(\.\d+)?/)?.[0] ?? '0');
-  result.sort((a, b) => version(b.name) - version(a.name));
-
-  return result;
 }
 
 export function runProton({
@@ -351,161 +323,159 @@ export function runProton({
     return Promise.resolve(null);
   }
   return new Promise((resolve, reject) => {
-    (async () => {
-      const enFilePath = renameFileToTranslit(filePath);
-      const appName = path
-        .basename(enFilePath, '.exe')
-        .normalize('NFKD')
-        .replace(/[^\w.-]+/g, '_');
+    const enFilePath = renameFileToTranslit(filePath);
+    const appName = path
+      .basename(enFilePath, '.exe')
+      .normalize('NFKD')
+      .replace(/[^\w.-]+/g, '_');
 
-      const { prefix, keepPrefix } = await findOrCreateProtonPrefix(filePath, appName);
+    const { prefix, keepPrefix } = findOrCreateProtonPrefix(filePath, appName);
 
-      // TODO: Registry tracking functionality commented out for future implementation
-      /*
-      let uninstallKeysBeforeHKLM: Set<string> | undefined;
-      let uninstallKeysBeforeHKCU: Set<string> | undefined;
-      let initialSystemRegSize = 0;
-      let initialUserRegSize = 0;
+    // TODO: Registry tracking functionality commented out for future implementation
+    /*
+    let uninstallKeysBeforeHKLM: Set<string> | undefined;
+    let uninstallKeysBeforeHKCU: Set<string> | undefined;
+    let initialSystemRegSize = 0;
+    let initialUserRegSize = 0;
 
-      const registryTrackingPromise = Promise.resolve(getProtonUninstallKeys(prefix))
-        .then((beforeKeys) => {
-          uninstallKeysBeforeHKLM = beforeKeys.hklm;
-          uninstallKeysBeforeHKCU = beforeKeys.hkcu;
-          
-          const systemRegPath = path.join(prefix, 'pfx', 'system.reg');
-          const userRegPath = path.join(prefix, 'pfx', 'user.reg');
-          
-          try {
-            if (fs.existsSync(systemRegPath)) {
-              initialSystemRegSize = fs.statSync(systemRegPath).size;
-            }
-            if (fs.existsSync(userRegPath)) {
-              initialUserRegSize = fs.statSync(userRegPath).size;
-            }
-          } catch (e) {
-            // Error handling
-          }
-        })
-        .catch((e) => {
-          // Error handling
-        });
-      */
-
-      const steamPath = fs.realpathSync(`${HOME}/.steam/root`);
-
-      // Proton writes its log into the prefix (mounted RW inside the container).
-      const protonLogDir = path.join(prefix, 'lbk-logs');
-      try {
-        fs.mkdirSync(protonLogDir, { recursive: true });
-      } catch {
-        // Best-effort — logging must never block the install.
-      }
-
-      const protonEnv: Record<string, string> = {
-        STEAM_COMPAT_DATA_PATH: prefix,
-        STEAM_COMPAT_CLIENT_INSTALL_PATH: steamPath,
-        PROTON_LOG: '1',
-        PROTON_LOG_DIR: protonLogDir,
-      };
-
-      // Steam Deck game mode = gamescope compositor. Inside Flatpak umu only
-      // brings the Proton window to the foreground when its steammode monitor
-      // fires, which needs all three: gamescope session + STEAM_MULTIPLE_XWAYLANDS
-      // + PROTON_VERB=waitforexitandrun. Without them the installer renders
-      // off-screen. (Native AppImage doesn't need this — the window shows itself.)
-      const inGameMode = isGamescopeSession();
-
-      // Prefer umu-run (in-sandbox) — required for the installer window to render
-      // under gamescope in Flatpak. Fall back to launching Proton directly, which
-      // works on the native AppImage where umu isn't available.
-      const umuRun = resolveUmuRun();
-      let cmd: string;
-      let cmdArgs: string[];
-      if (umuRun) {
-        cmd = umuRun;
-        cmdArgs = [enFilePath, ...(args ?? [])];
-        Object.assign(protonEnv, {
-          PROTONPATH: path.dirname(protonPath),
-          WINEPREFIX: prefix,
-          GAMEID: 'umu-0',
-          PROTON_VERB: 'waitforexitandrun',
-          UMU_RUNTIME_UPDATE: '0',
-        });
-        if (inGameMode) {
-          Object.assign(protonEnv, {
-            XDG_CURRENT_DESKTOP: 'gamescope',
-            STEAM_MULTIPLE_XWAYLANDS: '1',
-          });
-        }
-      } else {
-        cmd = protonPath;
-        cmdArgs = ['waitforexitandrun', enFilePath, ...(args ?? [])];
-      }
-
-      // Pass the environment through untouched (like Heroic): umu clears
-      // LD_PRELOAD itself in a gamescope session, and the Flatpak manifest
-      // unsets STEAM_RUNTIME/SDL_VIDEODRIVER.
-      const env: NodeJS.ProcessEnv = { ...process.env, ...protonEnv };
-
-      const child = spawn(cmd, cmdArgs, {
-        env,
-        stdio: ['inherit', 'pipe', 'pipe'],
-      });
-
-      child.stdout?.on('data', (data) => {
-        console.log(`[Proton stdout] ${data.toString().trimEnd()}`);
-      });
-      child.stderr?.on('data', (data) => {
-        console.error(`[Proton stderr] ${data.toString().trimEnd()}`);
-      });
-
-      child.on('exit', async (code) => {
-        // TODO: Registry checking functionality commented out for future implementation
-        /*
+    const registryTrackingPromise = Promise.resolve(getProtonUninstallKeys(prefix))
+      .then((beforeKeys) => {
+        uninstallKeysBeforeHKLM = beforeKeys.hklm;
+        uninstallKeysBeforeHKCU = beforeKeys.hkcu;
+        
+        const systemRegPath = path.join(prefix, 'pfx', 'system.reg');
+        const userRegPath = path.join(prefix, 'pfx', 'user.reg');
+        
         try {
-          await registryTrackingPromise;
-          if (uninstallKeysBeforeHKLM && uninstallKeysBeforeHKCU) {
-            const hklmKeys = uninstallKeysBeforeHKLM;
-            const hkcuKeys = uninstallKeysBeforeHKCU;
-            
-            try {
-              waitForRegistryFileChanges(prefix, initialSystemRegSize, initialUserRegSize)
-                .then(() => {
-                  checkNewProtonUninstallKeys(prefix, hklmKeys, hkcuKeys);
-                })
-                .catch(e => {
-                  // Error handling
-                });
-            } catch (e) {
-              // Error handling
-            }
+          if (fs.existsSync(systemRegPath)) {
+            initialSystemRegSize = fs.statSync(systemRegPath).size;
+          }
+          if (fs.existsSync(userRegPath)) {
+            initialUserRegSize = fs.statSync(userRegPath).size;
           }
         } catch (e) {
           // Error handling
         }
-        */
+      })
+      .catch((e) => {
+        // Error handling
+      });
+    */
 
-        logProtonOutcome(protonLogDir, code);
+    const steamPath = fs.realpathSync(`${HOME}/.steam/root`);
 
-        if (keepPrefix) {
-          await fs.promises
-            .rm(protonLogDir, { recursive: true, force: true })
-            .catch(() => undefined);
-        } else if (prefix.startsWith(PREFIX_BASE)) {
-          setTimeout(() => {
-            try {
-              fs.rmSync(prefix, { recursive: true, force: true });
-            } catch (err) {
-              // Error cleaning up prefix
-            }
-          }, 1000);
+    // Proton writes its log into the prefix (mounted RW inside the container).
+    const protonLogDir = path.join(prefix, 'lbk-logs');
+    try {
+      fs.mkdirSync(protonLogDir, { recursive: true });
+    } catch {
+      // Best-effort — logging must never block the install.
+    }
+
+    const protonEnv: Record<string, string> = {
+      STEAM_COMPAT_DATA_PATH: prefix,
+      STEAM_COMPAT_CLIENT_INSTALL_PATH: steamPath,
+      PROTON_LOG: '1',
+      PROTON_LOG_DIR: protonLogDir,
+    };
+
+    // Steam Deck game mode = gamescope compositor. Inside Flatpak umu only
+    // brings the Proton window to the foreground when its steammode monitor
+    // fires, which needs all three: gamescope session + STEAM_MULTIPLE_XWAYLANDS
+    // + PROTON_VERB=waitforexitandrun. Without them the installer renders
+    // off-screen. (Native AppImage doesn't need this — the window shows itself.)
+    const inGameMode = isGamescopeSession();
+
+    // Prefer umu-run (in-sandbox) — required for the installer window to render
+    // under gamescope in Flatpak. Fall back to launching Proton directly, which
+    // works on the native AppImage where umu isn't available.
+    const umuRun = resolveUmuRun();
+    let cmd: string;
+    let cmdArgs: string[];
+    if (umuRun) {
+      cmd = umuRun;
+      cmdArgs = [enFilePath, ...(args ?? [])];
+      Object.assign(protonEnv, {
+        PROTONPATH: path.dirname(protonPath),
+        WINEPREFIX: prefix,
+        GAMEID: 'umu-0',
+        PROTON_VERB: 'waitforexitandrun',
+        UMU_RUNTIME_UPDATE: '0',
+      });
+      if (inGameMode) {
+        Object.assign(protonEnv, {
+          XDG_CURRENT_DESKTOP: 'gamescope',
+          STEAM_MULTIPLE_XWAYLANDS: '1',
+        });
+      }
+    } else {
+      cmd = protonPath;
+      cmdArgs = ['waitforexitandrun', enFilePath, ...(args ?? [])];
+    }
+
+    // Pass the environment through untouched (like Heroic): umu clears
+    // LD_PRELOAD itself in a gamescope session, and the Flatpak manifest
+    // unsets STEAM_RUNTIME/SDL_VIDEODRIVER.
+    const env: NodeJS.ProcessEnv = { ...process.env, ...protonEnv };
+
+    const child = spawn(cmd, cmdArgs, {
+      env,
+      stdio: ['inherit', 'pipe', 'pipe'],
+    });
+
+    child.stdout?.on('data', (data) => {
+      console.log(`[Proton stdout] ${data.toString().trimEnd()}`);
+    });
+    child.stderr?.on('data', (data) => {
+      console.error(`[Proton stderr] ${data.toString().trimEnd()}`);
+    });
+
+    child.on('exit', async (code) => {
+      // TODO: Registry checking functionality commented out for future implementation
+      /*
+      try {
+        await registryTrackingPromise;
+        if (uninstallKeysBeforeHKLM && uninstallKeysBeforeHKCU) {
+          const hklmKeys = uninstallKeysBeforeHKLM;
+          const hkcuKeys = uninstallKeysBeforeHKCU;
+          
+          try {
+            waitForRegistryFileChanges(prefix, initialSystemRegSize, initialUserRegSize)
+              .then(() => {
+                checkNewProtonUninstallKeys(prefix, hklmKeys, hkcuKeys);
+              })
+              .catch(e => {
+                // Error handling
+              });
+          } catch (e) {
+            // Error handling
+          }
         }
-        resolve(code);
-      });
+      } catch (e) {
+        // Error handling
+      }
+      */
 
-      child.on('error', (err) => {
-        reject(err);
-      });
-    })();
+      logProtonOutcome(protonLogDir, code);
+
+      if (keepPrefix) {
+        await fs.promises
+          .rm(protonLogDir, { recursive: true, force: true })
+          .catch(() => undefined);
+      } else if (prefix.startsWith(PREFIX_BASE)) {
+        setTimeout(() => {
+          try {
+            fs.rmSync(prefix, { recursive: true, force: true });
+          } catch (err) {
+            // Error cleaning up prefix
+          }
+        }, 1000);
+      }
+      resolve(code);
+    });
+
+    child.on('error', (err) => {
+      reject(err);
+    });
   });
 }

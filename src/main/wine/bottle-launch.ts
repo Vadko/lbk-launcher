@@ -12,12 +12,12 @@ interface BottleCopy {
 
 type Launcher = (
   copy: BottleCopy,
-  steamAppId: () => Promise<number | null>
+  steamAppId: () => number | null
 ) => boolean | Promise<boolean>;
 
 const LAUNCHERS: Partial<Record<Platform, Launcher>> = {
-  steam: async (copy, steamAppId) => {
-    const appId = await steamAppId();
+  steam: (copy, steamAppId) => {
+    const appId = steamAppId();
     return appId !== null && launchInBottleSteam(copy.path, appId);
   },
   gog: (copy) => launchInBottleGog(copy.wine, copy.path),
@@ -27,7 +27,7 @@ const LAUNCHERS: Partial<Record<Platform, Launcher>> = {
 /** Starts a game copy in a Wine prefix through that prefix's own store client; a macOS process cannot run it. */
 export function launchBottleCopy(
   copy: BottleCopy,
-  steamAppId: () => Promise<number | null>
+  steamAppId: () => number | null
 ): Promise<boolean> {
   const launch = LAUNCHERS[copy.platform];
   if (!launch) {

@@ -237,7 +237,7 @@ export async function resolveGameBuildOs(
     }
 
     // A translation's own leftover binaries can make the folder look like both builds
-    const prefix = await findRunGamePrefix(gamePath);
+    const prefix = findRunGamePrefix(gamePath);
     if (prefix) {
       console.log(
         `[GameBuild] Inconclusive folder; Proton ran it in ${prefix} → windows`
