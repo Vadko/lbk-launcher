@@ -1546,6 +1546,9 @@ export const en = {
     title: 'Ukrainian translations in LBK Launcher',
     open: 'Open in LBK',
     more: 'Show more',
+    toggle: 'Show Ukrainian patches on the game page',
+    toggleHint:
+      'The button and the list of translations in the Steam library. Takes effect at once.',
     workshop: 'Workshop',
   },
   steamRestart: {

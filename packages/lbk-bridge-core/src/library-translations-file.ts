@@ -1,5 +1,12 @@
 // Text LBK writes in its own UI language, so the plugin needs no dictionary.
-export const LIBRARY_LABELS = ['link', 'title', 'open', 'more'] as const;
+export const LIBRARY_LABELS = [
+  'link',
+  'title',
+  'open',
+  'more',
+  'toggle',
+  'toggleHint',
+] as const;
 
 export type LibraryLabels = Record<(typeof LIBRARY_LABELS)[number], string>;
 

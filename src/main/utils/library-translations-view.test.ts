@@ -12,7 +12,14 @@ const react: SteamReact = {
 };
 const view = createTranslationsView(react);
 
-const labels = { link: 'Patch', title: 'Title', open: 'Open', more: 'More' };
+const labels = {
+  link: 'Patch',
+  title: 'Title',
+  open: 'Open',
+  more: 'More',
+  toggle: 'Show',
+  toggleHint: 'Hint',
+};
 const entries = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
     id: `id-${i}`,
@@ -25,6 +32,8 @@ const propsFor = (count: number, open = vi.fn()) => ({
   entries: entries(count),
   labels,
   open,
+  listOpen: false,
+  toggleList: vi.fn(),
 });
 
 function html(element: object): string {
@@ -43,6 +52,34 @@ function find(node: unknown, match: (props: Props) => boolean): Props | undefine
   return match(node.props) ? node.props : find(node.props.children, match);
 }
 
+interface Label {
+  props: ReturnType<typeof propsFor>;
+  state: object;
+  setState(state: object): void;
+  componentDidMount(): void;
+  render(): unknown[];
+}
+
+// There is no DOM here, so the label is mounted by hand into stand-ins of Steam's row and link.
+function mountLabel(props: ReturnType<typeof propsFor>) {
+  const link = new EventTarget();
+  const host = { remove: vi.fn() };
+  const region = { after: vi.fn(), ownerDocument: { createElement: () => host } };
+  const boundary = view.link(props) as React.ReactElement;
+  const Boundary = boundary.type as unknown as new (
+    p: unknown
+  ) => { render(): React.ReactElement };
+  const inner = new Boundary(boundary.props).render();
+  const label = new (inner.type as unknown as new (p: unknown) => Label)(inner.props);
+  label.setState = (state) => Object.assign(label.state, state);
+  const text = label.render() as unknown as { props: { ref: { current: unknown } } };
+  text.props.ref.current = {
+    closest: (selector: string) => (selector.includes('region') ? region : link),
+  };
+  label.componentDidMount();
+  return { label, link };
+}
+
 describe('library translations view', () => {
   it.each([
     [1, 'Patch'],
@@ -59,6 +96,24 @@ describe('library translations view', () => {
     const markup = html(view.block(propsFor(count), expanded, vi.fn()));
     expect(markup.match(/Team \d/g)?.length).toBe(shown * 2);
     expect(markup.includes('More · 2')).toBe(more);
+  });
+
+  it('opens the list from the link instead of following it, and keeps it closed before', () => {
+    const { label, link } = mountLabel(propsFor(3));
+    const closed = html(createElement('p', null, label.render()[0] as React.ReactNode));
+    expect(closed).toContain('Patch · 3 ▾');
+    expect(label.render()).toHaveLength(1);
+
+    const click = new Event('click');
+    const stopped = vi.spyOn(click, 'stopPropagation');
+    link.dispatchEvent(click);
+    expect(stopped).toHaveBeenCalled();
+    expect(label.props.toggleList).toHaveBeenCalledOnce();
+
+    label.props = { ...label.props, listOpen: true };
+    const [text, portal] = label.render();
+    expect(html(createElement('p', null, text as React.ReactNode))).toContain('▴');
+    expect(html((portal as { children: object }).children)).toContain('Team 2');
   });
 
   it('escapes what the catalog sends', () => {

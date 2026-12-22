@@ -29,6 +29,15 @@ const SCRIPT_URL =
 const readJson = (file: string): unknown => JSON.parse(fs.readFileSync(file, 'utf8'));
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null;
+const render = (node: unknown) =>
+  React.isValidElement(node) ? renderToStaticMarkup(node) : null;
+// A static render runs no effects, so the labels are there from the start.
+const reactWithLabels = {
+  ...React,
+  useState: () => [{ toggle: 'Show patches', toggleHint: 'Hint' }, () => undefined],
+  useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) =>
+    getSnapshot(),
+};
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 class FakeSocket {
@@ -89,7 +98,11 @@ describe('Millennium bundle', () => {
     }
   });
 
-  const loadInSteam = (scripts: { src: string }[], filename: string) => {
+  const loadInSteam = (
+    scripts: { src: string }[],
+    filename: string,
+    globals: Record<string, unknown> = {}
+  ) => {
     const fetched: string[] = [];
     const sandbox: Record<string, unknown> = {
       console,
@@ -112,6 +125,7 @@ describe('Millennium bundle', () => {
       },
       setTimeout: () => 0,
       clearTimeout: () => undefined,
+      ...globals,
     };
     sandbox.window = sandbox;
     vm.runInContext(source, vm.createContext(sandbox), { filename });
@@ -144,6 +158,28 @@ describe('Millennium bundle', () => {
     expect(ws.sent[0]).toHaveProperty('ops', [...SHARED_STEAM_OPS, ...PLUGIN_ONLY_OPS]);
     disposeBridge(sandbox);
   });
+
+  it.each([
+    [undefined, true],
+    ['{"shown":false,"listOpen":false}', false],
+  ])(
+    'registers a settings page with the library switch, saved as %s',
+    async (saved, on) => {
+      const { sandbox } = loadInSteam([{ src: SCRIPT_URL }], 'settings.js', {
+        SP_REACT: reactWithLabels,
+        localStorage: { getItem: () => saved ?? null, setItem: () => undefined },
+      });
+      await settle();
+      const panels = sandbox.MILLENNIUM_SIDEBAR_NAVIGATION_PANELS;
+      const panel = isRecord(panels) ? panels['lbk-bridge'] : undefined;
+      const { title, icon, content } = isRecord(panel) ? panel : {};
+      expect(title).toBe('LBK Bridge');
+      expect(render(icon)).toMatch(/^<svg /);
+      expect(render(content)).toMatch(/Show patches.*Hint/);
+      expect(render(content)).toContain(`role="switch" aria-checked="${on}"`);
+      disposeBridge(sandbox);
+    }
+  );
 
   it.each([
     'https://steamloopback.host/plugins/lbk-bridge',
@@ -192,7 +228,10 @@ describe('Decky bundle', () => {
         subscribe: ExternalStore['subscribe'],
         getSnapshot: ExternalStore['getSnapshot']
       ) => {
-        store = { subscribe, getSnapshot };
+        // The library switch reads a boolean from a store of its own.
+        if (typeof getSnapshot() === 'string') {
+          store = { subscribe, getSnapshot };
+        }
         return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
       },
     });
@@ -202,8 +241,6 @@ describe('Decky bundle', () => {
     vi.unstubAllGlobals();
   });
 
-  const render = (node: unknown) =>
-    React.isValidElement(node) ? renderToStaticMarkup(node) : null;
   const loadPlugin = async (query = '') => {
     const plugin: unknown = (await import(`${pathToFileURL(DECKY_INDEX).href}${query}`))
       .default;
@@ -283,6 +320,27 @@ describe('Decky bundle', () => {
     expect(Reflect.get(globalThis, '__LBK_BRIDGE__')).toBeUndefined();
     expect(ws.readyState).toBe(3);
     expect(socket(CDP_BROWSER)?.readyState).toBe(3);
+  });
+
+  it.each([
+    ['active', undefined, true],
+    ['idle next to Millennium', { host: 'millennium' }, false],
+  ])('offers the library switch while %s', async (label, running, offered) => {
+    FakeSocket.instances = [];
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.stubGlobal('fetch', () => Promise.resolve({ ok: false, json: () => null }));
+    vi.stubGlobal('SP_REACT', reactWithLabels);
+    vi.stubGlobal('DFL', {
+      ToggleField: (props: { label: string; checked: boolean }) =>
+        React.createElement('b', null, `${props.label}: ${props.checked}`),
+    });
+    if (running) {
+      vi.stubGlobal('__LBK_BRIDGE__', running);
+    }
+    const plugin = await loadPlugin(`?switch-${label}`);
+    const { content } = isRecord(plugin) ? plugin : {};
+    expect(render(content)?.includes('Show patches: true')).toBe(offered);
+    dismount(plugin);
   });
 
   // CEF's /json endpoints send no CORS headers; the page injector reads them through Decky.

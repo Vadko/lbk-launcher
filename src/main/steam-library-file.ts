@@ -36,6 +36,8 @@ export function buildTranslationsFile(
     title: t('steamLibrary.title'),
     open: t('steamLibrary.open'),
     more: t('steamLibrary.more'),
+    toggle: t('steamLibrary.toggle'),
+    toggleHint: t('steamLibrary.toggleHint'),
   };
   const apps: Record<string, TranslationEntry[]> = {};
   for (const row of rows) {

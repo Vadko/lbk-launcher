@@ -19,6 +19,8 @@ interface ViewProps {
   appid: number;
   entries: readonly TranslationEntry[];
   labels: LibraryLabels;
+  listOpen: boolean;
+  toggleList(): void;
   open(entry: TranslationEntry): void;
 }
 
@@ -113,30 +115,35 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       const host = region.ownerDocument.createElement('div');
       region.after(host);
       this.link = this.text.current?.closest('[role="link"]') ?? null;
-      this.link?.addEventListener('click', this.scrollToBlock);
+      this.link?.addEventListener('click', this.toggleList);
       this.setState({ host });
     }
 
     componentWillUnmount(): void {
-      this.link?.removeEventListener('click', this.scrollToBlock);
+      this.link?.removeEventListener('click', this.toggleList);
       this.state.host?.remove();
     }
 
     // Stopped here, the click never reaches React's root, where Steam would open the link's page.
-    private readonly scrollToBlock = (event: Event): void => {
+    private readonly toggleList = (event: Event): void => {
       event.stopPropagation();
-      this.state.host?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      this.props.toggleList();
     };
 
     render(): unknown {
       const { host, expanded } = this.state;
+      const { listOpen } = this.props;
+      const arrow = listOpen ? ' ▴' : ' ▾';
       const text = element(
         'span',
-        { ref: this.text, children: linkText(this.props) },
+        { ref: this.text, children: linkText(this.props) + (host ? arrow : '') },
         'text'
       );
       if (!host) {
         return text;
+      }
+      if (!listOpen) {
+        return [text];
       }
       const expand = () => this.setState({ expanded: true });
       return [

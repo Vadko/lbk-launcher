@@ -8,10 +8,12 @@ import {
   type LinkRowPatch,
   type SteamLink,
 } from './library-link-row';
+import type { LibrarySettings } from './library-settings';
 import {
   type LibraryTranslations,
   parseLibraryTranslations,
 } from './library-translations-data';
+import type { LibraryLabels } from './library-translations-file';
 import { createTranslationsView } from './library-translations-view';
 import { createOpener, sitePageUrl } from './open-in-lbk';
 import type { SteamGlobals } from './steam-globals';
@@ -25,11 +27,12 @@ interface LibraryTranslationsDeps {
   readJson(name: string): Promise<unknown>;
   signal: AbortSignal;
   ask(gameId: string): Promise<boolean>;
+  settings: LibrarySettings;
 }
 
 // Shows LBK's translations on the library's game page, from translations.json.
 export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
-  const { steam, readJson, signal, ask } = deps;
+  const { steam, readJson, signal, ask, settings } = deps;
   let data: LibraryTranslations | null = null;
   let patch: LinkRowPatch | undefined;
 
@@ -45,6 +48,8 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
       patch?.refresh();
     }
   };
+
+  const unsubscribe = settings.subscribe(() => patch?.refresh());
 
   const warnOnce = F.once((reason: unknown) =>
     console.warn('[LBK] Steam link row is not ready', reason)
@@ -83,13 +88,15 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
     );
     const view = createTranslationsView(react);
     const linkFor = (appid: number): SteamLink | undefined => {
-      const entries = data?.apps.get(appid);
+      const entries = settings.shown() ? data?.apps.get(appid) : undefined;
       return data && entries
         ? {
             label: view.link({
               appid,
               entries,
               labels: data.labels,
+              listOpen: settings.listOpen(),
+              toggleList: settings.toggleList,
               open: (entry) => void open(entry),
             }),
             url: sitePageUrl(entries[0]),
@@ -109,6 +116,13 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
 
   return {
     ops,
+    // For the hosts' settings pages, which may open before any game page.
+    async labels(): Promise<LibraryLabels | undefined> {
+      if (!data) {
+        await load().catch((e: unknown) => console.warn('[LBK] library labels', e));
+      }
+      return data?.labels;
+    },
     start(): void {
       run().catch((e: unknown) => {
         if (!signal.aborted) {
@@ -117,6 +131,7 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
       });
     },
     dispose(): void {
+      unsubscribe();
       patch?.dispose();
       patch = undefined;
     },

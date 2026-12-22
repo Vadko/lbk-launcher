@@ -1900,6 +1900,8 @@ export const uk = {
     title: 'Українські переклади в LBK Launcher',
     open: 'Відкрити в LBK',
     more: 'Показати ще',
+    toggle: 'Показувати українізатори на сторінці гри',
+    toggleHint: 'Кнопка й список перекладів у бібліотеці Steam. Зміна діє одразу.',
     workshop: 'Майстерня',
   },
   steamRestart: {

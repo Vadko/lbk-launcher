@@ -1562,6 +1562,8 @@ export const pl = {
     title: 'Ukraińskie tłumaczenia w LBK Launcher',
     open: 'Otwórz w LBK',
     more: 'Pokaż więcej',
+    toggle: 'Pokazuj ukraińskie lokalizacje na stronie gry',
+    toggleHint: 'Przycisk i lista tłumaczeń w bibliotece Steam. Zmiana działa od razu.',
     workshop: 'Warsztat',
   },
   steamRestart: {

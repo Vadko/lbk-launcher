@@ -11,7 +11,9 @@ import {
   BRIDGE_WS_PATH,
   type BridgeHost,
 } from './contract';
+import { createLibrarySettings, type LibrarySettings } from './library-settings';
 import { createLibraryTranslations } from './library-translations';
+import type { LibraryLabels } from './library-translations-file';
 import { createOpenRequests } from './open-requests';
 import { createOps } from './ops';
 import {
@@ -73,6 +75,9 @@ export interface Bridge {
   achievementStrings(appid: string): Promise<AppStrings | undefined>;
   // The apps that have such strings, for the Decky page injector's document-start hint.
   achievementApps(): readonly string[];
+  librarySettings: LibrarySettings;
+  // Undefined until LBK has written translations.json.
+  libraryLabels(): Promise<LibraryLabels | undefined>;
 }
 
 interface BridgeOptions {
@@ -148,11 +153,13 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     onAppsChange: () => events.dispatchEvent(new Event('achievements')),
   });
   const opens = createOpenRequests(env);
+  const librarySettings = createLibrarySettings(env.steam.localStorage);
   const library = createLibraryTranslations({
     steam: env.steam,
     readJson,
     signal: life.signal,
     ask: opens.ask,
+    settings: librarySettings,
   });
   const handlers = new Map<string, (args: unknown) => Promise<unknown>>(
     D.toPairs({ ...createOps(env.steam), ...achievements.ops, ...library.ops })
@@ -369,5 +376,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     dispose: () => dispose(),
     achievementStrings: achievements.strings,
     achievementApps: achievements.apps,
+    librarySettings,
+    libraryLabels: library.labels,
   };
 }

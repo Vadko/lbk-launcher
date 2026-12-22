@@ -52,6 +52,8 @@ interface SteamWindow {
 }
 
 interface SteamUIStore {
+  // The one field @decky/ui declares; without it TypeScript refuses the global as unrelated.
+  GetFocusedWindowInstance?: unknown;
   WindowStore?: { SteamUIWindows?: readonly SteamWindow[] } | null;
 }
 

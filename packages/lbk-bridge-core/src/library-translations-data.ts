@@ -19,6 +19,8 @@ const fileSchema = z.object({
     title: text(128),
     open: text(128),
     more: text(128),
+    toggle: text(128),
+    toggleHint: text(512),
   }),
   apps: z.record(z.string(), z.unknown()),
 });

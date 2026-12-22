@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { parseLibraryTranslations } from './library-translations-data';
 
-const labels = { link: 'Link', title: 'Title', open: 'Open', more: 'More' };
+const labels = {
+  link: 'Link',
+  title: 'Title',
+  open: 'Open',
+  more: 'More',
+  toggle: 'Show',
+  toggleHint: 'Hint',
+};
 const entry = { id: 'a', slug: 'game', team: 'Team', info: 'Done' };
 const file = (apps: unknown) => ({ v: 1, stamp: 's', labels, apps });
 

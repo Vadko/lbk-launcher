@@ -1,10 +1,18 @@
 /* eslint-disable no-restricted-syntax -- a stand-in for Steam's window tree needs the double cast */
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLibrarySettings } from './library-settings';
 import { createLibraryTranslations } from './library-translations';
 import type { SteamGlobals } from './steam-globals';
 
-const labels = { link: 'Patch', title: 'Title', open: 'Open', more: 'More' };
+const labels = {
+  link: 'Patch',
+  title: 'Title',
+  open: 'Open',
+  more: 'More',
+  toggle: 'Show',
+  toggleHint: 'Hint',
+};
 const FILE = {
   v: 1,
   labels,
@@ -59,7 +67,11 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function load(steam: SteamGlobals, readJson: () => Promise<unknown>) {
+function load(
+  steam: SteamGlobals,
+  readJson: () => Promise<unknown>,
+  settings = createLibrarySettings(undefined)
+) {
   const life = new AbortController();
   lives.push(life);
   return createLibraryTranslations({
@@ -67,6 +79,7 @@ function load(steam: SteamGlobals, readJson: () => Promise<unknown>) {
     readJson,
     signal: life.signal,
     ask: () => Promise.resolve(true),
+    settings,
   });
 }
 
@@ -122,6 +135,36 @@ describe('library translations', () => {
     region.querySelector = usable;
     await vi.advanceTimersByTimeAsync(1000);
     expect(instance.props.links).toHaveLength(2);
+  });
+
+  it('hides the link and brings it back as the setting changes', async () => {
+    const { steam, instance } = steamWithPage('/library/app/10');
+    const settings = createLibrarySettings(undefined);
+    settings.setShown(false);
+    load(steam, () => Promise.resolve(FILE), settings).start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(instance.props.links).toHaveLength(1);
+    instance.forceUpdate.mockClear();
+    settings.setShown(true);
+    expect(instance.props.links).toHaveLength(2);
+    settings.setShown(false);
+    expect(instance.props.links).toHaveLength(1);
+    expect(instance.forceUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives the labels before any game page was opened', async () => {
+    const { steam } = steamWithPage('/library/home');
+    const readJson = vi.fn(() => Promise.resolve<unknown>(FILE));
+    const library = load(steam, readJson);
+    await expect(library.labels()).resolves.toEqual(labels);
+    await library.labels();
+    expect(readJson).toHaveBeenCalledOnce();
+  });
+
+  it('gives no labels when the file cannot be read', async () => {
+    const { steam } = steamWithPage('/library/home');
+    const library = load(steam, () => Promise.reject(new Error('gone')));
+    await expect(library.labels()).resolves.toBeUndefined();
   });
 
   it('takes the link away on dispose', async () => {
