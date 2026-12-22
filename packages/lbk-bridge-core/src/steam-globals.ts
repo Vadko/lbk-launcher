@@ -46,6 +46,15 @@ interface AppDetailsStore {
   GetAppDetails?: (appId: number) => { achievements?: unknown } | null | undefined;
 }
 
+interface SteamWindow {
+  BrowserWindow?: { document?: Document } | null;
+  History?: { location?: { pathname?: string } } | null;
+}
+
+interface SteamUIStore {
+  WindowStore?: { SteamUIWindows?: readonly SteamWindow[] } | null;
+}
+
 interface DeckyBackend {
   call?: (route: string, ...args: unknown[]) => Promise<unknown>;
 }
@@ -58,7 +67,11 @@ export interface BridgeHandle {
 
 // Steam's SharedJSContext globals; every one is optional because Steam creates them lazily.
 export interface SteamGlobals {
-  SteamClient?: { Apps?: SteamApps | null } | null;
+  SteamClient?: {
+    Apps?: SteamApps | null;
+    System?: { OpenInSystemBrowser?: (url: string) => void } | null;
+  } | null;
+  SteamUIStore?: SteamUIStore | null;
   collectionStore?: CollectionStore | null;
   appDetailsStore?: AppDetailsStore | null;
   appDetailsCache?: object | null;

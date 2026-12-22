@@ -38,6 +38,11 @@ interface AchievementsDeps {
   onAppsChange?: () => void;
 }
 
+type AchievementOps = Pick<
+  PluginOnlySteamOps,
+  'achievementsReload' | 'achievementsStatus'
+>;
+
 export interface Achievements {
   start(): void;
   report(): AchievementsHookReport;
@@ -45,7 +50,7 @@ export interface Achievements {
   strings(appid: string): Promise<AppStrings | undefined>;
   // The apps of that read that have strings, sorted.
   apps(): readonly string[];
-  ops: OpHandlers<PluginOnlySteamOps>;
+  ops: OpHandlers<AchievementOps>;
   dispose(): void;
 }
 
@@ -171,7 +176,7 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
     return file && Object.hasOwn(file.apps, appid) ? file.apps[appid] : undefined;
   };
 
-  const ops: OpHandlers<PluginOnlySteamOps> = {
+  const ops: OpHandlers<AchievementOps> = {
     achievementsReload: async () => {
       if (busy()) {
         // The running pass reads achievements.json once Steam's stores exist, and once more if asked meanwhile.

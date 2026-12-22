@@ -11,6 +11,8 @@ import {
   BRIDGE_WS_PATH,
   type BridgeHost,
 } from './contract';
+import { createLibraryTranslations } from './library-translations';
+import { createOpenRequests } from './open-requests';
 import { createOps } from './ops';
 import {
   type BridgeConfig,
@@ -145,8 +147,15 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     errText,
     onAppsChange: () => events.dispatchEvent(new Event('achievements')),
   });
+  const opens = createOpenRequests(env);
+  const library = createLibraryTranslations({
+    steam: env.steam,
+    readJson,
+    signal: life.signal,
+    ask: opens.ask,
+  });
   const handlers = new Map<string, (args: unknown) => Promise<unknown>>(
-    D.toPairs({ ...createOps(env.steam), ...achievements.ops })
+    D.toPairs({ ...createOps(env.steam), ...achievements.ops, ...library.ops })
   );
 
   const state: BridgeState = {
@@ -221,6 +230,8 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
             send({ t: 'pong', id: frame.id });
           } else if (frame?.t === 'req') {
             void requests(async () => send(await answer(frame)));
+          } else if (frame?.t === 'opened') {
+            opens.opened(frame.id);
           }
           return;
         }
@@ -234,6 +245,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
         } else if (frame?.t === 'ready' && sn !== null) {
           authed = true;
           handshake.clear();
+          opens.attach(send);
           update({ status: 'connected', connectedAt: Date.now() });
         } else {
           ws.close(4002, 'unexpected message before auth');
@@ -260,6 +272,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
         update({ lastError: 'socket error' });
       };
       ws.onclose = () => {
+        opens.detach();
         handshake.clear();
         if (socket === ws) {
           socket = null;
@@ -320,6 +333,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
       }
     }
     achievements.dispose();
+    library.dispose();
     if (env.steam.__LBK_BRIDGE__ === state) {
       delete env.steam.__LBK_BRIDGE__;
     }
@@ -345,6 +359,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     env.steam.__LBK_BRIDGE__ = state;
     achievements.start();
     void transport();
+    library.start();
   };
 
   return {

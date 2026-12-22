@@ -1,0 +1,121 @@
+/* eslint-disable no-restricted-syntax -- a stand-in for Steam's window tree needs the double cast */
+import { createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLibraryTranslations } from './library-translations';
+import type { SteamGlobals } from './steam-globals';
+
+const labels = { link: 'Patch', title: 'Title', open: 'Open', more: 'More' };
+const FILE = {
+  v: 1,
+  labels,
+  apps: { 10: [{ id: 'a', slug: 'game', team: 'Team', info: 'Done' }] },
+};
+
+class Base {}
+class Row extends Base {
+  declare props: { links: unknown[]; overview: { appid: number } };
+  forceUpdate = vi.fn();
+}
+
+function steamWithPage(pathname: string) {
+  const instance = new Row();
+  instance.props = { links: [{ label: 'Store' }], overview: { appid: 10 } };
+  const link = {
+    __reactFiber$t: {
+      type: 'button',
+      memoizedProps: { onActivate: () => undefined, children: createElement('i') },
+    },
+  };
+  const region = {
+    __reactFiber$t: { memoizedProps: instance.props, stateNode: instance },
+    querySelector: () => link,
+  };
+  const page = { pathname };
+  const steam = {
+    SteamUIStore: {
+      WindowStore: {
+        SteamUIWindows: [
+          {},
+          {
+            BrowserWindow: { document: { querySelectorAll: () => [region] } },
+            History: { location: page },
+          },
+        ],
+      },
+    },
+  } as unknown as SteamGlobals;
+  return { steam, instance, page };
+}
+
+const lives: AbortController[] = [];
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  for (const life of lives.splice(0)) {
+    life.abort();
+  }
+  Reflect.deleteProperty(Row.prototype, 'props');
+  vi.useRealTimers();
+});
+
+function load(steam: SteamGlobals, readJson: () => Promise<unknown>) {
+  const life = new AbortController();
+  lives.push(life);
+  return createLibraryTranslations({
+    steam,
+    readJson,
+    signal: life.signal,
+    ask: () => Promise.resolve(true),
+  });
+}
+
+describe('library translations', () => {
+  it('waits for a game page, then adds the link', async () => {
+    const { steam, instance, page } = steamWithPage('/library/home');
+    const readJson = vi.fn(() => Promise.resolve<unknown>(FILE));
+    load(steam, readJson).start();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(readJson).not.toHaveBeenCalled();
+    expect(instance.props.links).toHaveLength(1);
+    page.pathname = '/library/app/10';
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(instance.props.links).toHaveLength(2);
+  });
+
+  it.each<[string, () => Promise<unknown>]>([
+    ['is missing', () => Promise.resolve(null)],
+    ['cannot be read', () => Promise.reject(new Error('gone'))],
+  ])('adds the link after a reload when the file %s at first', async (_case, first) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { steam, instance } = steamWithPage('/library/app/10');
+    const readJson = vi
+      .fn<() => Promise<unknown>>()
+      .mockImplementationOnce(first)
+      .mockResolvedValue(FILE);
+    const library = load(steam, readJson);
+    library.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(instance.props.links).toHaveLength(1);
+    await expect(library.ops.translationsReload({})).resolves.toEqual({ apps: 1 });
+    expect(instance.props.links).toHaveLength(2);
+  });
+
+  it('takes the link away on dispose', async () => {
+    const { steam, instance } = steamWithPage('/library/app/10');
+    const library = load(steam, () => Promise.resolve(FILE));
+    library.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    library.dispose();
+    expect(instance.props.links).toHaveLength(1);
+  });
+
+  it('stops looking once disposed', async () => {
+    const { steam, instance, page } = steamWithPage('/library/home');
+    load(steam, () => Promise.resolve(FILE)).start();
+    lives[0].abort();
+    page.pathname = '/library/app/10';
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(instance.props.links).toHaveLength(1);
+  });
+});
