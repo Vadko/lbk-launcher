@@ -1566,6 +1566,7 @@ export const pl = {
     more: 'Pokaż więcej',
     toggle: 'Pokazuj ukraińskie lokalizacje na stronie gry',
     toggleHint: 'Przycisk i lista tłumaczeń w bibliotece Steam. Zmiana działa od razu.',
+    downloads: 'Pobrania: {{amount}}',
     workshop: 'Warsztat',
   },
   steamRestart: {

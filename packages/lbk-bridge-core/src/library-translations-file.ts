@@ -16,7 +16,7 @@ export interface TranslationEntry {
   slug: string;
   // Empty for a team without a name.
   team: string;
-  // Status, progress, AI use and likes as one finished line.
+  // Status, progress, AI use, downloads and likes as one finished line.
   info: string;
 }
 

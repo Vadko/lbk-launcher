@@ -4,6 +4,7 @@ import type {
   TranslationsFile,
 } from '@lbk/bridge-core/library-translations-file';
 import { sha256 } from '@/main/utils/hash';
+import { formatDownloads } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
 import { averageProgress } from '@/shared/translation-progress';
 import type { Game, TranslationTypeFilterType } from '@/shared/types';
@@ -30,6 +31,9 @@ function infoText(row: SteamLibraryRow): string {
     `${Math.round(averageProgress(row))}%`,
     t(`filterOptions.translationType.${translationType(row.ai)}`),
     row.kind === 'workshop' ? t('steamLibrary.workshop') : null,
+    row.status === 'planned'
+      ? null
+      : t('steamLibrary.downloads', { amount: formatDownloads(row.downloads) }),
     row.likes > 0 ? `♥ ${row.likes}` : null,
   ]
     .filter((part) => part !== null)

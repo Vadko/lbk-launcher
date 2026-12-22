@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { formatDownloads } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
 import type { SteamLibraryRow } from './db/steam-library-rows';
 import { buildTranslationsFile } from './steam-library-file';
@@ -13,6 +14,7 @@ const row = (overrides: Partial<SteamLibraryRow> = {}): SteamLibraryRow => ({
   translation_progress: 100,
   editing_progress: 100,
   ai: null,
+  downloads: 1234,
   likes: 0,
   ...overrides,
 });
@@ -22,34 +24,45 @@ const infoOf = (overrides: Partial<SteamLibraryRow>) =>
 
 const completed = t('gameStatus.completed');
 const manual = t('filterOptions.translationType.manual');
+const downloads = t('steamLibrary.downloads', { amount: formatDownloads(1234) });
 
 describe('buildTranslationsFile', () => {
   it.each<[string, Partial<SteamLibraryRow>, string]>([
-    ['a completed translation', {}, `${completed} · 100% · ${manual}`],
+    ['a completed translation', {}, `${completed} · 100% · ${manual} · ${downloads}`],
     [
       'one in progress',
       { status: 'in-progress', translation_progress: 100, editing_progress: 41 },
-      `${t('gameStatus.in-progress')} · 71% · ${manual}`,
+      `${t('gameStatus.in-progress')} · 71% · ${manual} · ${downloads}`,
     ],
     [
       'a Workshop entry with likes',
       { kind: 'workshop', likes: 4 },
-      `${completed} · 100% · ${manual} · ${t('steamLibrary.workshop')} · ♥ 4`,
+      `${completed} · 100% · ${manual} · ${t('steamLibrary.workshop')} · ${downloads} · ♥ 4`,
     ],
     [
       'AI with human editing',
       { ai: 'edited' },
-      `${completed} · 100% · ${t('filterOptions.translationType.ai-edited')}`,
+      `${completed} · 100% · ${t('filterOptions.translationType.ai-edited')} · ${downloads}`,
     ],
     [
       'AI alone',
       { ai: 'non-edited' },
-      `${completed} · 100% · ${t('filterOptions.translationType.ai')}`,
+      `${completed} · 100% · ${t('filterOptions.translationType.ai')} · ${downloads}`,
+    ],
+    [
+      'fewer than 20 downloads',
+      { downloads: 19 },
+      `${completed} · 100% · ${manual} · ${t('steamLibrary.downloads', { amount: t('gameInfo.downloadsUnder20') })}`,
+    ],
+    [
+      'a planned one, which has nothing to download',
+      { status: 'planned', translation_progress: 0, editing_progress: 0, downloads: 0 },
+      `${t('gameStatus.planned')} · 0% · ${manual}`,
     ],
     [
       'an unknown status',
       { status: 'paused' },
-      `${t('statusBadge.unknown')} · 100% · ${manual}`,
+      `${t('statusBadge.unknown')} · 100% · ${manual} · ${downloads}`,
     ],
   ])('describes %s', (_case, overrides, expected) => {
     expect(infoOf(overrides)).toBe(expected);

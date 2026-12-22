@@ -1552,6 +1552,7 @@ export const en = {
     toggle: 'Show Ukrainian patches on the game page',
     toggleHint:
       'The button and the list of translations in the Steam library. Takes effect at once.',
+    downloads: 'Downloads: {{amount}}',
     workshop: 'Workshop',
   },
   steamRestart: {

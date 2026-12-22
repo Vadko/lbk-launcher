@@ -51,6 +51,7 @@ const row = (likes: number): SteamLibraryRow => ({
   kind: 'regular',
   translation_progress: 100,
   editing_progress: 100,
+  downloads: 0,
   ai: null,
   likes,
 });

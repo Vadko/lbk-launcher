@@ -1904,6 +1904,7 @@ export const uk = {
     more: 'Показати ще',
     toggle: 'Показувати українізатори на сторінці гри',
     toggleHint: 'Кнопка й список перекладів у бібліотеці Steam. Зміна діє одразу.',
+    downloads: 'Завантажень: {{amount}}',
     workshop: 'Майстерня',
   },
   steamRestart: {
