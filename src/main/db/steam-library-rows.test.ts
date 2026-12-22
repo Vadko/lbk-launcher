@@ -15,7 +15,6 @@ const BASE = {
   status: 'completed',
   kind: 'regular',
   translation_progress: 100,
-  version: '1.0',
   likes: 0,
   steam_app_id: 10 as number | null,
   ai: null as string | null,
@@ -37,7 +36,7 @@ beforeEach(() => {
   state.db = new DatabaseSync(':memory:');
   state.db.exec(
     `CREATE TABLE games (id TEXT, slug TEXT, team TEXT, status TEXT, kind TEXT,
-     translation_progress INTEGER, version TEXT, likes INTEGER, steam_app_id INTEGER,
+     translation_progress INTEGER, likes INTEGER, steam_app_id INTEGER,
      ai TEXT, approved INTEGER, hide INTEGER)`
   );
 });

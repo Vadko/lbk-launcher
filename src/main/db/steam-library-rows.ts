@@ -20,7 +20,7 @@ export interface SteamLibraryRow {
   status: string;
   kind: string;
   progress: number;
-  version: string | null;
+  ai: string | null;
   likes: number;
 }
 
@@ -30,7 +30,7 @@ export function readSteamLibraryRows(hideAi: boolean): SteamLibraryRow[] {
   const rows = getDatabase()
     .prepare(
       `SELECT steam_app_id AS appId, id, COALESCE(NULLIF(slug, ''), id) AS slug, team,
-              status, kind, COALESCE(translation_progress, 0) AS progress, version,
+              status, kind, COALESCE(translation_progress, 0) AS progress, ai,
               COALESCE(likes, 0) AS likes
        FROM games
        WHERE ${PUBLIC_GAMES_SQL} AND steam_app_id IS NOT NULL${hideAi ? ' AND ai IS NULL' : ''}`

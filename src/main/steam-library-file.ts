@@ -5,7 +5,7 @@ import type {
 } from '@lbk/bridge-core/library-translations-file';
 import { sha256 } from '@/main/utils/hash';
 import { t } from '@/shared/i18n/i18n';
-import type { Game } from '@/shared/types';
+import type { Game, TranslationTypeFilterType } from '@/shared/types';
 import type { SteamLibraryRow } from './db/steam-library-rows';
 
 const STATUS_TEXT: Record<NonNullable<Game['status']>, () => string> = {
@@ -16,12 +16,19 @@ const STATUS_TEXT: Record<NonNullable<Game['status']>, () => string> = {
 };
 const statusTexts = new Map<string, () => string>(Object.entries(STATUS_TEXT));
 
+function translationType(ai: string | null): TranslationTypeFilterType {
+  if (ai === null) {
+    return 'manual';
+  }
+  return ai === 'edited' ? 'ai-edited' : 'ai';
+}
+
 function infoText(row: SteamLibraryRow): string {
   return [
     statusTexts.get(row.status)?.() ?? t('statusBadge.unknown'),
-    row.status === 'completed' ? null : `${Math.round(row.progress)}%`,
+    `${Math.round(row.progress)}%`,
+    t(`filterOptions.translationType.${translationType(row.ai)}`),
     row.kind === 'workshop' ? t('steamLibrary.workshop') : null,
-    row.version ? `v${row.version.replace(/^v/i, '')}` : null,
     row.likes > 0 ? `♥ ${row.likes}` : null,
   ]
     .filter((part) => part !== null)

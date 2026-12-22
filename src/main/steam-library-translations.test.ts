@@ -50,7 +50,7 @@ const row = (likes: number): SteamLibraryRow => ({
   status: 'completed',
   kind: 'regular',
   progress: 100,
-  version: null,
+  ai: null,
   likes,
 });
 const settle = () => vi.advanceTimersByTimeAsync(5000);

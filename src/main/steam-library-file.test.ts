@@ -11,7 +11,7 @@ const row = (overrides: Partial<SteamLibraryRow> = {}): SteamLibraryRow => ({
   status: 'completed',
   kind: 'regular',
   progress: 100,
-  version: '1.2',
+  ai: null,
   likes: 0,
   ...overrides,
 });
@@ -19,29 +19,36 @@ const row = (overrides: Partial<SteamLibraryRow> = {}): SteamLibraryRow => ({
 const infoOf = (overrides: Partial<SteamLibraryRow>) =>
   buildTranslationsFile([row(overrides)]).apps['10'][0].info;
 
+const completed = t('gameStatus.completed');
+const manual = t('filterOptions.translationType.manual');
+
 describe('buildTranslationsFile', () => {
   it.each<[string, Partial<SteamLibraryRow>, string]>([
-    ['completed, without a percent', {}, `${t('gameStatus.completed')} · v1.2`],
+    ['a completed translation', {}, `${completed} · 100% · ${manual}`],
     [
-      'in progress, with a percent',
+      'one in progress',
       { status: 'in-progress', progress: 70.4 },
-      `${t('gameStatus.in-progress')} · 70% · v1.2`,
+      `${t('gameStatus.in-progress')} · 70% · ${manual}`,
     ],
     [
       'a Workshop entry with likes',
       { kind: 'workshop', likes: 4 },
-      `${t('gameStatus.completed')} · ${t('steamLibrary.workshop')} · v1.2 · ♥ 4`,
+      `${completed} · 100% · ${manual} · ${t('steamLibrary.workshop')} · ♥ 4`,
     ],
     [
-      'a version that has its own v',
-      { version: 'V2.0' },
-      `${t('gameStatus.completed')} · v2.0`,
+      'AI with human editing',
+      { ai: 'edited' },
+      `${completed} · 100% · ${t('filterOptions.translationType.ai-edited')}`,
     ],
-    ['no version', { version: null }, t('gameStatus.completed')],
+    [
+      'AI alone',
+      { ai: 'non-edited' },
+      `${completed} · 100% · ${t('filterOptions.translationType.ai')}`,
+    ],
     [
       'an unknown status',
       { status: 'paused' },
-      `${t('statusBadge.unknown')} · 100% · v1.2`,
+      `${t('statusBadge.unknown')} · 100% · ${manual}`,
     ],
   ])('describes %s', (_case, overrides, expected) => {
     expect(infoOf(overrides)).toBe(expected);
