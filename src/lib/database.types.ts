@@ -4118,6 +4118,19 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      count_campaign_shows: {
+        Args: {
+          p_campaign_ids: string[]
+          p_machine_hash: string
+          p_machine_id: string
+          p_placement: Database["public"]["Enums"]["banner_placement"]
+          p_since: string
+        }
+        Returns: {
+          campaign_id: string
+          shows: number
+        }[]
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       deal_review_nickname: {
         Args: {
@@ -4608,6 +4621,24 @@ export type Database = {
           with_voice_count: number
         }[]
       }
+      get_top_download_teams: {
+        Args: { p_limit?: number; p_since: string }
+        Returns: {
+          downloads: number
+          team: string
+        }[]
+      }
+      get_top_playtime_games: {
+        Args: { p_limit?: number; p_since: string }
+        Returns: {
+          game_name: string
+          total_minutes: number
+        }[]
+      }
+      get_translation_requests_raised: {
+        Args: { p_public_only?: boolean }
+        Returns: number
+      }
       get_trending_games: {
         Args: { p_days?: number; p_limit?: number }
         Returns: {
@@ -4720,6 +4751,13 @@ export type Database = {
       parse_list_cursor: {
         Args: { p_cursor: string }
         Returns: Record<string, unknown>
+      }
+      period_game_downloads: {
+        Args: { p_end_date?: string; p_start_date?: string }
+        Returns: {
+          game_id: string
+          machines: number
+        }[]
       }
       post_review: {
         Args: {
