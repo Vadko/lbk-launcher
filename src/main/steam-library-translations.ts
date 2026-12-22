@@ -5,9 +5,10 @@ import { isPublicGame, readSteamLibraryRows } from './db/steam-library-rows';
 import { invokeViaPlugin, isPluginConnected } from './steam-bridge-server/bridge-server';
 import { PluginBridgeError } from './steam-bridge-server/protocol';
 import { buildTranslationsFile } from './steam-library-file';
+import { isWindows } from './utils/platform';
 import { writeBridgePluginData } from './utils/plugin-data';
 import { readHideAiTranslations } from './utils/store-storage';
-import { sendToReadyPage, showMainWindow } from './window';
+import { getMainWindow, sendToReadyPage, showMainWindow } from './window';
 
 const SYNC_DELAY_MS = 2000;
 
@@ -43,12 +44,22 @@ async function syncTranslations(): Promise<void> {
 
 const syncSoon = F.debounce(() => void syncTranslations(), SYNC_DELAY_MS);
 
+// Windows refuses focus to a process without recent input; the topmost flag still raises the window.
+function raiseAboveSteam(): void {
+  if (isWindows()) {
+    const window = getMainWindow();
+    window?.setAlwaysOnTop(true);
+    window?.setAlwaysOnTop(false);
+  }
+}
+
 function openFromSteam(gameId: string, accept: () => void): void {
   try {
     if (!isPublicGame(gameId)) {
       return;
     }
     showMainWindow();
+    raiseAboveSteam();
     sendToReadyPage('navigate-to-game', { gameId } satisfies GameLinkTarget);
     accept();
   } catch (error) {

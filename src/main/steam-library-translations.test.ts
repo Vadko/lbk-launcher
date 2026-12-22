@@ -9,6 +9,8 @@ const env = vi.hoisted(() => ({
   invoke: vi.fn(() => Promise.resolve({ apps: 1 })),
   show: vi.fn(),
   send: vi.fn(),
+  topmost: vi.fn(),
+  windows: true,
   readRows: vi.fn(),
 }));
 
@@ -25,7 +27,15 @@ vi.mock('./steam-bridge-server/bridge-server', () => ({
 }));
 vi.mock('./utils/plugin-data', () => ({ writeBridgePluginData: env.write }));
 vi.mock('./utils/store-storage', () => ({ readHideAiTranslations: () => env.hideAi }));
-vi.mock('./window', () => ({ showMainWindow: env.show, sendToReadyPage: env.send }));
+vi.mock('./utils/platform', async (original) => ({
+  ...(await original<typeof import('./utils/platform')>()),
+  isWindows: () => env.windows,
+}));
+vi.mock('./window', () => ({
+  showMainWindow: env.show,
+  sendToReadyPage: env.send,
+  getMainWindow: () => ({ setAlwaysOnTop: env.topmost }),
+}));
 
 vi.useFakeTimers();
 const { appEvents } = await import('./app-events');
@@ -111,6 +121,15 @@ describe('Steam library translations', () => {
     expect(env.show).toHaveBeenCalled();
     expect(env.send).toHaveBeenCalledWith('navigate-to-game', { gameId: 'known' });
     expect(accept).toHaveBeenCalled();
+  });
+
+  it.each<[string, boolean, boolean[][]]>([
+    ['raises LBK above Steam on Windows', true, [[true], [false]]],
+    ['leaves the window level alone elsewhere', false, []],
+  ])('%s', (_case, windows, calls) => {
+    env.windows = windows;
+    appEvents.emit('steam-open-request', 'known', vi.fn());
+    expect(env.topmost.mock.calls).toEqual(calls);
   });
 
   it('ignores an unknown game', () => {
