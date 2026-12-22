@@ -118,8 +118,8 @@ describe('library translations view', () => {
 
   it('shows the whole block at once in Big Picture, reachable by gamepad', () => {
     const markup = html(view.section(propsFor(5)));
-    expect(markup.match(/Team \d/g)).toHaveLength(3 * 2);
-    expect(markup).toContain('More · 2');
+    expect(markup.match(/Team \d/g)).toHaveLength(5 * 2);
+    expect(markup).not.toContain('More');
     expect(markup).toMatch(/^<button flow-children="column"/);
   });
 

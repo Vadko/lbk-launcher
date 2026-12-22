@@ -123,8 +123,8 @@ describe('Steam library translations', () => {
     expect(accept).toHaveBeenCalled();
   });
 
-  it.each<[string, boolean, boolean[][]]>([
-    ['raises LBK above Steam on Windows', true, [[true], [false]]],
+  it.each<[string, boolean, unknown[][]]>([
+    ['raises LBK above Steam on Windows', true, [[true, 'screen-saver'], [false]]],
     ['leaves the window level alone elsewhere', false, []],
   ])('%s', (_case, windows, calls) => {
     env.windows = windows;

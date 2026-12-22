@@ -84,18 +84,19 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
 
   const blockContent = (
     props: ViewProps,
-    expanded: boolean,
-    expand: () => void
+    limit: number,
+    expand?: () => void
   ): unknown[] => {
     const { entries, labels } = props;
-    const shown = expanded ? entries : entries.slice(0, VISIBLE_ENTRIES);
+    const shown = entries.slice(0, limit);
     const hidden = entries.length - shown.length;
     return [
       // Every Steam window has its own document, so the styles travel with the block.
       element('style', { children: CSS }, 'style'),
       element('div', { className: `${NAME}__title`, children: labels.title }, 'title'),
       ...shown.map((entry) => entryRow(entry, props)),
-      hidden > 0 &&
+      expand &&
+        hidden > 0 &&
         button(
           `${NAME}__button ${NAME}__more`,
           `${labels.more} · ${hidden}`,
@@ -109,7 +110,11 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
     element('div', {
       className: NAME,
       onClick: stop,
-      children: blockContent(props, expanded, expand),
+      children: blockContent(
+        props,
+        expanded ? props.entries.length : VISIBLE_ENTRIES,
+        expand
+      ),
     });
 
   class Label extends Component<ViewProps, LabelState> {
@@ -170,19 +175,13 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
     }
   }
 
-  // Big Picture's version: a focus container of its own, open from the start.
-  class Section extends Component<ViewProps, { expanded: boolean }> {
-    state = { expanded: false };
-
-    render(): unknown {
-      const expand = () => this.setState({ expanded: true });
-      return element(Focusable, {
-        'flow-children': 'column',
-        className: `${NAME} ${NAME}--tv`,
-        children: blockContent(this.props, this.state.expanded, expand),
-      });
-    }
-  }
+  // Big Picture's version lists everything: focus would be lost with a pressed «more» button.
+  const Section = (props: ViewProps): object =>
+    element(Focusable, {
+      'flow-children': 'column',
+      className: `${NAME} ${NAME}--tv`,
+      children: blockContent(props, props.entries.length),
+    });
 
   // An error above this would take Steam's whole game page down.
   const guarded = (Inner: unknown, fallback: (props: ViewProps) => unknown) =>

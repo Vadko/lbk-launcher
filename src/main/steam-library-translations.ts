@@ -44,11 +44,11 @@ async function syncTranslations(): Promise<void> {
 
 const syncSoon = F.debounce(() => void syncTranslations(), SYNC_DELAY_MS);
 
-// Windows refuses focus to a process without recent input; the topmost flag still raises the window.
+// Windows refuses focus without recent input. Lower levels go behind the taskbar, so below Big Picture.
 function raiseAboveSteam(): void {
   if (isWindows()) {
     const window = getMainWindow();
-    window?.setAlwaysOnTop(true);
+    window?.setAlwaysOnTop(true, 'screen-saver');
     window?.setAlwaysOnTop(false);
   }
 }
