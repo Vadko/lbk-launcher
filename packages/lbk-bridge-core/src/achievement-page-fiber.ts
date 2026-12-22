@@ -53,6 +53,8 @@ const ownProperty = (el: object, prefix: string): unknown => {
   return key === undefined ? undefined : Reflect.get(el, key);
 };
 
+export const elementFiber = (el: object): unknown => ownProperty(el, FIBER_KEY);
+
 // A container keeps the HostRoot fiber React made first; after a commit the live one is its FiberRoot's current.
 export function containerRootFiber(el: object): unknown {
   const fiber = ownProperty(el, CONTAINER_KEY);
@@ -65,7 +67,7 @@ export function containerRootFiber(el: object): unknown {
 
 // The nearest provider above a node React rendered; a portal's parent chain leads through the tree that rendered it.
 export function queryClientAbove(el: object): QueryClient | undefined {
-  let fiber = ownProperty(el, FIBER_KEY);
+  let fiber = elementFiber(el);
   for (let depth = 0; G.isObject(fiber) && depth < WALK_LIMIT; depth += 1) {
     const props = fiber.memoizedProps;
     if (G.isObject(props) && isQueryClient(props.client)) {
