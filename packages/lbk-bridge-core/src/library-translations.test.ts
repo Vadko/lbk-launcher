@@ -64,6 +64,7 @@ afterEach(() => {
     life.abort();
   }
   Reflect.deleteProperty(Row.prototype, 'props');
+  Reflect.deleteProperty(Section.prototype, 'props');
   vi.useRealTimers();
 });
 
@@ -83,7 +84,58 @@ function load(
   });
 }
 
+class Section extends Base {
+  declare props: { name: string; children: unknown };
+  forceUpdate = vi.fn();
+}
+
+// Big Picture has no link row; its links sit inside the section of a tab.
+function bigPictureInfoTab() {
+  const instance = new Section();
+  const children = { props: { overview: { appid: 10 } } };
+  const props = { name: 'info', parent: { RegisterSection: () => undefined }, children };
+  instance.props = props;
+  const link = {
+    __reactFiber$t: {
+      type: 'button',
+      memoizedProps: { onActivate: () => undefined, children: createElement('i') },
+      return: { memoizedProps: props, stateNode: instance },
+    },
+  };
+  const document = {
+    querySelectorAll: (selector: string) => (selector.includes('link') ? [link] : []),
+  };
+  const steam = {
+    SteamUIStore: {
+      WindowStore: {
+        SteamUIWindows: [
+          {
+            BrowserWindow: { document },
+            History: { location: { pathname: '/library/app/10/tab/GameInfo' } },
+          },
+        ],
+      },
+    },
+  } as unknown as SteamGlobals;
+  return { steam, instance };
+}
+
 describe('library translations', () => {
+  it('shows the block in the Big Picture info tab, and follows the setting', async () => {
+    const { steam, instance } = bigPictureInfoTab();
+    const settings = createLibrarySettings(undefined);
+    const library = load(steam, () => Promise.resolve(FILE), settings);
+    library.start();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(instance.props.children).toHaveLength(2);
+    settings.setShown(false);
+    expect(instance.props.children).not.toBeInstanceOf(Array);
+    settings.setShown(true);
+    expect(instance.props.children).toHaveLength(2);
+    library.dispose();
+    expect(instance.props.children).not.toBeInstanceOf(Array);
+  });
+
   it('waits for a game page, then adds the link', async () => {
     const { steam, instance, page } = steamWithPage('/library/home');
     const readJson = vi.fn(() => Promise.resolve<unknown>(FILE));

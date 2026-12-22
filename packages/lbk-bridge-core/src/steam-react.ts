@@ -1,6 +1,5 @@
 import { G } from '@mobily/ts-belt';
 import { elementFiber } from './achievement-page-fiber';
-import type { LinkRow } from './library-link-row';
 
 const MAX_DEPTH = 8;
 
@@ -21,9 +20,11 @@ const isBaseClass = (value: unknown): value is SteamReact['Component'] =>
   G.isFunction(value);
 
 // Steam exposes no React; its own link has everything needed to make elements of the same version.
-export function steamReact({ instance, region }: LinkRow): SteamReact | undefined {
+export function steamReact(
+  instance: object,
+  link: Element | null
+): SteamReact | undefined {
   const Component: unknown = Object.getPrototypeOf(instance.constructor);
-  const link = region.querySelector('[role="link"]');
   let fiber = link ? elementFiber(link) : undefined;
   for (let depth = 0; G.isObject(fiber) && depth < MAX_DEPTH; depth += 1) {
     const props = fiber.memoizedProps;

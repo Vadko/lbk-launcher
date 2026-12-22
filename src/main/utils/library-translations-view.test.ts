@@ -116,6 +116,13 @@ describe('library translations view', () => {
     expect(html((portal as { children: object }).children)).toContain('Team 2');
   });
 
+  it('shows the whole block at once in Big Picture, reachable by gamepad', () => {
+    const markup = html(view.section(propsFor(5)));
+    expect(markup.match(/Team \d/g)).toHaveLength(3 * 2);
+    expect(markup).toContain('More · 2');
+    expect(markup).toMatch(/^<button flow-children="column"/);
+  });
+
   it('escapes what the catalog sends', () => {
     const props = propsFor(1);
     props.entries[0].team = '<img src=x>';
@@ -147,12 +154,8 @@ describe('steamReact', () => {
     props = {};
     forceUpdate(): void {}
   }
-  const rowWith = (fiber: unknown) => ({
-    instance: new Row(),
-    region: {
-      querySelector: () => ({ __reactFiber$test: fiber }),
-    } as unknown as Element,
-  });
+  const steamReactOf = (fiber: unknown) =>
+    steamReact(new Row(), { __reactFiber$test: fiber } as unknown as Element);
 
   it("takes the focusable component and the base class from Steam's own link", () => {
     const Focusable = () => null;
@@ -161,13 +164,13 @@ describe('steamReact', () => {
       type: Focusable,
       memoizedProps: { onActivate: () => undefined, children: child },
     };
-    const found = steamReact(rowWith({ memoizedProps: {}, return: focusable }));
+    const found = steamReactOf({ memoizedProps: {}, return: focusable });
     expect(found?.Focusable).toBe(Focusable);
     expect(found?.Component).toBe(Base);
     expect(html(found?.element('b', { children: 'x' }) ?? {})).toBe('<b>x</b>');
   });
 
   it('gives up without such a link', () => {
-    expect(steamReact(rowWith({ memoizedProps: {} }))).toBeUndefined();
+    expect(steamReactOf({ memoizedProps: {} })).toBeUndefined();
   });
 });

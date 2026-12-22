@@ -1,25 +1,22 @@
 import { F } from '@mobily/ts-belt';
 import pWaitFor from 'p-wait-for';
 import type { OpHandlers, PluginOnlySteamOps } from './contract';
-import {
-  extendLinkRow,
-  findLinkRow,
-  type LinkRow,
-  type LinkRowPatch,
-  type SteamLink,
-} from './library-link-row';
+import { extendInfoSection, sectionsWithLinks } from './library-info-section';
+import { extendLinkRow, findLinkRow } from './library-link-row';
 import type { LibrarySettings } from './library-settings';
 import {
   type LibraryTranslations,
   parseLibraryTranslations,
 } from './library-translations-data';
 import type { LibraryLabels } from './library-translations-file';
-import { createTranslationsView } from './library-translations-view';
+import { createTranslationsView, type ViewProps } from './library-translations-view';
 import { createOpener, sitePageUrl } from './open-in-lbk';
+import type { PropsPatch } from './props-patch';
 import type { SteamGlobals } from './steam-globals';
-import { type SteamReact, steamReact } from './steam-react';
+import { steamReact } from './steam-react';
 
 const LOOK_INTERVAL_MS = 1000;
+const LINK = '[role="link"]';
 const GAME_PAGE = /^\/library\/app\/\d+/;
 
 interface LibraryTranslationsDeps {
@@ -34,7 +31,12 @@ interface LibraryTranslationsDeps {
 export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   const { steam, readJson, signal, ask, settings } = deps;
   let data: LibraryTranslations | null = null;
-  let patch: LinkRowPatch | undefined;
+  const patches = new Set<PropsPatch>();
+  const refresh = (): void => {
+    for (const patch of patches) {
+      patch.refresh();
+    }
+  };
 
   const open = createOpener({
     ask,
@@ -45,40 +47,52 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
     const next = parseLibraryTranslations(await readJson('translations.json'));
     if (!signal.aborted) {
       data = next;
-      patch?.refresh();
+      refresh();
     }
   };
 
-  const unsubscribe = settings.subscribe(() => patch?.refresh());
+  const unsubscribe = settings.subscribe(refresh);
 
   const warnOnce = F.once((reason: unknown) =>
     console.warn('[LBK] Steam link row is not ready', reason)
   );
 
-  const findRow = (): { row: LinkRow; react: SteamReact } | undefined => {
+  const viewProps = (appid: number): ViewProps | undefined => {
+    const entries = settings.shown() ? data?.apps.get(appid) : undefined;
+    return data && entries
+      ? {
+          appid,
+          entries,
+          labels: data.labels,
+          listOpen: settings.listOpen(),
+          toggleList: settings.toggleList,
+          open: (entry) => void open(entry),
+        }
+      : undefined;
+  };
+
+  const findOnGamePage = <T>(find: (document: Document) => T | undefined) => {
     for (const window of steam.SteamUIStore?.WindowStore?.SteamUIWindows ?? []) {
       const document = window.BrowserWindow?.document;
       if (document && GAME_PAGE.test(window.History?.location?.pathname ?? '')) {
-        const row = findLinkRow(document);
-        const react = row && steamReact(row);
-        if (react) {
-          return { row, react };
-        }
-        if (row) {
-          warnOnce('no usable link');
+        const found = find(document);
+        if (found) {
+          return found;
         }
       }
     }
     return undefined;
   };
 
-  // The component's class is reachable only through a mounted row; once extended it serves every later page.
-  const run = async (): Promise<void> => {
-    const { row, react } = await pWaitFor(
+  // A component's class is reachable only through a mounted one; once extended it serves every later page.
+  const extendOnce = async (
+    extend: (document: Document) => PropsPatch | 'taken' | undefined
+  ): Promise<void> => {
+    const patch = await pWaitFor(
       () => {
         try {
-          const found = findRow();
-          return found !== undefined && pWaitFor.resolveWith(found);
+          const done = findOnGamePage(extend);
+          return done !== undefined && pWaitFor.resolveWith(done);
         } catch (e) {
           warnOnce(e);
           return false;
@@ -86,25 +100,46 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
       },
       { interval: LOOK_INTERVAL_MS, signal }
     );
+    if (patch === 'taken') {
+      console.warn('[LBK] Another plugin has already changed this part of the page');
+      return;
+    }
+    patches.add(patch);
+    if (!data) {
+      await load();
+    }
+  };
+
+  const extendDesktop = (document: Document): PropsPatch | 'taken' | undefined => {
+    const row = findLinkRow(document);
+    const react = row && steamReact(row.instance, row.region.querySelector(LINK));
+    if (!react) {
+      if (row) {
+        warnOnce('no usable link');
+      }
+      return undefined;
+    }
     const view = createTranslationsView(react);
-    const linkFor = (appid: number): SteamLink | undefined => {
-      const entries = settings.shown() ? data?.apps.get(appid) : undefined;
-      return data && entries
-        ? {
-            label: view.link({
-              appid,
-              entries,
-              labels: data.labels,
-              listOpen: settings.listOpen(),
-              toggleList: settings.toggleList,
-              open: (entry) => void open(entry),
-            }),
-            url: sitePageUrl(entries[0]),
-          }
-        : undefined;
-    };
-    patch = extendLinkRow(row, linkFor);
-    await load();
+    const patch = extendLinkRow(row, (appid) => {
+      const props = viewProps(appid);
+      return props && { label: view.link(props), url: sitePageUrl(props.entries[0]) };
+    });
+    return patch ?? 'taken';
+  };
+
+  const extendBigPicture = (document: Document): PropsPatch | 'taken' | undefined => {
+    for (const { instance, link } of sectionsWithLinks(document)) {
+      const react = steamReact(instance, link);
+      if (react) {
+        const view = createTranslationsView(react);
+        const patch = extendInfoSection(instance, (appid) => {
+          const props = viewProps(appid);
+          return props && view.section(props);
+        });
+        return patch ?? 'taken';
+      }
+    }
+    return undefined;
   };
 
   const ops: OpHandlers<Pick<PluginOnlySteamOps, 'translationsReload'>> = {
@@ -124,16 +159,20 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
       return data?.labels;
     },
     start(): void {
-      run().catch((e: unknown) => {
-        if (!signal.aborted) {
-          console.warn('[LBK] library translations', e);
-        }
-      });
+      for (const extend of [extendDesktop, extendBigPicture]) {
+        extendOnce(extend).catch((e: unknown) => {
+          if (!signal.aborted) {
+            console.warn('[LBK] library translations', e);
+          }
+        });
+      }
     },
     dispose(): void {
       unsubscribe();
-      patch?.dispose();
-      patch = undefined;
+      for (const patch of patches) {
+        patch.dispose();
+      }
+      patches.clear();
     },
   };
 }

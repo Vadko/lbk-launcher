@@ -13,9 +13,13 @@ const CSS = `
 .${NAME}__button{padding:5px 12px;border-radius:2px;background:#3d4450;cursor:pointer;white-space:nowrap}
 .${NAME}__button:hover,.${NAME}__button:focus{background:#67707b;color:#fff;outline:none}
 .${NAME}__more{display:inline-block;margin-top:6px}
+.${NAME}--tv{margin:0 0 24px;padding:16px 20px;font-size:18px}
+.${NAME}--tv .${NAME}__title{font-size:14px}
+.${NAME}--tv .${NAME}__button{padding:10px 20px}
+.${NAME}--tv .${NAME}__button.gpfocus{background:#fff;color:#0e141b}
 `;
 
-interface ViewProps {
+export interface ViewProps {
   appid: number;
   entries: readonly TranslationEntry[];
   labels: LibraryLabels;
@@ -78,28 +82,35 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       entry.id
     );
 
-  const block = (props: ViewProps, expanded: boolean, expand: () => void): object => {
+  const blockContent = (
+    props: ViewProps,
+    expanded: boolean,
+    expand: () => void
+  ): unknown[] => {
     const { entries, labels } = props;
     const shown = expanded ? entries : entries.slice(0, VISIBLE_ENTRIES);
     const hidden = entries.length - shown.length;
-    return element('div', {
+    return [
+      // Every Steam window has its own document, so the styles travel with the block.
+      element('style', { children: CSS }, 'style'),
+      element('div', { className: `${NAME}__title`, children: labels.title }, 'title'),
+      ...shown.map((entry) => entryRow(entry, props)),
+      hidden > 0 &&
+        button(
+          `${NAME}__button ${NAME}__more`,
+          `${labels.more} · ${hidden}`,
+          expand,
+          'more'
+        ),
+    ];
+  };
+
+  const block = (props: ViewProps, expanded: boolean, expand: () => void): object =>
+    element('div', {
       className: NAME,
       onClick: stop,
-      children: [
-        // Every Steam window has its own document, so the styles travel with the block.
-        element('style', { children: CSS }, 'style'),
-        element('div', { className: `${NAME}__title`, children: labels.title }, 'title'),
-        ...shown.map((entry) => entryRow(entry, props)),
-        hidden > 0 &&
-          button(
-            `${NAME}__button ${NAME}__more`,
-            `${labels.more} · ${hidden}`,
-            expand,
-            'more'
-          ),
-      ],
+      children: blockContent(props, expanded, expand),
     });
-  };
 
   class Label extends Component<ViewProps, LabelState> {
     state: LabelState = { host: null, expanded: false };
@@ -159,26 +170,45 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
     }
   }
 
-  // An error above this would take Steam's whole game page down.
-  class Boundary extends Component<ViewProps, { failed: boolean }> {
-    static getDerivedStateFromError(error: unknown): { failed: boolean } {
-      console.warn('[LBK] library translations view', error);
-      return { failed: true };
-    }
-
-    state = { failed: false };
+  // Big Picture's version: a focus container of its own, open from the start.
+  class Section extends Component<ViewProps, { expanded: boolean }> {
+    state = { expanded: false };
 
     render(): unknown {
-      return this.state.failed
-        ? linkText(this.props)
-        : element(Label, { ...this.props }, 'label');
+      const expand = () => this.setState({ expanded: true });
+      return element(Focusable, {
+        'flow-children': 'column',
+        className: `${NAME} ${NAME}--tv`,
+        children: blockContent(this.props, this.state.expanded, expand),
+      });
     }
   }
+
+  // An error above this would take Steam's whole game page down.
+  const guarded = (Inner: unknown, fallback: (props: ViewProps) => unknown) =>
+    class Boundary extends Component<ViewProps, { failed: boolean }> {
+      static getDerivedStateFromError(error: unknown): { failed: boolean } {
+        console.warn('[LBK] library translations view', error);
+        return { failed: true };
+      }
+
+      state = { failed: false };
+
+      render(): unknown {
+        return this.state.failed
+          ? fallback(this.props)
+          : element(Inner, { ...this.props }, 'inner');
+      }
+    };
+  const GuardedLabel = guarded(Label, linkText);
+  const GuardedSection = guarded(Section, () => null);
 
   return {
     block,
     // Keyed by app: Steam keys its links by label, and every element reads as the same text there.
     link: (props: ViewProps): object =>
-      element(Boundary, { ...props }, `lbk-${props.appid}`),
+      element(GuardedLabel, { ...props }, `lbk-${props.appid}`),
+    section: (props: ViewProps): object =>
+      element(GuardedSection, { ...props }, `lbk-${props.appid}`),
   };
 }
