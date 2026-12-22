@@ -14,6 +14,7 @@ import type {
   SteamPluginHostAPI,
 } from './plugin-host-types';
 import type { ResourcesAPI } from './resources';
+import type { SnowmanAPI } from './snowman-types';
 import type { TranslationRequestsAPI } from './translation-requests-types';
 import type { UpdaterAPI } from './updater-api-types';
 import type { WineAPI, WinePrefixRef } from './wine-types';
@@ -299,7 +300,8 @@ export interface ElectronAPI
     InstallerAPI,
     UpdaterAPI,
     ResourcesAPI,
-    WineAPI {
+    WineAPI,
+    SnowmanAPI {
   fetchGames: (params?: GetGamesParams) => Promise<GetGamesResult>;
   fetchSearchMatchIds: (searchQuery: string) => Promise<string[] | null>;
   checkStoreLibraries: () => Promise<boolean>;

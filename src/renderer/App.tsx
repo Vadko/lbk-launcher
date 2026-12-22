@@ -1,8 +1,9 @@
 import mixpanel from 'mixpanel-browser';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Route } from 'react-router-dom';
 import { Router } from '../lib/electron-router-dom';
 import { MainLayout } from './components/Layout/MainLayout';
+import { useGamepadModeSwitch } from './hooks/useGamepadModeSwitch';
 import { useRealtimeGames } from './hooks/useRealtimeGames';
 import { useSteamRestartPrompt } from './hooks/useSteamRestartPrompt';
 import { GamePage } from './pages/GamePage';
@@ -11,14 +12,9 @@ import { NewsPage } from './pages/NewsPage';
 import { RatingsPage } from './pages/RatingsPage';
 import { SitePage } from './pages/SitePage';
 import { TranslationRequestsPage } from './pages/TranslationRequestsPage';
-import { useGamepadModeStore } from './store/useGamepadModeStore';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useStore } from './store/useStore';
 import { trackEvent } from './utils/analytics';
-import { isValidGamepad } from './utils/isValidGamepad';
-
-// Higher deadzone for mode switching to prevent accidental triggers from stick drift
-const MODE_SWITCH_DEADZONE = 0.8;
 
 const isE2E = window.electronAPI?.isE2E?.() ?? false;
 
@@ -88,7 +84,6 @@ if (isMixpanelInitialized) {
 export function App() {
   const setSyncStatus = useStore((s) => s.setSyncStatus);
   const { liquidGlassEnabled } = useSettingsStore();
-  const setGamepadMode = useGamepadModeStore((s) => s.setGamepadMode);
   const [online, setOnline] = useState(navigator.onLine);
   const [liquidGlassSupported, setLiquidGlassSupported] = useState(false);
   const setLoaderVisible = useStore((s) => s.setLoaderVisible);
@@ -180,97 +175,7 @@ export function App() {
     }
   }, []);
 
-  // Track mouse movement for mode switching
-  const lastMouseMoveRef = useRef(0);
-
-  // Mode switching: poll connected gamepads in a RAF loop so a first button
-  // press or stick movement flips us into gamepad mode. RAF runs ONLY while
-  // a gamepad is connected — without one, getGamepads() returns an empty
-  // array and polling 60×/sec for nothing was burning CPU for every user.
-  useEffect(() => {
-    const MOUSE_THROTTLE_MS = 500;
-
-    let rafId = 0;
-    const tick = () => {
-      if (!useGamepadModeStore.getState().isGamepadMode && document.hasFocus()) {
-        for (const pad of navigator.getGamepads()) {
-          if (!pad || !pad.connected || !isValidGamepad(pad)) {
-            continue;
-          }
-          const anyButtonPressed = pad.buttons.some((b) => b.pressed);
-          const anyAxisMoved = pad.axes.some(
-            (axis) => Math.abs(axis) > MODE_SWITCH_DEADZONE
-          );
-          if (anyButtonPressed || anyAxisMoved) {
-            setGamepadMode(true);
-            break;
-          }
-        }
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const startPolling = () => {
-      if (rafId) {
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const stopPolling = () => {
-      if (!rafId) {
-        return;
-      }
-      cancelAnimationFrame(rafId);
-      rafId = 0;
-    };
-
-    const handleGamepadConnected = (e: GamepadEvent) => {
-      if (!isValidGamepad(e.gamepad)) {
-        return;
-      }
-      console.log('[App] Gamepad connected:', e.gamepad.id);
-      setGamepadMode(true);
-      startPolling();
-    };
-
-    const handleGamepadDisconnected = (e: GamepadEvent) => {
-      console.log('[App] Gamepad disconnected:', e.gamepad.id);
-      const stillConnected = Array.from(navigator.getGamepads()).some(isValidGamepad);
-      if (!stillConnected) {
-        setGamepadMode(false);
-        stopPolling();
-      }
-    };
-
-    const handleMouseMove = () => {
-      const now = Date.now();
-      if (now - lastMouseMoveRef.current < MOUSE_THROTTLE_MS) {
-        return;
-      }
-      lastMouseMoveRef.current = now;
-      if (useGamepadModeStore.getState().isGamepadMode) {
-        setGamepadMode(false);
-      }
-    };
-
-    window.addEventListener('gamepadconnected', handleGamepadConnected);
-    window.addEventListener('gamepaddisconnected', handleGamepadDisconnected);
-    window.addEventListener('mousemove', handleMouseMove);
-
-    // Cover the case where a gamepad was already connected before mount
-    // (Chromium fires gamepadconnected on first input, not at page load).
-    if (Array.from(navigator.getGamepads()).some(isValidGamepad)) {
-      startPolling();
-    }
-
-    return () => {
-      window.removeEventListener('gamepadconnected', handleGamepadConnected);
-      window.removeEventListener('gamepaddisconnected', handleGamepadDisconnected);
-      window.removeEventListener('mousemove', handleMouseMove);
-      stopPolling();
-    };
-  }, [setGamepadMode]);
+  useGamepadModeSwitch();
 
   // Apply liquid glass effect
   useEffect(() => {

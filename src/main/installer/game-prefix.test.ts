@@ -9,7 +9,14 @@ const STEAM = path.join(ROOT, 'Steam');
 const CARD = path.join(ROOT, 'card');
 const EGL_PREFIX = path.join(ROOT, 'egl/compat/compatdata/artifact');
 
-vi.mock('@/main/game-detector/steam', () => ({ getSteamPath: () => STEAM }));
+const INSTALLED = new Map<number, string>();
+
+vi.mock('@/main/game-detector/steam', () => ({
+  getSteamPath: () => STEAM,
+  getInstalledSteamGames: () => ({ byAppId: INSTALLED, byFolder: new Map() }),
+  findSteamAppId: (file: string) =>
+    [...INSTALLED].find(([, dir]) => file.startsWith(`${dir}${path.sep}`))?.[0] ?? null,
+}));
 vi.mock('@/main/game-detector/egl-v2', () => ({
   findEglPrefix: (file: string) =>
     file.startsWith(path.join(ROOT, 'Games/Epic')) ? EGL_PREFIX : null,
@@ -21,12 +28,9 @@ function write(file: string, content = ''): void {
 }
 
 function installSteamGame(library: string, appId: string, installdir: string): string {
-  write(
-    path.join(library, `steamapps/appmanifest_${appId}.acf`),
-    `"AppState"\n{\n\t"appid"\t\t"${appId}"\n\t"installdir"\t\t"${installdir}"\n\t"StateFlags"\t\t"4"\n\t"LastUpdated"\t\t"1734700000"\n}\n`
-  );
   const gameDir = path.join(library, 'steamapps/common', installdir);
   write(path.join(gameDir, 'setup.exe'));
+  INSTALLED.set(Number(appId), gameDir);
   return gameDir;
 }
 
@@ -53,6 +57,12 @@ const PROTONS = [
   { name: 'Proton 9.0', path: path.join(PROTON_9, 'proton') },
   { name: 'Proton - Experimental', path: path.join(PROTON_EXP, 'proton') },
 ];
+
+// Steam's choice for app 620 differs from the Proton that last built its prefix.
+write(
+  path.join(STEAM, 'config/config.vdf'),
+  '"InstallConfigStore"\n{\n\t"Software"\n\t{\n\t\t"Valve"\n\t\t{\n\t\t\t"Steam"\n\t\t\t{\n\t\t\t\t"CompatToolMapping"\n\t\t\t\t{\n\t\t\t\t\t"620"\n\t\t\t\t\t{\n\t\t\t\t\t\t"name"\t\t"proton_9"\n\t\t\t\t\t\t"config"\t\t""\n\t\t\t\t\t\t"priority"\t\t"250"\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}\n'
+);
 
 afterAll(() => {
   fs.rmSync(ROOT, { recursive: true, force: true });
@@ -88,19 +98,23 @@ describe('findGamePrefix', () => {
     ['an EGL game', path.join(ROOT, 'Games/Epic/Game/setup.exe'), EGL_PREFIX],
     ['a folder no store knows', path.join(ROOT, 'Games/Other/setup.exe'), null],
     [
-      'a Steam folder without a manifest',
+      'a Steam folder the library scan does not list',
       path.join(STEAM, 'steamapps/common/Unknown/setup.exe'),
       null,
     ],
   ])('%s', async (_case, file, expected) => {
-    expect(await findGamePrefix(file)).toBe(expected);
+    expect(findGamePrefix(file)).toBe(expected);
   });
 });
 
 describe('findGameProton', () => {
   it.each([
     ['the Proton that built the prefix', MAIN_GAME, 'Proton 9.0'],
-    ['the one of a prefix on another library', CARD_GAME, 'Proton - Experimental'],
+    [
+      'the one picked in Steam over the one that built the prefix',
+      CARD_GAME,
+      'Proton 9.0',
+    ],
     ['none for a prefix not created yet', FRESH_GAME, undefined],
   ])('%s', async (_case, gameDir, expected) => {
     const proton = await findGameProton(path.join(gameDir, 'setup.exe'), PROTONS);
@@ -125,6 +139,6 @@ describe('gamePrefixEnv', () => {
     ],
     ['a game whose prefix does not exist yet', FRESH_GAME, {}],
   ])('%s', async (_case, gameDir, expected) => {
-    expect(await gamePrefixEnv(path.join(gameDir, 'install.sh'))).toEqual(expected);
+    expect(gamePrefixEnv(path.join(gameDir, 'install.sh'))).toEqual(expected);
   });
 });

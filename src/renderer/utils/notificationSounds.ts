@@ -221,6 +221,7 @@ const SOUNDS: Record<ToastNotification['type'], () => void> = {
   'feedback-reply': playStatusChangeSound,
   'review-rejected': playRefusalSound,
   'review-published': playStatusChangeSound,
+  'snowman-part': playStatusChangeSound,
 };
 
 export function playNotificationSound(type: ToastNotification['type']): void {

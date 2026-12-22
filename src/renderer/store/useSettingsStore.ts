@@ -47,6 +47,7 @@ interface SettingsStore {
   showRecommendations: boolean;
   liquidGlassEnabled: boolean;
   uiSoundsEnabled: boolean;
+  festiveEnabled: boolean;
   steamCefDebuggingEnabled: boolean;
   steamCustomArtworkEnabled: boolean;
   millenniumOfferDeclined: boolean;
@@ -84,6 +85,7 @@ interface SettingsStore {
   toggleRecommendations: () => void;
   toggleLiquidGlass: () => void;
   toggleUiSounds: () => void;
+  toggleFestive: () => void;
   toggleSteamCefDebugging: () => void;
   toggleSteamCustomArtwork: () => void;
   declineMillenniumOffer: () => void;
@@ -111,6 +113,7 @@ export const useSettingsStore = create<SettingsStore>()(
       showRecommendations: true,
       liquidGlassEnabled: fancyEffectsByDefault,
       uiSoundsEnabled: true,
+      festiveEnabled: true,
       steamCefDebuggingEnabled: true,
       steamCustomArtworkEnabled: true,
       millenniumOfferDeclined: false,
@@ -218,6 +221,8 @@ export const useSettingsStore = create<SettingsStore>()(
 
       toggleUiSounds: () => set((state) => ({ uiSoundsEnabled: !state.uiSoundsEnabled })),
 
+      toggleFestive: () => set((state) => ({ festiveEnabled: !state.festiveEnabled })),
+
       toggleSteamCefDebugging: () =>
         set((state) => ({ steamCefDebuggingEnabled: !state.steamCefDebuggingEnabled })),
 
@@ -284,6 +289,7 @@ export const useSettingsStore = create<SettingsStore>()(
         showRecommendations: state.showRecommendations,
         liquidGlassEnabled: state.liquidGlassEnabled,
         uiSoundsEnabled: state.uiSoundsEnabled,
+        festiveEnabled: state.festiveEnabled,
         steamCefDebuggingEnabled: state.steamCefDebuggingEnabled,
         steamCustomArtworkEnabled: state.steamCustomArtworkEnabled,
         millenniumOfferDeclined: state.millenniumOfferDeclined,

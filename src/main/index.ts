@@ -139,6 +139,7 @@ import { setupInstallerHandlers } from './ipc/installer';
 import { setupLikesHandlers } from './ipc/likes';
 import { setupLinksHandlers } from './ipc/links';
 import { setupPluginHostHandlers } from './ipc/plugin-host';
+import { setupSnowmanHandlers } from './ipc/snowman';
 import { setupTgNewsHandlers } from './ipc/tg-news';
 import { setupTranslationRequestsHandlers } from './ipc/translation-requests';
 import { initTray, setupWindowControls } from './ipc/window-controls';
@@ -259,6 +260,7 @@ if (!gotTheLock) {
   setupChangelogHandlers();
   setupPluginHostHandlers();
   setupWineHandlers();
+  setupSnowmanHandlers();
 
   setupSyncStatusHandlers();
   startResources();

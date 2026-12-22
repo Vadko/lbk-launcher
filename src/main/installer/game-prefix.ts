@@ -1,52 +1,46 @@
 import fs from 'fs';
 import path from 'path';
 import { findEglPrefix } from '../game-detector/egl-v2';
-import { getSteamPath } from '../game-detector/steam';
-import { findSteamAppId } from '../game-launcher';
+import {
+  findSteamAppId,
+  getInstalledSteamGames,
+  getSteamPath,
+} from '../game-detector/steam';
 import { readTextOrNull, realpathOrNull } from '../utils/fs-safe';
+import { steamChosenProton } from './steam-compat-tool';
 
-// <library>/steamapps/common/<installdir>/…: the game folder and its library's steamapps.
-function steamGameDir(filePath: string): { steamapps: string; gameDir: string } | null {
-  const parts = path.resolve(filePath).split(path.sep);
-  const common = parts.lastIndexOf('common');
-  if (common < 1 || parts[common - 1] !== 'steamapps' || common + 2 > parts.length) {
-    return null;
-  }
-  return {
-    steamapps: parts.slice(0, common).join(path.sep),
-    gameDir: parts.slice(0, common + 2).join(path.sep),
-  };
-}
-
-async function findSteamPrefix(filePath: string): Promise<string | null> {
-  const game = steamGameDir(filePath);
-  const appId = game && (await findSteamAppId(game.gameDir));
-  if (!game || !appId) {
+function findSteamPrefix(filePath: string): string | null {
+  const appId = findSteamAppId(filePath);
+  const gameDir = appId && getInstalledSteamGames().byAppId.get(appId);
+  if (!appId || !gameDir) {
     return null;
   }
   const steamPath = getSteamPath();
+  // <library>/steamapps/common/<installdir>: the prefix lives in the same steamapps.
   const candidates = [
-    path.join(game.steamapps, 'compatdata', appId),
-    ...(steamPath ? [path.join(steamPath, 'steamapps', 'compatdata', appId)] : []),
+    path.join(path.dirname(path.dirname(gameDir)), 'compatdata', String(appId)),
+    ...(steamPath
+      ? [path.join(steamPath, 'steamapps', 'compatdata', String(appId))]
+      : []),
   ];
   // Steam creates the prefix in the game's own library on its first launch, so a missing one goes there too.
   return candidates.find((dir) => fs.existsSync(path.join(dir, 'pfx'))) ?? candidates[0];
 }
 
 // The STEAM_COMPAT_DATA_PATH the game itself runs with, so files a translation script puts into AppData or Documents stay where the game reads them.
-export async function findGamePrefix(filePath: string): Promise<string | null> {
-  return (await findSteamPrefix(filePath)) ?? findEglPrefix(filePath);
+export function findGamePrefix(filePath: string): string | null {
+  return findSteamPrefix(filePath) ?? findEglPrefix(filePath);
 }
 
 // The prefix only once Proton has run the game: pfx is its own first write.
-export async function findRunGamePrefix(filePath: string): Promise<string | null> {
-  const prefix = await findGamePrefix(filePath).catch(() => null);
+export function findRunGamePrefix(filePath: string): string | null {
+  const prefix = findGamePrefix(filePath);
   return prefix && fs.existsSync(path.join(prefix, 'pfx')) ? prefix : null;
 }
 
 // Native Linux scripts get the prefix of a game that already ran under Proton, so they need not guess it.
-export async function gamePrefixEnv(filePath: string): Promise<Record<string, string>> {
-  const prefix = await findRunGamePrefix(filePath);
+export function gamePrefixEnv(filePath: string): Record<string, string> {
+  const prefix = findRunGamePrefix(filePath);
   return prefix
     ? { STEAM_COMPAT_DATA_PATH: prefix, WINEPREFIX: path.join(prefix, 'pfx') }
     : {};
@@ -62,12 +56,17 @@ function protonDirOfPrefix(compatDataPath: string): string | null {
   return fonts ? fonts[1] : null;
 }
 
-// The listed Proton that built the game's prefix, so the installer does not up- or downgrade it.
-export async function findGameProton<T extends { path: string }>(
+// The Proton the game runs with: Steam's choice in its properties, else the one that built its prefix, so the installer does not up- or downgrade it.
+export async function findGameProton<T extends { name: string; path: string }>(
   filePath: string,
   protons: T[]
 ): Promise<T | undefined> {
-  const prefix = await findGamePrefix(filePath).catch(() => null);
+  const appId = findSteamAppId(filePath);
+  const chosen = appId && (await steamChosenProton(appId, protons));
+  if (chosen) {
+    return chosen;
+  }
+  const prefix = findGamePrefix(filePath);
   const dir = prefix && protonDirOfPrefix(prefix);
   const real = dir && realpathOrNull(dir);
   return real

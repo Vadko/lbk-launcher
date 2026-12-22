@@ -39,7 +39,11 @@ import { getEpicAppName } from '../game-detector/epic';
 import { getGOGGameId } from '../game-detector/gog';
 import { syncKurinGames } from '../game-detector/kurin';
 import { getLutrisSlug } from '../game-detector/lutris';
-import { getInstalledSteamAppIds, getSteamLibraryAppIds } from '../game-detector/steam';
+import {
+  findSteamAppId,
+  getInstalledSteamAppIds,
+  getSteamLibraryAppIds,
+} from '../game-detector/steam';
 import {
   getEpicLibrary,
   getGogLibrary,
@@ -47,9 +51,8 @@ import {
 } from '../game-detector/store-cache';
 import { getUplayGameId } from '../game-detector/uplay';
 import { refreshXboxRootsForGame, whenXboxRootsScanned } from '../game-detector/xbox';
-import { findSteamAppId } from '../game-launcher';
 import { checkInstallation } from '../installer/cache';
-import { findProtons } from '../installer/proton';
+import { findProtons } from '../installer/proton-builds';
 import { checkStoreLibraries } from '../store-library-watcher';
 import {
   getMachineId,
@@ -98,6 +101,8 @@ const toBannerData = (banner: BannerData): BannerData => ({
   type: banner.type,
   image_path: buildBannerImageUrl(banner.image_path) || '',
   link: banner.link || '',
+  // Missing in answers of a server older than the campaign prices
+  pricing_model: banner.pricing_model ?? null,
 });
 
 export function setupGamesHandlers(): void {
@@ -419,10 +424,10 @@ export function setupGamesHandlers(): void {
 
       if (gamePath.wine) {
         const copy = { ...gamePath, wine: gamePath.wine };
-        const launched = await launchBottleCopy(copy, async () => {
-          const appId = game.steam_app_id ?? (await findSteamAppId(copy.path));
-          return appId ? Number(appId) : null;
-        });
+        const launched = await launchBottleCopy(
+          copy,
+          () => game.steam_app_id ?? findSteamAppId(copy.path)
+        );
         return launched
           ? { success: true }
           : { success: false, error: t('launch.failed') };
@@ -430,12 +435,7 @@ export function setupGamesHandlers(): void {
 
       // For Steam games, try to launch via Steam protocol
       if (gamePath.platform === 'steam') {
-        // Use game.steam_app_id if available, otherwise find by path
-        let appId = game.steam_app_id?.toString() || null;
-
-        if (!appId) {
-          appId = await findSteamAppId(gamePath.path);
-        }
+        const appId = game.steam_app_id ?? findSteamAppId(gamePath.path);
 
         if (appId) {
           const result = await launchSteamGame(appId);

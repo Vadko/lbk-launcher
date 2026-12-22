@@ -232,7 +232,7 @@ export async function runInstaller(
       console.log(`[Installer] Executing native installer: ${installerPath}`);
       onStatus?.({ message: t('installPlatform.launching'), phase: 'install' });
 
-      const prefixEnv = isLinux() ? await gamePrefixEnv(installerPath) : {};
+      const prefixEnv = isLinux() ? gamePrefixEnv(installerPath) : {};
       if (prefixEnv.WINEPREFIX) {
         console.log(
           `[Installer] Game's Proton prefix for the script: ${prefixEnv.WINEPREFIX}`

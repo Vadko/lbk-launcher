@@ -43,7 +43,7 @@ describe('resolveGameBuildOs', () => {
     ['an inconclusive folder no Proton ran', LEFTOVER, null, 'linux'],
     ['a native build, whatever the prefix', NATIVE, '/compatdata/1', 'linux'],
   ])('%s', async (_case, dir, prefix, expected) => {
-    mocks.runPrefix.mockResolvedValue(prefix);
+    mocks.runPrefix.mockReturnValue(prefix);
     expect(await resolveGameBuildOs(dir, 292030)).toBe(expected);
   });
 });

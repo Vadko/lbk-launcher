@@ -65,7 +65,7 @@ vi.mock('@/main/installer/platform', () => ({
   runInstaller: vi.fn(),
   runUninstaller: vi.fn(),
 }));
-vi.mock('@/main/installer/proton', () => ({ findProtons: () => [] }));
+vi.mock('@/main/installer/proton-builds', () => ({ findProtons: () => [] }));
 vi.mock('@/main/installer/game-prefix', () => ({
   findGameProton: () => Promise.resolve(undefined),
 }));

@@ -60,7 +60,8 @@ import {
   isWindowsInstallerFile,
   runInstaller,
 } from './installer/platform';
-import { findProtons } from './installer/proton';
+import { findProtons } from './installer/proton-builds';
+import { resolveShippedInstaller } from './installer/shipped-installer';
 import { applySteamIntegration } from './installer/steam-integration';
 import { isCurrentSessionFirstLaunch } from './tracking';
 import { resolveGameBuildOs } from './utils/game-build';
@@ -482,7 +483,11 @@ export async function installTranslation(
 
     if (installerFileName && isExecutableInstaller(installerFileName)) {
       const fullTargetPath = gamePath.path;
-      console.log(`[Installer] Found executable installer: ${installerFileName}`);
+      const shippedInstaller = await resolveShippedInstaller(
+        extractDir,
+        installerFileName
+      );
+      console.log(`[Installer] Found executable installer: ${shippedInstaller}`);
 
       const reverted = await revertPrevious(await getAllFiles(extractDir));
       const revertSigned = await resignMacBundles(
@@ -500,8 +505,8 @@ export async function installTranslation(
       onStatus?.({ message: t('installSteps.cleaning'), phase: 'install' });
       await cleanupDownloadDir(downloadDir);
 
-      const installerPath = path.join(fullTargetPath, installerFileName);
-      const isExeFile = isExeInstaller(installerFileName);
+      const installerPath = path.join(fullTargetPath, shippedInstaller);
+      const isExeFile = isExeInstaller(shippedInstaller);
       const context = isExeFile ? 'installer' : 'script';
 
       if (onConfirmRunInstaller) {
@@ -564,7 +569,7 @@ export async function installTranslation(
           try {
             await runInstaller(
               fullTargetPath,
-              installerFileName,
+              shippedInstaller,
               onStatus,
               decision.protonPath
             );

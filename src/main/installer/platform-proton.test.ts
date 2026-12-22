@@ -25,7 +25,7 @@ vi.mock('@/main/installer/cache', () => ({
 }));
 vi.mock('@/main/installer/wine-installer', () => ({}));
 vi.mock('@/main/installer/game-prefix', () => ({
-  gamePrefixEnv: () => Promise.resolve({}),
+  gamePrefixEnv: () => ({}),
 }));
 vi.mock('@/main/installer/uninstall-registry', () => ({}));
 

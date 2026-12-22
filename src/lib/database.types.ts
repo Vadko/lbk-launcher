@@ -3241,6 +3241,53 @@ export type Database = {
         }
         Relationships: []
       }
+      translation_monetization_consents: {
+        Row: {
+          actor_user_id: string
+          capacity: string
+          created_at: string
+          enabled: boolean
+          game_id: string
+          id: number
+          terms_snapshot: string | null
+          terms_version: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          capacity: string
+          created_at?: string
+          enabled: boolean
+          game_id: string
+          id?: never
+          terms_snapshot?: string | null
+          terms_version?: string | null
+        }
+        Update: {
+          actor_user_id?: string
+          capacity?: string
+          created_at?: string
+          enabled?: boolean
+          game_id?: string
+          id?: never
+          terms_snapshot?: string | null
+          terms_version?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "translation_monetization_consents_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_monetization_consents_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+        ]
+      }
       translation_playtime: {
         Row: {
           game_id: string
@@ -4705,6 +4752,14 @@ export type Database = {
       take_translation_stats_snapshot: {
         Args: { p_day: string }
         Returns: number
+      }
+      translation_monetization: {
+        Args: { p_game_ids: string[] }
+        Returns: {
+          ads_enabled: boolean
+          game_id: string
+          status: string
+        }[]
       }
       translation_rating: {
         Args: {
