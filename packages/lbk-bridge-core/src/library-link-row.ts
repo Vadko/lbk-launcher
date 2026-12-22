@@ -50,7 +50,7 @@ export function extendLinkRow(
   { instance }: Pick<LinkRow, 'instance'>,
   linkFor: (appid: number) => SteamLink | undefined
 ): PropsPatch | undefined {
-  return patchProps(instance, (props) => {
+  return patchProps([instance], (props) => {
     const link = isRowProps(props) ? linkFor(props.overview.appid) : undefined;
     return isRowProps(props) && link
       ? { ...props, links: [...props.links, link] }

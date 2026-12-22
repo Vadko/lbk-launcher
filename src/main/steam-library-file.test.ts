@@ -10,7 +10,8 @@ const row = (overrides: Partial<SteamLibraryRow> = {}): SteamLibraryRow => ({
   team: 'Team',
   status: 'completed',
   kind: 'regular',
-  progress: 100,
+  translation_progress: 100,
+  editing_progress: 100,
   ai: null,
   likes: 0,
   ...overrides,
@@ -27,8 +28,8 @@ describe('buildTranslationsFile', () => {
     ['a completed translation', {}, `${completed} · 100% · ${manual}`],
     [
       'one in progress',
-      { status: 'in-progress', progress: 70.4 },
-      `${t('gameStatus.in-progress')} · 70% · ${manual}`,
+      { status: 'in-progress', translation_progress: 100, editing_progress: 41 },
+      `${t('gameStatus.in-progress')} · 71% · ${manual}`,
     ],
     [
       'a Workshop entry with likes',

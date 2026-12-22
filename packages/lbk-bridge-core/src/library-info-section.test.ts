@@ -27,7 +27,7 @@ describe('extendInfoSection', () => {
     const info = props('info');
     const activity = props('activity');
     const mounted = create(activity);
-    extendInfoSection(mounted, blockFor);
+    extendInfoSection([mounted], blockFor);
     expect(mounted.props.children).toBe(activity.children);
     expect(create(info).props.children).toEqual([BLOCK, info.children]);
   });
@@ -37,8 +37,29 @@ describe('extendInfoSection', () => {
     ['of an unknown shape', { ...props('info'), children: 'text' }],
   ])('leaves the tab %s alone', (_case, value) => {
     const mounted = makeSection()(value);
-    extendInfoSection(mounted, blockFor);
+    extendInfoSection([mounted], blockFor);
     expect(mounted.props).toBe(value);
+  });
+
+  it('reaches a tab that is on screen already, also after a reload of the plugin', () => {
+    const create = makeSection();
+    const activity = create(props('activity'));
+    const info = create(props('info'));
+    const mounted = [activity, info, info] as const;
+    extendInfoSection(mounted, blockFor)?.dispose();
+    expect(info.props.children).not.toBeInstanceOf(Array);
+    info.forceUpdate.mockClear();
+    const patch = extendInfoSection(mounted, blockFor);
+    expect(info.props.children).toHaveLength(2);
+    expect(info.forceUpdate).toHaveBeenCalledOnce();
+    patch?.refresh();
+    expect(info.forceUpdate).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a component of another class alone', () => {
+    const other = makeSection()(props('info'));
+    extendInfoSection([makeSection()(props('activity')), other], blockFor);
+    expect(other.props.children).not.toBeInstanceOf(Array);
   });
 });
 

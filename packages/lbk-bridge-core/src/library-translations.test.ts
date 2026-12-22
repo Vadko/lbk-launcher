@@ -12,6 +12,7 @@ const labels = {
   more: 'More',
   toggle: 'Show',
   toggleHint: 'Hint',
+  unknownTeam: 'Unknown',
 };
 const FILE = {
   v: 1,

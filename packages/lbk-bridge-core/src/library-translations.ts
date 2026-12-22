@@ -128,11 +128,13 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   };
 
   const extendBigPicture = (document: Document): PropsPatch | 'taken' | undefined => {
-    for (const { instance, link } of sectionsWithLinks(document)) {
+    const sections = sectionsWithLinks(document);
+    for (const { instance, link } of sections) {
       const react = steamReact(instance, link);
       if (react) {
         const view = createTranslationsView(react);
-        const patch = extendInfoSection(instance, (appid) => {
+        const mounted = sections.map((section) => section.instance);
+        const patch = extendInfoSection([instance, ...mounted], (appid) => {
           const props = viewProps(appid);
           return props && view.section(props);
         });

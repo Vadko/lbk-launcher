@@ -5,6 +5,7 @@ import type {
 } from '@lbk/bridge-core/library-translations-file';
 import { sha256 } from '@/main/utils/hash';
 import { t } from '@/shared/i18n/i18n';
+import { averageProgress } from '@/shared/translation-progress';
 import type { Game, TranslationTypeFilterType } from '@/shared/types';
 import type { SteamLibraryRow } from './db/steam-library-rows';
 
@@ -26,7 +27,7 @@ function translationType(ai: string | null): TranslationTypeFilterType {
 function infoText(row: SteamLibraryRow): string {
   return [
     statusTexts.get(row.status)?.() ?? t('statusBadge.unknown'),
-    `${Math.round(row.progress)}%`,
+    `${Math.round(averageProgress(row))}%`,
     t(`filterOptions.translationType.${translationType(row.ai)}`),
     row.kind === 'workshop' ? t('steamLibrary.workshop') : null,
     row.likes > 0 ? `♥ ${row.likes}` : null,
@@ -45,6 +46,7 @@ export function buildTranslationsFile(
     more: t('steamLibrary.more'),
     toggle: t('steamLibrary.toggle'),
     toggleHint: t('steamLibrary.toggleHint'),
+    unknownTeam: t('gameCard.unknownAuthor'),
   };
   const apps: Record<string, TranslationEntry[]> = {};
   for (const row of rows) {

@@ -8,6 +8,7 @@ const labels = {
   more: 'More',
   toggle: 'Show',
   toggleHint: 'Hint',
+  unknownTeam: 'Unknown',
 };
 const entry = { id: 'a', slug: 'game', team: 'Team', info: 'Done' };
 const file = (apps: unknown) => ({ v: 1, stamp: 's', labels, apps });
@@ -17,6 +18,12 @@ describe('parseLibraryTranslations', () => {
     const data = parseLibraryTranslations(file({ 10: [entry] }));
     expect(data?.labels).toEqual(labels);
     expect(data?.apps.get(10)).toEqual([entry]);
+  });
+
+  it('keeps a translation whose team has no name', () => {
+    const unnamed = { ...entry, team: '' };
+    const data = parseLibraryTranslations(file({ 10: [unnamed] }));
+    expect(data?.apps.get(10)).toEqual([unnamed]);
   });
 
   it.each<[string, unknown]>([

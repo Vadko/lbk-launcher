@@ -19,6 +19,7 @@ const labels = {
   more: 'More',
   toggle: 'Show',
   toggleHint: 'Hint',
+  unknownTeam: 'Unknown',
 };
 const entries = (count: number) =>
   Array.from({ length: count }, (_, i) => ({
@@ -57,12 +58,35 @@ interface Label {
   state: object;
   setState(state: object): void;
   componentDidMount(): void;
+  componentWillUnmount(): void;
   render(): unknown[];
 }
 
+// Node calls listeners in the order added; on a browser's target the capturing ones go first.
+class LinkElement extends EventTarget {
+  private readonly bubbling: Array<[string, EventListener]> = [];
+
+  override addEventListener(
+    type: string,
+    listener: EventListener,
+    options?: { capture: boolean }
+  ): void {
+    if (!options?.capture) {
+      this.bubbling.push([type, listener]);
+      super.addEventListener(type, listener);
+      return;
+    }
+    this.bubbling.forEach((added) => super.removeEventListener(...added));
+    super.addEventListener(type, listener, options);
+    this.bubbling.forEach((added) => super.addEventListener(...added));
+  }
+}
+
 // There is no DOM here, so the label is mounted by hand into stand-ins of Steam's row and link.
-function mountLabel(props: ReturnType<typeof propsFor>) {
-  const link = new EventTarget();
+function mountLabel(props: ReturnType<typeof propsFor>, steamHandler = vi.fn()) {
+  const link = new LinkElement();
+  link.addEventListener('click', steamHandler);
+  link.addEventListener('vgp_onok', steamHandler);
   const host = { remove: vi.fn() };
   const region = { after: vi.fn(), ownerDocument: { createElement: () => host } };
   const boundary = view.link(props) as React.ReactElement;
@@ -104,16 +128,35 @@ describe('library translations view', () => {
     expect(closed).toContain('Patch · 3 ▾');
     expect(label.render()).toHaveLength(1);
 
-    const click = new Event('click');
-    const stopped = vi.spyOn(click, 'stopPropagation');
-    link.dispatchEvent(click);
-    expect(stopped).toHaveBeenCalled();
+    link.dispatchEvent(new Event('click'));
     expect(label.props.toggleList).toHaveBeenCalledOnce();
 
     label.props = { ...label.props, listOpen: true };
     const [text, portal] = label.render();
     expect(html(createElement('p', null, text as React.ReactNode))).toContain('▴');
     expect(html((portal as { children: object }).children)).toContain('Team 2');
+  });
+
+  // Steam turns Enter and the gamepad's A into vgp_onok and answers it on the link itself.
+  it.each(['click', 'vgp_onok'])('keeps %s from the handler of Steam', (type) => {
+    const steam = vi.fn();
+    const { label, link } = mountLabel(propsFor(1), steam);
+    const event = new Event(type, { cancelable: true });
+    link.dispatchEvent(event);
+    expect(label.props.toggleList).toHaveBeenCalledOnce();
+    expect(steam).not.toHaveBeenCalled();
+    expect(event.defaultPrevented).toBe(true);
+
+    label.componentWillUnmount();
+    link.dispatchEvent(new Event(type));
+    expect(label.props.toggleList).toHaveBeenCalledOnce();
+    expect(steam).toHaveBeenCalledOnce();
+  });
+
+  it('names a team that has no name', () => {
+    const props = propsFor(1);
+    props.entries[0].team = '';
+    expect(html(view.section(props))).toContain('>Unknown<');
   });
 
   it('shows the whole block at once in Big Picture, reachable by gamepad', () => {

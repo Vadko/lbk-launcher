@@ -24,7 +24,8 @@ export function createOpener({ ask, openBrowser }: OpenerDeps) {
     busy = true;
     try {
       if (!(await ask(entry.id))) {
-        openBrowser(openPageUrl(entry));
+        // The site has no /open page without a team.
+        openBrowser(entry.team ? openPageUrl(entry) : sitePageUrl(entry));
       }
     } finally {
       busy = false;

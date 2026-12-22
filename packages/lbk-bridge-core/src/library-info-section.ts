@@ -56,7 +56,7 @@ function appidOf(content: unknown): number | undefined {
 }
 
 export function extendInfoSection(
-  mounted: ComponentInstance,
+  mounted: readonly [ComponentInstance, ...ComponentInstance[]],
   blockFor: (appid: number) => object | undefined
 ): PropsPatch | undefined {
   return patchProps(mounted, (props) => {

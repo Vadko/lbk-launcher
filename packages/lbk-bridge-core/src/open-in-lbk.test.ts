@@ -33,6 +33,14 @@ describe('opening a translation', () => {
     expect(openBrowser).not.toHaveBeenCalled();
   });
 
+  it('opens the game page of the site when the team has no name', async () => {
+    const { openBrowser, open } = setup();
+    await open({ ...entry, team: '' });
+    expect(openBrowser).toHaveBeenCalledExactlyOnceWith(
+      'https://lbklauncher.com/games/the%20game'
+    );
+  });
+
   it('opens the site at once without a connection', async () => {
     const { openBrowser, open } = setup();
     await open(entry);

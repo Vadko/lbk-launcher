@@ -14,7 +14,8 @@ const BASE = {
   team: 'Team',
   status: 'completed',
   kind: 'regular',
-  translation_progress: 100,
+  translation_progress: 100 as number | null,
+  editing_progress: 100 as number | null,
   likes: 0,
   steam_app_id: 10 as number | null,
   ai: null as string | null,
@@ -36,7 +37,7 @@ beforeEach(() => {
   state.db = new DatabaseSync(':memory:');
   state.db.exec(
     `CREATE TABLE games (id TEXT, slug TEXT, team TEXT, status TEXT, kind TEXT,
-     translation_progress INTEGER, likes INTEGER, steam_app_id INTEGER,
+     translation_progress INTEGER, editing_progress INTEGER, likes INTEGER, steam_app_id INTEGER,
      ai TEXT, approved INTEGER, hide INTEGER)`
   );
 });
@@ -78,6 +79,14 @@ describe('readSteamLibraryRows', () => {
       'planned',
       'future',
     ]);
+  });
+
+  it('reads both kinds of progress, a missing one as zero', () => {
+    insert('early', { translation_progress: 40, editing_progress: null });
+    expect(readSteamLibraryRows(false)[0]).toMatchObject({
+      translation_progress: 40,
+      editing_progress: 0,
+    });
   });
 
   it('falls back to the id for an empty slug', () => {

@@ -6,6 +6,7 @@ export const LIBRARY_LABELS = [
   'more',
   'toggle',
   'toggleHint',
+  'unknownTeam',
 ] as const;
 
 export type LibraryLabels = Record<(typeof LIBRARY_LABELS)[number], string>;
@@ -13,8 +14,9 @@ export type LibraryLabels = Record<(typeof LIBRARY_LABELS)[number], string>;
 export interface TranslationEntry {
   id: string;
   slug: string;
+  // Empty for a team without a name.
   team: string;
-  // Status, percent, version and likes as one finished line.
+  // Status, progress, AI use and likes as one finished line.
   info: string;
 }
 

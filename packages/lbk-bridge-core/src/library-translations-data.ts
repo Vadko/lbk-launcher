@@ -8,7 +8,7 @@ const text = (max: number) => z.string().check(z.minLength(1), z.maxLength(max))
 const entrySchema = z.object({
   id: text(128),
   slug: text(512),
-  team: text(2048),
+  team: z.string().check(z.maxLength(2048)),
   info: text(512),
 });
 
@@ -21,6 +21,7 @@ const fileSchema = z.object({
     more: text(128),
     toggle: text(128),
     toggleHint: text(512),
+    unknownTeam: text(128),
   }),
   apps: z.record(z.string(), z.unknown()),
 });

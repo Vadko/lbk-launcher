@@ -15,11 +15,12 @@ export const isInstance = (node: unknown): node is ComponentInstance =>
 
 // mobx-react makes render read-only on each instance, so changes go in through props, which React assigns.
 export function patchProps(
-  mounted: ComponentInstance,
+  // Of one class; React gives a later one its props through the patched prototype by itself.
+  mounted: readonly [ComponentInstance, ...ComponentInstance[]],
   // Returns undefined to leave the props as Steam made them.
   extend: (props: unknown) => object | undefined
 ): PropsPatch | undefined {
-  const proto: object = Object.getPrototypeOf(mounted);
+  const proto: object = Object.getPrototypeOf(mounted[0]);
   if (Object.hasOwn(proto, 'props')) {
     return undefined;
   }
@@ -70,10 +71,14 @@ export function patchProps(
     },
   });
 
-  const { props } = mounted;
-  Reflect.deleteProperty(mounted, 'props');
-  mounted.props = props;
-  mounted.forceUpdate();
+  for (const instance of new Set(mounted)) {
+    if (Object.getPrototypeOf(instance) === proto) {
+      const { props } = instance;
+      Reflect.deleteProperty(instance, 'props');
+      instance.props = props;
+      instance.forceUpdate();
+    }
+  }
 
   return {
     refresh() {

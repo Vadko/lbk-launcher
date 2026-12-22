@@ -1,3 +1,4 @@
+import { averageProgress } from '@/shared/translation-progress';
 import type { Game } from '../../../shared/types';
 import { isTranslationInstallable } from '../../utils/gameStatus';
 import { StatusBadge } from '../Elements/StatusBadge';
@@ -7,9 +8,7 @@ interface TranslationSummaryProps {
 }
 
 export function TranslationSummary({ game }: TranslationSummaryProps) {
-  const averageProgress = Math.round(
-    (game.translation_progress + game.editing_progress) / 2
-  );
+  const progress = Math.round(averageProgress(game));
 
   return (
     <div className="p-3 bg-glass-hover rounded-xl mt-auto">
@@ -30,10 +29,10 @@ export function TranslationSummary({ game }: TranslationSummaryProps) {
             <div className="h-1 bg-white/10 rounded-full overflow-hidden grow">
               <div
                 className="h-full bg-linear-to-r/srgb from-color-accent to-color-main rounded-full transition-all duration-500"
-                style={{ width: `${averageProgress}%` }}
+                style={{ width: `${progress}%` }}
               />
             </div>
-            <span className="text-text-main font-bold">{`${averageProgress}%`}</span>
+            <span className="text-text-main font-bold">{`${progress}%`}</span>
           </div>
         )}
       </div>

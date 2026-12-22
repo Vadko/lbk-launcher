@@ -3,6 +3,8 @@ import type { SteamReact } from './steam-react';
 
 const VISIBLE_ENTRIES = 3;
 const NAME = 'lbk-translations';
+// Steam turns Enter and the gamepad's A into vgp_onok, without a click.
+const ACTIVATIONS = ['click', 'vgp_onok'];
 
 const CSS = `
 .${NAME}{margin:4px 20px 16px;padding:10px 14px;background:rgba(14,20,27,.45);border-left:3px solid #f7d13d;color:#dcdedf;font-size:13px}
@@ -64,15 +66,16 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       key
     );
 
-  const entryRow = (entry: TranslationEntry, { labels, open }: ViewProps): object =>
-    element(
+  const entryRow = (entry: TranslationEntry, { labels, open }: ViewProps): object => {
+    const team = entry.team || labels.unknownTeam;
+    return element(
       'div',
       {
         className: `${NAME}__row`,
         children: [
           element(
             'span',
-            { className: `${NAME}__team`, title: entry.team, children: entry.team },
+            { className: `${NAME}__team`, title: team, children: team },
             'team'
           ),
           element('span', { className: `${NAME}__info`, children: entry.info }, 'info'),
@@ -81,6 +84,7 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       },
       entry.id
     );
+  };
 
   const blockContent = (
     props: ViewProps,
@@ -131,18 +135,23 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       const host = region.ownerDocument.createElement('div');
       region.after(host);
       this.link = this.text.current?.closest('[role="link"]') ?? null;
-      this.link?.addEventListener('click', this.toggleList);
+      for (const type of ACTIVATIONS) {
+        this.link?.addEventListener(type, this.toggleList, { capture: true });
+      }
       this.setState({ host });
     }
 
     componentWillUnmount(): void {
-      this.link?.removeEventListener('click', this.toggleList);
+      for (const type of ACTIVATIONS) {
+        this.link?.removeEventListener(type, this.toggleList, { capture: true });
+      }
       this.state.host?.remove();
     }
 
-    // Stopped here, the click never reaches React's root, where Steam would open the link's page.
+    // Captured before Steam's own listeners on the link and in React's root, which open its page.
     private readonly toggleList = (event: Event): void => {
-      event.stopPropagation();
+      event.stopImmediatePropagation();
+      event.preventDefault();
       this.props.toggleList();
     };
 
