@@ -48,7 +48,7 @@ export function protonOfCompatTool<T extends ProtonBuild>(
 
 // The tool picked for this game in its Steam properties; Steam records one only after a manual choice.
 export async function steamChosenProton<T extends ProtonBuild>(
-  appId: string,
+  appId: number,
   protons: T[]
 ): Promise<T | undefined> {
   const steamPath = getSteamPath();
@@ -57,6 +57,6 @@ export async function steamChosenProton<T extends ProtonBuild>(
     (await fs.promises
       .readFile(path.join(steamPath, 'config', 'config.vdf'), 'utf-8')
       .catch(() => null));
-  const tool = config ? parseCompatToolName(config, Number(appId)) : null;
+  const tool = config ? parseCompatToolName(config, appId) : null;
   return tool ? protonOfCompatTool(tool, protons) : undefined;
 }

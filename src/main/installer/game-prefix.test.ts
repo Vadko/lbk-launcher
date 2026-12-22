@@ -9,7 +9,12 @@ const STEAM = path.join(ROOT, 'Steam');
 const CARD = path.join(ROOT, 'card');
 const EGL_PREFIX = path.join(ROOT, 'egl/compat/compatdata/artifact');
 
-vi.mock('@/main/game-detector/steam', () => ({ getSteamPath: () => STEAM }));
+const INSTALLED = new Map<number, string>();
+
+vi.mock('@/main/game-detector/steam', () => ({
+  getSteamPath: () => STEAM,
+  getInstalledSteamGames: () => ({ byAppId: INSTALLED, byFolder: new Map() }),
+}));
 vi.mock('@/main/game-detector/egl-v2', () => ({
   findEglPrefix: (file: string) =>
     file.startsWith(path.join(ROOT, 'Games/Epic')) ? EGL_PREFIX : null,
@@ -21,12 +26,9 @@ function write(file: string, content = ''): void {
 }
 
 function installSteamGame(library: string, appId: string, installdir: string): string {
-  write(
-    path.join(library, `steamapps/appmanifest_${appId}.acf`),
-    `"AppState"\n{\n\t"appid"\t\t"${appId}"\n\t"installdir"\t\t"${installdir}"\n\t"StateFlags"\t\t"4"\n\t"LastUpdated"\t\t"1734700000"\n}\n`
-  );
   const gameDir = path.join(library, 'steamapps/common', installdir);
   write(path.join(gameDir, 'setup.exe'));
+  INSTALLED.set(Number(appId), gameDir);
   return gameDir;
 }
 
@@ -94,12 +96,12 @@ describe('findGamePrefix', () => {
     ['an EGL game', path.join(ROOT, 'Games/Epic/Game/setup.exe'), EGL_PREFIX],
     ['a folder no store knows', path.join(ROOT, 'Games/Other/setup.exe'), null],
     [
-      'a Steam folder without a manifest',
+      'a Steam folder the library scan does not list',
       path.join(STEAM, 'steamapps/common/Unknown/setup.exe'),
       null,
     ],
   ])('%s', async (_case, file, expected) => {
-    expect(await findGamePrefix(file)).toBe(expected);
+    expect(findGamePrefix(file)).toBe(expected);
   });
 });
 
@@ -135,6 +137,6 @@ describe('gamePrefixEnv', () => {
     ],
     ['a game whose prefix does not exist yet', FRESH_GAME, {}],
   ])('%s', async (_case, gameDir, expected) => {
-    expect(await gamePrefixEnv(path.join(gameDir, 'install.sh'))).toEqual(expected);
+    expect(gamePrefixEnv(path.join(gameDir, 'install.sh'))).toEqual(expected);
   });
 });
