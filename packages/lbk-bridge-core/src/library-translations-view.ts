@@ -1,0 +1,177 @@
+import type { LibraryLabels, TranslationEntry } from './library-translations-file';
+import type { SteamReact } from './steam-react';
+
+const VISIBLE_ENTRIES = 3;
+const NAME = 'lbk-translations';
+
+const CSS = `
+.${NAME}{margin:4px 20px 16px;padding:10px 14px;background:rgba(14,20,27,.45);border-left:3px solid #f7d13d;color:#dcdedf;font-size:13px}
+.${NAME}__title{margin-bottom:4px;color:#8b929a;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+.${NAME}__row{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;padding:5px 0}
+.${NAME}__team{flex:1 1 160px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.${NAME}__info{color:#8b929a}
+.${NAME}__button{padding:5px 12px;border-radius:2px;background:#3d4450;cursor:pointer;white-space:nowrap}
+.${NAME}__button:hover,.${NAME}__button:focus{background:#67707b;color:#fff;outline:none}
+.${NAME}__more{display:inline-block;margin-top:6px}
+`;
+
+interface ViewProps {
+  appid: number;
+  entries: readonly TranslationEntry[];
+  labels: LibraryLabels;
+  open(entry: TranslationEntry): void;
+}
+
+interface LabelState {
+  host: HTMLElement | null;
+  expanded: boolean;
+}
+
+interface BubblingEvent {
+  stopPropagation?(): void;
+}
+
+// The block is a portal from the link's label, so React hands its events to the link as well.
+const stop = (event?: BubblingEvent): void => event?.stopPropagation?.();
+
+const linkText = ({ entries, labels }: ViewProps): string =>
+  entries.length > 1 ? `${labels.link} · ${entries.length}` : labels.link;
+
+export function createTranslationsView({ Component, Focusable, element }: SteamReact) {
+  const button = (
+    className: string,
+    text: string,
+    activate: () => void,
+    key: string
+  ): object =>
+    element(
+      Focusable,
+      {
+        role: 'button',
+        className,
+        onActivate: (event?: BubblingEvent) => {
+          stop(event);
+          activate();
+        },
+        children: text,
+      },
+      key
+    );
+
+  const entryRow = (entry: TranslationEntry, { labels, open }: ViewProps): object =>
+    element(
+      'div',
+      {
+        className: `${NAME}__row`,
+        children: [
+          element(
+            'span',
+            { className: `${NAME}__team`, title: entry.team, children: entry.team },
+            'team'
+          ),
+          element('span', { className: `${NAME}__info`, children: entry.info }, 'info'),
+          button(`${NAME}__button`, labels.open, () => open(entry), 'open'),
+        ],
+      },
+      entry.id
+    );
+
+  const block = (props: ViewProps, expanded: boolean, expand: () => void): object => {
+    const { entries, labels } = props;
+    const shown = expanded ? entries : entries.slice(0, VISIBLE_ENTRIES);
+    const hidden = entries.length - shown.length;
+    return element('div', {
+      className: NAME,
+      onClick: stop,
+      children: [
+        // Every Steam window has its own document, so the styles travel with the block.
+        element('style', { children: CSS }, 'style'),
+        element('div', { className: `${NAME}__title`, children: labels.title }, 'title'),
+        ...shown.map((entry) => entryRow(entry, props)),
+        hidden > 0 &&
+          button(
+            `${NAME}__button ${NAME}__more`,
+            `${labels.more} · ${hidden}`,
+            expand,
+            'more'
+          ),
+      ],
+    });
+  };
+
+  class Label extends Component<ViewProps, LabelState> {
+    state: LabelState = { host: null, expanded: false };
+    private readonly text: { current: HTMLElement | null } = { current: null };
+    private link: Element | null = null;
+
+    // In the menu Steam folds a narrow row into there is no region: the label stays plain text there.
+    componentDidMount(): void {
+      const region = this.text.current?.closest('[role="region"]');
+      if (!region) {
+        return;
+      }
+      const host = region.ownerDocument.createElement('div');
+      region.after(host);
+      this.link = this.text.current?.closest('[role="link"]') ?? null;
+      this.link?.addEventListener('click', this.scrollToBlock);
+      this.setState({ host });
+    }
+
+    componentWillUnmount(): void {
+      this.link?.removeEventListener('click', this.scrollToBlock);
+      this.state.host?.remove();
+    }
+
+    // Stopped here, the click never reaches React's root, where Steam would open the link's page.
+    private readonly scrollToBlock = (event: Event): void => {
+      event.stopPropagation();
+      this.state.host?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    };
+
+    render(): unknown {
+      const { host, expanded } = this.state;
+      const text = element(
+        'span',
+        { ref: this.text, children: linkText(this.props) },
+        'text'
+      );
+      if (!host) {
+        return text;
+      }
+      const expand = () => this.setState({ expanded: true });
+      return [
+        text,
+        {
+          $$typeof: Symbol.for('react.portal'),
+          key: 'block',
+          children: block(this.props, expanded, expand),
+          containerInfo: host,
+          implementation: null,
+        },
+      ];
+    }
+  }
+
+  // An error above this would take Steam's whole game page down.
+  class Boundary extends Component<ViewProps, { failed: boolean }> {
+    static getDerivedStateFromError(error: unknown): { failed: boolean } {
+      console.warn('[LBK] library translations view', error);
+      return { failed: true };
+    }
+
+    state = { failed: false };
+
+    render(): unknown {
+      return this.state.failed
+        ? linkText(this.props)
+        : element(Label, { ...this.props }, 'label');
+    }
+  }
+
+  return {
+    block,
+    // Keyed by app: Steam keys its links by label, and every element reads as the same text there.
+    link: (props: ViewProps): object =>
+      element(Boundary, { ...props }, `lbk-${props.appid}`),
+  };
+}
