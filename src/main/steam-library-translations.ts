@@ -11,6 +11,8 @@ import { readHideAiTranslations } from './utils/store-storage';
 import { getMainWindow, sendToReadyPage, showMainWindow } from './window';
 
 const SYNC_DELAY_MS = 2000;
+// Someone downloads a translation every few minutes, and each write is the whole file.
+const COUNTERS_INTERVAL_MS = 30 * 60_000;
 
 let writtenStamp: string | null = null;
 
@@ -44,6 +46,20 @@ async function syncTranslations(): Promise<void> {
 
 const syncSoon = F.debounce(() => void syncTranslations(), SYNC_DELAY_MS);
 
+let countersTimer: NodeJS.Timeout | undefined;
+let countersDueAt = 0;
+
+function syncCounters(): void {
+  countersTimer ??= setTimeout(
+    () => {
+      countersTimer = undefined;
+      countersDueAt = performance.now() + COUNTERS_INTERVAL_MS;
+      void syncTranslations();
+    },
+    Math.max(SYNC_DELAY_MS, countersDueAt - performance.now())
+  );
+}
+
 // Windows refuses focus without recent input. Lower levels go behind the taskbar, so below Big Picture.
 function raiseAboveSteam(): void {
   if (isWindows()) {
@@ -70,7 +86,7 @@ function openFromSteam(gameId: string, accept: () => void): void {
 // Call from app startup, inside the single-instance branch.
 export const startSteamLibraryTranslations = F.once((): void => {
   appEvents.on('catalog-changed', syncSoon);
-  appEvents.on('counters-changed', syncSoon);
+  appEvents.on('counters-changed', syncCounters);
   appEvents.on('hide-ai-changed', syncSoon);
   appEvents.on('language-changed', syncSoon);
   appEvents.on('plugin-connection', (connected) => {

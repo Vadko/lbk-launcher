@@ -90,6 +90,35 @@ describe('Steam library translations', () => {
     expect(env.invoke).not.toHaveBeenCalled();
   });
 
+  it('writes counters at once, then every half an hour, and the catalog without waiting', async () => {
+    const halfHour = 30 * 60_000;
+    const count = async (event: 'counters-changed' | 'catalog-changed') => {
+      env.rows = [row(++likes)];
+      if (event === 'counters-changed') {
+        appEvents.emit(event, []);
+      } else {
+        appEvents.emit(event);
+      }
+      await settle();
+    };
+    await vi.advanceTimersByTimeAsync(halfHour);
+    await count('counters-changed');
+    expect(env.write).toHaveBeenCalledTimes(1);
+
+    await count('counters-changed');
+    await count('counters-changed');
+    expect(env.write).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(halfHour);
+    expect(env.write).toHaveBeenCalledTimes(2);
+
+    await count('counters-changed');
+    expect(env.write).toHaveBeenCalledTimes(2);
+    await count('catalog-changed');
+    expect(env.write).toHaveBeenCalledTimes(3);
+    await vi.advanceTimersByTimeAsync(halfHour);
+    expect(env.write).toHaveBeenCalledTimes(3);
+  });
+
   it('writes once for a burst of events, also without a plugin', async () => {
     env.connected = false;
     env.rows = [row(++likes)];
