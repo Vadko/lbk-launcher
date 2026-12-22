@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SteamLibraryRow } from './db/steam-library-rows';
+
+const env = vi.hoisted(() => ({
+  rows: [] as unknown[],
+  hideAi: false,
+  connected: true,
+  write: vi.fn(),
+  invoke: vi.fn(() => Promise.resolve({ apps: 1 })),
+  show: vi.fn(),
+  send: vi.fn(),
+  readRows: vi.fn(),
+}));
+
+vi.mock('./db/steam-library-rows', () => ({
+  readSteamLibraryRows: (hideAi: boolean) => {
+    env.readRows(hideAi);
+    return env.rows;
+  },
+  isPublicGame: (id: string) => id === 'known',
+}));
+vi.mock('./steam-bridge-server/bridge-server', () => ({
+  isPluginConnected: () => env.connected,
+  invokeViaPlugin: env.invoke,
+}));
+vi.mock('./utils/plugin-data', () => ({ writeBridgePluginData: env.write }));
+vi.mock('./utils/store-storage', () => ({ readHideAiTranslations: () => env.hideAi }));
+vi.mock('./window', () => ({ showMainWindow: env.show, sendToReadyPage: env.send }));
+
+vi.useFakeTimers();
+const { appEvents } = await import('./app-events');
+const { PluginBridgeError } = await import('./steam-bridge-server/protocol');
+const { startSteamLibraryTranslations } = await import('./steam-library-translations');
+
+const row = (likes: number): SteamLibraryRow => ({
+  appId: 10,
+  id: 'known',
+  slug: 'game',
+  team: 'Team',
+  status: 'completed',
+  kind: 'regular',
+  progress: 100,
+  version: null,
+  likes,
+});
+const settle = () => vi.advanceTimersByTimeAsync(5000);
+
+let likes = 0;
+beforeEach(async () => {
+  env.rows = [row(++likes)];
+  env.connected = true;
+  startSteamLibraryTranslations();
+  appEvents.emit('catalog-changed');
+  await settle();
+  vi.clearAllMocks();
+});
+
+describe('Steam library translations', () => {
+  it.each(['catalog-changed', 'hide-ai-changed', 'language-changed'] as const)(
+    'writes the file and reloads the plugin on %s',
+    async (event) => {
+      env.rows = [row(++likes)];
+      appEvents.emit(event);
+      await settle();
+      expect(env.write).toHaveBeenCalledExactlyOnceWith(
+        'translations.json',
+        expect.objectContaining({ v: 1 })
+      );
+      expect(env.invoke).toHaveBeenCalledWith('translationsReload', {});
+    }
+  );
+
+  it('writes nothing when nothing changed', async () => {
+    appEvents.emit('counters-changed', []);
+    await settle();
+    expect(env.readRows).toHaveBeenCalled();
+    expect(env.write).not.toHaveBeenCalled();
+    expect(env.invoke).not.toHaveBeenCalled();
+  });
+
+  it('writes once for a burst of events, also without a plugin', async () => {
+    env.connected = false;
+    env.rows = [row(++likes)];
+    appEvents.emit('catalog-changed');
+    appEvents.emit('counters-changed', []);
+    await settle();
+    expect(env.write).toHaveBeenCalledOnce();
+    expect(env.invoke).not.toHaveBeenCalled();
+  });
+
+  it('reloads a plugin that connects', async () => {
+    appEvents.emit('plugin-connection', true);
+    await settle();
+    expect(env.invoke).toHaveBeenCalledOnce();
+  });
+
+  it.each<[string, Error, number]>([
+    ['stays quiet about an older plugin', new PluginBridgeError('outdated'), 0],
+    ['reports any other failure', new Error('broken'), 1],
+  ])('%s', async (_case, error, warnings) => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    env.invoke.mockRejectedValueOnce(error);
+    appEvents.emit('plugin-connection', true);
+    await settle();
+    expect(warn).toHaveBeenCalledTimes(warnings);
+  });
+
+  it('opens a known game and accepts the request', () => {
+    const accept = vi.fn();
+    appEvents.emit('steam-open-request', 'known', accept);
+    expect(env.show).toHaveBeenCalled();
+    expect(env.send).toHaveBeenCalledWith('navigate-to-game', { gameId: 'known' });
+    expect(accept).toHaveBeenCalled();
+  });
+
+  it('ignores an unknown game', () => {
+    const accept = vi.fn();
+    appEvents.emit('steam-open-request', 'other', accept);
+    expect(env.show).not.toHaveBeenCalled();
+    expect(accept).not.toHaveBeenCalled();
+  });
+});

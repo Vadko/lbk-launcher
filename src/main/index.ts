@@ -158,6 +158,7 @@ import {
   deleteStaleBridgeData,
   shutdownSteamBridgeServer,
 } from './steam-bridge-server/bridge-server';
+import { startSteamLibraryTranslations } from './steam-library-translations';
 import { startPendingSteamActions } from './steam-pending-actions';
 import { startSteamWatcher, stopSteamWatcher } from './steam-watcher';
 import {
@@ -429,6 +430,7 @@ if (!gotTheLock) {
         console.error('[Main] CEF bootstrap failed:', err);
       });
       startAchievements();
+      startSteamLibraryTranslations();
       startMillenniumInstall();
       if (isLinux()) {
         watchDeckyPlugins();
