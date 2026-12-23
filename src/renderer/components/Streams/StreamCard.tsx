@@ -1,9 +1,10 @@
-import { BadgeCheckIcon, UsersIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
 import { twitchThumbnail } from '../../utils/twitchThumbnail';
+import { StreamBadges } from './StreamBadges';
+import { VerifiedMark } from './VerifiedMark';
 
 const SHOWN_TAGS = 4;
 
@@ -31,13 +32,7 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
           decoding="async"
           className="h-full w-full object-cover transition-transform group-hover:scale-105"
         />
-        <span className="absolute left-2 top-2 rounded bg-red-500 px-2 py-0.5 text-xs font-bold uppercase text-white">
-          {t('twitchStreams.live')}
-        </span>
-        <span className="absolute bottom-2 left-2 flex items-center gap-1 rounded bg-black/70 px-2 py-0.5 text-xs text-white">
-          <UsersIcon size={12} />
-          {t('twitchStreams.viewers', { count: stream.viewerCount })}
-        </span>
+        <StreamBadges viewerCount={stream.viewerCount} />
       </button>
       <div className="grid gap-1 p-3">
         <p className="line-clamp-2 font-semibold text-text-main" title={stream.title}>
@@ -45,13 +40,7 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
         </p>
         <p className="flex items-center gap-1 text-sm text-text-muted">
           {stream.userName}
-          {stream.verified && (
-            <BadgeCheckIcon
-              size={14}
-              className="text-color-accent"
-              aria-label={t('twitchStreams.verified')}
-            />
-          )}
+          {stream.verified && <VerifiedMark size={14} />}
         </p>
         <button
           type="button"

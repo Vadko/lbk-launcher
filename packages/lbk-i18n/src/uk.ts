@@ -1641,6 +1641,11 @@ export const uk = {
       title: 'Звуки сповіщень',
       description: 'Відтворювати звуки під час отримання сповіщень про оновлення',
     },
+    twitchStreamPopup: {
+      title: 'Картка трансляції Twitch',
+      description:
+        'Показувати на сторінці гри картку трансляції, коли цю гру зараз стрімлять українською',
+    },
     uiSounds: {
       title: 'Звуки інтерфейсу',
       description:
@@ -1811,6 +1816,12 @@ export const uk = {
     retry: 'Спробувати ще раз',
     watch: 'Дивитись на Twitch',
     openGame: 'Відкрити сторінку гри',
+    close: 'Закрити',
+    popupLabel: 'Трансляція гри',
+    moreStreams_one: 'Ще {{count}} трансляція',
+    moreStreams_few: 'Ще {{count}} трансляції',
+    moreStreams_many: 'Ще {{count}} трансляцій',
+    moreStreams_other: 'Ще {{count}} трансляції',
   },
   snowman: {
     open: 'Мій сніговик',

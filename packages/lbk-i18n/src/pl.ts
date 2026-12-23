@@ -1307,6 +1307,11 @@ export const pl = {
       title: 'Dźwięki powiadomień',
       description: 'Odtwarzaj dźwięki powiadomień o aktualizacjach',
     },
+    twitchStreamPopup: {
+      title: 'Karta transmisji Twitch',
+      description:
+        'Pokazuj na stronie gry kartę transmisji, gdy ktoś transmituje tę grę po ukraińsku',
+    },
     uiSounds: {
       title: 'Dźwięki interfejsu',
       description:
@@ -1476,6 +1481,12 @@ export const pl = {
     retry: 'Spróbuj ponownie',
     watch: 'Oglądaj na Twitchu',
     openGame: 'Otwórz stronę gry',
+    close: 'Zamknij',
+    popupLabel: 'Transmisja gry',
+    moreStreams_one: 'Jeszcze {{count}} transmisja',
+    moreStreams_few: 'Jeszcze {{count}} transmisje',
+    moreStreams_many: 'Jeszcze {{count}} transmisji',
+    moreStreams_other: 'Jeszcze {{count}} transmisje',
   },
   snowman: {
     open: 'Mój bałwan',

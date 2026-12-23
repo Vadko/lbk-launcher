@@ -1596,6 +1596,11 @@ export const be = {
       title: 'Гукі апавяшчэнняў',
       description: 'Прайграваць гукі пры атрыманні апавяшчэнняў пра абнаўленні',
     },
+    twitchStreamPopup: {
+      title: 'Картка трансляцыі Twitch',
+      description:
+        'Паказваць на старонцы гульні картку трансляцыі, калі гэтую гульню зараз стрымяць па-ўкраінску',
+    },
     uiSounds: {
       title: 'Гукі інтэрфейсу',
       description:
@@ -1763,6 +1768,12 @@ export const be = {
     retry: 'Паспрабаваць зноў',
     watch: 'Глядзець на Twitch',
     openGame: 'Адкрыць старонку гульні',
+    close: 'Закрыць',
+    popupLabel: 'Трансляцыя гульні',
+    moreStreams_one: 'Яшчэ {{count}} трансляцыя',
+    moreStreams_few: 'Яшчэ {{count}} трансляцыі',
+    moreStreams_many: 'Яшчэ {{count}} трансляцый',
+    moreStreams_other: 'Яшчэ {{count}} трансляцыі',
   },
   snowman: {
     open: 'Мой снегавік',

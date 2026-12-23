@@ -35,6 +35,7 @@ import { AuthorSubscriptionModal } from '../components/Modal/AuthorSubscriptionM
 import { FeedbackModal } from '../components/Modal/FeedbackModal';
 import { InstallOptionsDialog } from '../components/Modal/InstallOptionsDialog';
 import { Placement } from '../components/Placements/Placement';
+import { TwitchStreamPopup } from '../components/Streams/TwitchStreamPopup';
 
 import { AppActionIcon } from '../components/ui/AppActionIcon';
 import { Button } from '../components/ui/Button';
@@ -966,6 +967,7 @@ export function GamePage() {
             )}
           </div>
         </LayoutGroup>
+        <TwitchStreamPopup gameId={selectedGame.id} />
       </div>
     </>
   );

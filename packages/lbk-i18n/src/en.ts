@@ -1293,6 +1293,11 @@ export const en = {
       title: 'Notification sounds',
       description: 'Play sounds for update notifications',
     },
+    twitchStreamPopup: {
+      title: 'Twitch stream card',
+      description:
+        'Show a stream card on a game page while someone streams that game in Ukrainian',
+    },
     uiSounds: {
       title: 'Interface sounds',
       description:
@@ -1460,6 +1465,12 @@ export const en = {
     retry: 'Try again',
     watch: 'Watch on Twitch',
     openGame: 'Open the game page',
+    close: 'Close',
+    popupLabel: 'Game stream',
+    moreStreams_one: '{{count}} more stream',
+    moreStreams_few: '{{count}} more streams',
+    moreStreams_many: '{{count}} more streams',
+    moreStreams_other: '{{count}} more streams',
   },
   snowman: {
     open: 'My snowman',

@@ -1,0 +1,103 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { ExternalLinkIcon, XIcon } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { t } from '@/shared/i18n/i18n';
+import { useTwitchStreams } from '../../queries/useTwitchStreams';
+import { useGamepadModeStore } from '../../store/useGamepadModeStore';
+import { useSettingsStore } from '../../store/useSettingsStore';
+import { useTwitchPopupStore } from '../../store/useTwitchPopupStore';
+import { openTwitchChannel } from '../../utils/openTwitchChannel';
+import { sortStreams } from '../../utils/twitchStreamList';
+import { twitchThumbnail } from '../../utils/twitchThumbnail';
+import { StreamBadges } from './StreamBadges';
+import { VerifiedMark } from './VerifiedMark';
+
+interface TwitchStreamPopupProps {
+  gameId: string;
+}
+
+export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
+  const navigate = useNavigate();
+  const enabled = useSettingsStore((state) => state.twitchStreamPopupEnabled);
+  const closed = useTwitchPopupStore((state) => state.closedGameIds.includes(gameId));
+  const close = useTwitchPopupStore((state) => state.close);
+  const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
+  const wanted = enabled && !closed;
+  const { data, isError, isPaused } = useTwitchStreams(gameId, wanted);
+
+  // Ended streams must not outlive a refresh that failed or is waiting for the network
+  const streams =
+    wanted && !isError && !isPaused && data ? sortStreams(data.streams) : [];
+  const best = streams.at(0);
+  const more = streams.length - 1;
+
+  return (
+    <AnimatePresence>
+      {best && (
+        <motion.aside
+          key={best.streamId}
+          aria-label={t('twitchStreams.popupLabel')}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          className={`fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
+            isGamepadMode ? 'bottom-24' : 'bottom-6'
+          }`}
+        >
+          <div className="relative aspect-video bg-bg-dark">
+            <img
+              src={twitchThumbnail(best.thumbnailUrl, data?.fetchedAt ?? null)}
+              alt=""
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+            <StreamBadges viewerCount={best.viewerCount} />
+            <button
+              type="button"
+              data-gamepad-action
+              onClick={() => close(gameId)}
+              title={t('twitchStreams.close')}
+              aria-label={t('twitchStreams.close')}
+              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90"
+            >
+              <XIcon size={16} />
+            </button>
+          </div>
+          <div className="grid gap-2 p-3">
+            <p
+              className="line-clamp-2 text-sm font-semibold text-text-main"
+              title={best.title}
+            >
+              {best.title}
+            </p>
+            <p className="flex items-center gap-1 text-xs text-text-muted">
+              {best.userName}
+              {best.verified && <VerifiedMark size={12} />}
+            </p>
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                data-gamepad-action
+                onClick={() => openTwitchChannel(best.userLogin)}
+                className="flex items-center gap-1 rounded-lg bg-color-accent/20 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-color-accent/30"
+              >
+                <ExternalLinkIcon size={14} />
+                {t('twitchStreams.watch')}
+              </button>
+              {more > 0 && (
+                <button
+                  type="button"
+                  data-gamepad-action
+                  onClick={() => navigate(`/streams?game=${encodeURIComponent(gameId)}`)}
+                  className="text-xs text-color-accent hover:underline"
+                >
+                  {t('twitchStreams.moreStreams', { count: more })}
+                </button>
+              )}
+            </div>
+          </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  );
+}

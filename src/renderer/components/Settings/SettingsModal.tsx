@@ -124,6 +124,12 @@ export function SettingsModal() {
   const toggleNotificationSounds = useSettingsStore(
     (state) => state.toggleNotificationSounds
   );
+  const twitchStreamPopupEnabled = useSettingsStore(
+    (state) => state.twitchStreamPopupEnabled
+  );
+  const toggleTwitchStreamPopup = useSettingsStore(
+    (state) => state.toggleTwitchStreamPopup
+  );
   const uiSoundsEnabled = useSettingsStore((state) => state.uiSoundsEnabled);
   const toggleUiSounds = useSettingsStore((state) => state.toggleUiSounds);
   const festiveEnabled = useSettingsStore((state) => state.festiveEnabled);
@@ -612,6 +618,13 @@ export function SettingsModal() {
             description={t('settings.notificationSounds.description')}
             enabled={notificationSoundsEnabled}
             onChange={toggleNotificationSounds}
+          />
+          <SettingItem
+            id="twitch-stream-popup"
+            title={t('settings.twitchStreamPopup.title')}
+            description={t('settings.twitchStreamPopup.description')}
+            enabled={twitchStreamPopupEnabled}
+            onChange={toggleTwitchStreamPopup}
           />
 
           <SettingItem
