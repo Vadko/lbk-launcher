@@ -36,7 +36,7 @@ export function SidebarHeader({ isCompact = false }: SidebarHeaderProps) {
         onClick={() => navigate('/')}
       />
       {!isCompact && (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center">
           {festive && <SnowmanButton />}
           <button
             onClick={() => navigate('/site/guides&tools')}

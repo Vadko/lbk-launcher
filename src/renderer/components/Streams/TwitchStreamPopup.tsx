@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLinkIcon, XIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
+import { useUpdateNoticeShown } from '../../hooks/useUpdateNoticeShown';
 import { useTwitchStreams } from '../../queries/useTwitchStreams';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
@@ -22,12 +23,13 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
   const closed = useTwitchPopupStore((state) => state.closedGameIds.includes(gameId));
   const close = useTwitchPopupStore((state) => state.close);
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
-  const wanted = enabled && !closed;
-  const { data, isError, isPaused } = useTwitchStreams(gameId, wanted);
+  // The update toast takes the same corner and would cover the card
+  const updateNoticeShown = useUpdateNoticeShown();
+  const wanted = enabled && !closed && !updateNoticeShown;
+  const { data, isError } = useTwitchStreams(gameId, wanted);
 
-  // Ended streams must not outlive a refresh that failed or is waiting for the network
-  const streams =
-    wanted && !isError && !isPaused && data ? sortStreams(data.streams) : [];
+  // Ended streams must not outlive a failed refresh
+  const streams = wanted && !isError && data ? sortStreams(data.streams) : [];
   const best = streams.at(0);
   const more = streams.length - 1;
 
@@ -79,6 +81,7 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
                 type="button"
                 data-gamepad-action
                 onClick={() => openTwitchChannel(best.userLogin)}
+                aria-label={t('twitchStreams.watchChannel', { name: best.userName })}
                 className="flex items-center gap-1 rounded-lg bg-color-accent/20 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-color-accent/30"
               >
                 <ExternalLinkIcon size={14} />

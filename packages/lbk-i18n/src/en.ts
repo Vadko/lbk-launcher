@@ -1464,6 +1464,7 @@ export const en = {
     failed: 'Could not load streams',
     retry: 'Try again',
     watch: 'Watch on Twitch',
+    watchChannel: 'Watch on Twitch: {{name}}',
     openGame: 'Open the game page',
     close: 'Close',
     popupLabel: 'Game stream',

@@ -1767,6 +1767,7 @@ export const be = {
     failed: 'Не ўдалося загрузіць трансляцыі',
     retry: 'Паспрабаваць зноў',
     watch: 'Глядзець на Twitch',
+    watchChannel: 'Глядзець на Twitch: {{name}}',
     openGame: 'Адкрыць старонку гульні',
     close: 'Закрыць',
     popupLabel: 'Трансляцыя гульні',

@@ -23,6 +23,7 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
         data-gamepad-card
         onClick={() => openTwitchChannel(stream.userLogin)}
         title={t('twitchStreams.watch')}
+        aria-label={t('twitchStreams.watchChannel', { name: stream.userName })}
         className="group relative block aspect-video w-full overflow-hidden rounded-t-[15px] bg-bg-dark"
       >
         <img

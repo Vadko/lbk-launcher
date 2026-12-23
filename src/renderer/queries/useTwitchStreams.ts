@@ -19,5 +19,9 @@ export function useTwitchStreams(gameId: string | null, enabled = true) {
     enabled,
     staleTime: REFRESH_MS,
     refetchInterval: REFRESH_MS,
+    // Coming back from a game, a stale list may name streams that have ended
+    refetchOnWindowFocus: true,
+    // Main answers a lost connection with null, which a paused query would never ask for
+    networkMode: 'always',
   });
 }

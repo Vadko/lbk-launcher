@@ -1815,6 +1815,7 @@ export const uk = {
     failed: 'Не вдалося завантажити трансляції',
     retry: 'Спробувати ще раз',
     watch: 'Дивитись на Twitch',
+    watchChannel: 'Дивитись на Twitch: {{name}}',
     openGame: 'Відкрити сторінку гри',
     close: 'Закрити',
     popupLabel: 'Трансляція гри',

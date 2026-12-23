@@ -1,21 +1,18 @@
 import { Download } from 'lucide';
 import { t } from '@/shared/i18n/i18n';
+import { useUpdateNoticeShown } from '../../hooks/useUpdateNoticeShown';
 import { useAppUpdateStore } from '../../store/useAppUpdateStore';
 import { useChangelogStore } from '../../store/useChangelogStore';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
-import { useSettingsStore } from '../../store/useSettingsStore';
 import { useSubscriptionsStore } from '../../store/useSubscriptionsStore';
 import { Modal } from '../Modal/Modal';
 import { AppActionIcon } from '../ui/AppActionIcon';
 import { AppNumberFlow } from '../ui/AppNumberFlow';
 
 export function UpdateNotification() {
-  const appUpdateNotificationsEnabled = useSettingsStore(
-    (s) => s.appUpdateNotificationsEnabled
-  );
+  const isShown = useUpdateNoticeShown();
   const isGamepadMode = useGamepadModeStore((s) => s.isGamepadMode);
   const changelogEntries = useChangelogStore((s) => s.entries);
-  const updateAvailable = useAppUpdateStore((s) => s.isAvailable);
   const updateDownloaded = useAppUpdateStore((s) => s.isDownloaded);
   const downloading = useAppUpdateStore((s) => s.isDownloading);
   const progress = useAppUpdateStore((s) => s.progress);
@@ -41,7 +38,7 @@ export function UpdateNotification() {
     dismiss();
   };
 
-  if (!appUpdateNotificationsEnabled || (!updateAvailable && !updateDownloaded)) {
+  if (!isShown) {
     return null;
   }
 

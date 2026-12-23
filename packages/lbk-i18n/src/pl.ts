@@ -1480,6 +1480,7 @@ export const pl = {
     failed: 'Nie udało się wczytać transmisji',
     retry: 'Spróbuj ponownie',
     watch: 'Oglądaj na Twitchu',
+    watchChannel: 'Oglądaj na Twitchu: {{name}}',
     openGame: 'Otwórz stronę gry',
     close: 'Zamknij',
     popupLabel: 'Transmisja gry',

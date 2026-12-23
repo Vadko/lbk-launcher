@@ -18,11 +18,14 @@ import {
 } from '../utils/twitchStreamList';
 
 export function StreamsPage() {
-  const [searchParams] = useSearchParams();
+  // The picked game lives in the URL, so a link applies to the page already open
+  const [searchParams, setSearchParams] = useSearchParams();
   const setSelectedGame = useStore((state) => state.setSelectedGame);
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
-  const { data, isPending, isError, refetch } = useTwitchStreams(null);
-  const [gameId, setGameId] = useState<string | null>(searchParams.get('game'));
+  const { data, isPending, isError, isFetching, refetch } = useTwitchStreams(null);
+  const gameId = searchParams.get('game');
+  const setGameId = (next: string | null) =>
+    setSearchParams(next ? { game: next } : {}, { replace: true });
   const [tags, setTags] = useState<string[]>([]);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
 
@@ -32,6 +35,7 @@ export function StreamsPage() {
 
   // Ended streams must not outlive a failed refresh, so the last answer is dropped with it
   const streams = isError ? [] : (data?.streams ?? []);
+  const isLoading = isPending || (isError && isFetching);
   const shownGameId = representativeGameId(streams, gameId);
   const shown = sortStreams(
     filterStreams(streams, { gameId: shownGameId, tags, verifiedOnly })
@@ -63,13 +67,13 @@ export function StreamsPage() {
           />
         )}
 
-        {isPending && (
+        {isLoading && (
           <div className="flex justify-center py-12">
             <Loader size="lg" />
           </div>
         )}
 
-        {isError && (
+        {isError && !isFetching && (
           <div className="glass-card-no-motion grid justify-items-center gap-4 p-8! text-center">
             <p className="text-text-main">{t('twitchStreams.failed')}</p>
             <Button data-gamepad-action onClick={() => refetch()}>
