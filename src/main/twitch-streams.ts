@@ -35,7 +35,8 @@ export function isSnapshotStale(fetchedAt: string | null, now: number): boolean 
 
 // null when no HTTP answer came: a lost connection is not an error to report
 export async function fetchTwitchStreams(
-  gameId: string | null
+  gameId: string | null,
+  skipAiTranslations: boolean
 ): Promise<TwitchStreams | null> {
   const { data, error, status } = await getSupabaseClient().rpc(
     'get_twitch_streams',
@@ -60,7 +61,7 @@ export async function fetchTwitchStreams(
   const streams = snapshot.streams.flatMap((stream): TwitchStream[] => {
     const own = new Set(stream.gameIds);
     const visible = games.filter((game) => own.has(game.id));
-    const first = visible.at(0);
+    const first = visible.find((game) => !skipAiTranslations || game.ai === null);
     if (!first) {
       return [];
     }

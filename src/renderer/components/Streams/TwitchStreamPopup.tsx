@@ -59,7 +59,7 @@ export function TwitchStreamPopup({
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
-          className={`fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
+          className={`floating-surface fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
             isGamepadMode ? 'bottom-24' : 'bottom-6'
           }`}
         >

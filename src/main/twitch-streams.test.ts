@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
     id: string;
     name: string;
     is_adult: boolean;
+    ai: string | null;
   }[],
   requestedIds: [] as string[][],
 }));
@@ -55,8 +56,8 @@ beforeEach(() => {
   state.requestedIds = [];
   // The repository answers in catalog order, best translation first: g2 before g1
   state.games = [
-    { id: 'g2', name: 'Portal 2', is_adult: false },
-    { id: 'g1', name: 'Portal 2', is_adult: false },
+    { id: 'g2', name: 'Portal 2', is_adult: false, ai: null },
+    { id: 'g1', name: 'Portal 2', is_adult: false, ai: null },
   ];
 });
 
@@ -85,7 +86,7 @@ describe('fetchTwitchStreams', () => {
       },
       error: null,
     });
-    const result = await fetchTwitchStreams(null);
+    const result = await fetchTwitchStreams(null, false);
 
     expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', {});
     expect(state.requestedIds).toEqual([['g1', 'hidden-here', 'g2']]);
@@ -112,9 +113,27 @@ describe('fetchTwitchStreams', () => {
       error: null,
     });
 
-    const result = await fetchTwitchStreams(null);
+    const result = await fetchTwitchStreams(null, false);
 
     expect(result?.streams[0].game.isAdult).toBe(expected);
+  });
+
+  it.each([
+    ['names the game by its human translation', ['g2'], 'g1'],
+    ['drops a game with only AI translations', ['g1', 'g2'], undefined],
+  ])('when AI translations are skipped, %s', async (_, aiIds, expected) => {
+    state.games = state.games.map((game) => ({
+      ...game,
+      ai: aiIds.includes(game.id) ? 'full' : null,
+    }));
+    state.rpc.mockResolvedValueOnce({
+      data: { fetchedAt: fresh, streams: [serverStream('a', ['g1', 'g2'])] },
+      error: null,
+    });
+
+    const result = await fetchTwitchStreams(null, true);
+
+    expect(result?.streams.at(0)?.game.id).toBe(expected);
   });
 
   it('reads a stale snapshot as nobody streaming', async () => {
@@ -126,7 +145,7 @@ describe('fetchTwitchStreams', () => {
       },
       error: null,
     });
-    expect(await fetchTwitchStreams(null)).toEqual({
+    expect(await fetchTwitchStreams(null, false)).toEqual({
       fetchedAt: '2026-12-20T10:00:00Z',
       streams: [],
     });
@@ -138,7 +157,7 @@ describe('fetchTwitchStreams', () => {
       data: { fetchedAt: fresh, ok: true, streams: [] },
       error: null,
     });
-    await fetchTwitchStreams('g1');
+    await fetchTwitchStreams('g1', false);
 
     expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', { p_game_id: 'g1' });
   });
@@ -152,7 +171,7 @@ describe('fetchTwitchStreams', () => {
       status: 0,
     });
 
-    expect(await fetchTwitchStreams(null)).toBeNull();
+    expect(await fetchTwitchStreams(null, false)).toBeNull();
     expect(warn).toHaveBeenCalledWith(
       '[Twitch] get_twitch_streams got no answer:',
       'TypeError: fetch failed'
@@ -165,6 +184,6 @@ describe('fetchTwitchStreams', () => {
     ['a malformed answer', { data: { fetchedAt: fresh, streams: 'nope' }, error: null }],
   ])('rejects on %s', async (_, answer) => {
     state.rpc.mockResolvedValueOnce(answer);
-    await expect(fetchTwitchStreams(null)).rejects.toBeDefined();
+    await expect(fetchTwitchStreams(null, false)).rejects.toBeDefined();
   });
 });

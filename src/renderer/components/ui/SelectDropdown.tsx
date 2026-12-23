@@ -119,7 +119,7 @@ export function SelectDropdown({
             transition={{ duration: 0.15 }}
             className={`absolute left-0 right-0 ${
               dropdownPosition === 'below' ? 'top-full mt-1' : 'bottom-full mb-1'
-            } bg-bg-dark border border-border rounded-lg shadow-xl z-60 overflow-hidden`}
+            } floating-surface bg-bg-dark border border-border rounded-lg shadow-xl z-60 overflow-hidden`}
             data-gamepad-dropdown
           >
             <div

@@ -8,6 +8,7 @@ import {
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useStore } from '../store/useStore';
 import { autoPickTargets } from '../utils/autoPickTargets';
+import { bottomAboveCards } from '../utils/bottomAboveCards';
 import { clearGamepadSelected } from '../utils/clearGamepadSelected';
 import {
   playBackSound,
@@ -188,7 +189,10 @@ const revealInContainer = (el: HTMLElement, container: HTMLElement) => {
   const r = el.getBoundingClientRect();
   const c = container.getBoundingClientRect();
   const top = c.top + coveredBy(getStickyBars(container), el) + REVEAL_MARGIN_TOP;
-  const bottom = c.bottom - REVEAL_MARGIN_BOTTOM;
+  const cards = Array.from(document.querySelectorAll('[data-gamepad-overlay]'))
+    .filter((card) => !card.contains(el))
+    .map((card) => card.getBoundingClientRect());
+  const bottom = bottomAboveCards(r, cards, c.bottom - REVEAL_MARGIN_BOTTOM);
   let delta = 0;
   if (r.top < top || r.height > bottom - top) {
     delta = r.top - top;

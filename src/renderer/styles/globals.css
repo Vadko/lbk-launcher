@@ -360,7 +360,7 @@ body.liquid-glass-enabled .notification-toast {
   -webkit-backdrop-filter: none !important;
 }
 
-body.liquid-glass-enabled .filter-dropdown {
+body.liquid-glass-enabled :is(.filter-dropdown, .floating-surface) {
   background: rgba(10, 15, 25, 0.95) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

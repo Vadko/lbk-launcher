@@ -28,5 +28,8 @@ export interface TwitchStreams {
 
 export interface TwitchStreamsAPI {
   // null reads the streams of every game
-  fetchTwitchStreams: (gameId: string | null) => Promise<TwitchStreams | null>;
+  fetchTwitchStreams: (
+    gameId: string | null,
+    skipAiTranslations: boolean
+  ) => Promise<TwitchStreams | null>;
 }
