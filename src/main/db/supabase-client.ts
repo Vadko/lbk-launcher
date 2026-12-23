@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '../../lib/database.types';
+import { noteServerDate } from '../utils/server-clock';
 import { getSupabaseCredentials } from './supabase-credentials';
 
 /**
@@ -21,6 +22,14 @@ const REQUEST_TIMEOUT_MS = 30_000;
 
 let supabaseClient: SupabaseClient<Database> | null = null;
 
+async function fetchNotingServerDate(
+  ...args: Parameters<typeof fetch>
+): Promise<Response> {
+  const response = await fetch(...args);
+  noteServerDate(response.headers.get('date'));
+  return response;
+}
+
 /** Lazy client initialization (REST-only, no auth sessions) */
 export function getSupabaseClient(): SupabaseClient<Database> {
   if (!supabaseClient) {
@@ -28,6 +37,7 @@ export function getSupabaseClient(): SupabaseClient<Database> {
     supabaseClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: { persistSession: false, autoRefreshToken: false },
       db: { timeout: REQUEST_TIMEOUT_MS },
+      global: { fetch: fetchNotingServerDate },
     });
   }
   return supabaseClient;

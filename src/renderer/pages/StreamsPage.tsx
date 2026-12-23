@@ -7,6 +7,7 @@ import { Button } from '../components/ui/Button';
 import { Loader } from '../components/ui/Loader';
 import { useTwitchStreams } from '../queries/useTwitchStreams';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
+import { useSettingsStore } from '../store/useSettingsStore';
 import { useStore } from '../store/useStore';
 import {
   filterStreams,
@@ -22,6 +23,13 @@ export function StreamsPage() {
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
   const { data, isPending, isError, isFetching, refetch } = useTwitchStreams(null);
   const gameId = searchParams.get('game');
+  const hideAi = useSettingsStore((state) => state.hideAiTranslations);
+  // Ended streams must not outlive a failed refresh, so the last answer is dropped with it
+  const listed = isError ? [] : (data?.streams ?? []);
+  // The card of a game with only AI translations links here, while the list leaves that game out
+  const isLeftOut =
+    hideAi && !!data && !isError && !!gameId && !representativeGameId(listed, gameId);
+  const linked = useTwitchStreams(gameId, isLeftOut);
   const setGameId = (next: string | null) =>
     setSearchParams(next ? { game: next } : {}, { replace: true });
   const [verifiedOnly, setVerifiedOnly] = useState(false);
@@ -30,9 +38,9 @@ export function StreamsPage() {
     setSelectedGame(null);
   }, [setSelectedGame]);
 
-  // Ended streams must not outlive a failed refresh, so the last answer is dropped with it
-  const streams = isError ? [] : (data?.streams ?? []);
-  const isLoading = isPending || (isError && isFetching);
+  const linkedStreams = isLeftOut && !linked.isError ? (linked.data?.streams ?? []) : [];
+  const streams = [...listed, ...linkedStreams];
+  const isLoading = isPending || (isError && isFetching) || linked.isLoading;
   const shownGameId = representativeGameId(streams, gameId);
   const shown = sortStreams(
     filterStreams(streams, { gameId: shownGameId, verifiedOnly })
@@ -51,7 +59,7 @@ export function StreamsPage() {
           <p className="text-text-muted">{t('twitchStreams.subtitle')}</p>
         </div>
 
-        {streams.length > 0 && (
+        {!isLoading && streams.length > 0 && (
           <StreamFilters
             games={liveGames(streams)}
             gameId={shownGameId}
@@ -76,17 +84,17 @@ export function StreamsPage() {
           </div>
         )}
 
-        {!isError && data && streams.length === 0 && (
+        {!isLoading && !isError && streams.length === 0 && (
           <p className="py-12 text-center text-text-muted">{t('twitchStreams.empty')}</p>
         )}
 
-        {streams.length > 0 && shown.length === 0 && (
+        {!isLoading && streams.length > 0 && shown.length === 0 && (
           <p className="py-12 text-center text-text-muted">
             {t('twitchStreams.emptyFiltered')}
           </p>
         )}
 
-        {shown.length > 0 && (
+        {!isLoading && shown.length > 0 && (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
             {shown.map((stream) => (
               <StreamCard

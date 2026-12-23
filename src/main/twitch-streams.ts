@@ -2,6 +2,7 @@ import { z } from 'zod';
 import type { TwitchStream, TwitchStreams } from '../shared/twitch-streams-types';
 import { GamesRepository } from './db/games-repository';
 import { getSupabaseClient } from './db/supabase-client';
+import { serverNow } from './utils/server-clock';
 
 // The server's worker refreshes every 30 minutes; past this two runs were missed and the streams may have ended
 const STALE_AFTER_MS = 65 * 60_000;
@@ -51,7 +52,7 @@ export async function fetchTwitchStreams(
     throw error;
   }
   const snapshot = snapshotSchema.parse(data);
-  if (isSnapshotStale(snapshot.fetchedAt, Date.now())) {
+  if (isSnapshotStale(snapshot.fetchedAt, serverNow())) {
     return { fetchedAt: snapshot.fetchedAt, streams: [] };
   }
 

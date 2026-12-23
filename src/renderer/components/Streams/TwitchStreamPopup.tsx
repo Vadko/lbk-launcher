@@ -47,72 +47,79 @@ export function TwitchStreamPopup({
   // Ended streams must not outlive a failed refresh
   const streams = wanted && !isError && data ? sortStreams(data.streams) : [];
   const best = streams.at(0);
+  const isShown = best !== undefined && isCornerFree;
   const more = streams.length - 1;
 
   return (
-    <AnimatePresence>
-      {best && isCornerFree && (
-        <motion.aside
-          key={gameId}
-          data-gamepad-overlay
-          aria-label={t('twitchStreams.popupLabel')}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 16 }}
-          className={`floating-surface fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
-            isGamepadMode ? 'bottom-24' : 'bottom-6'
-          }`}
-        >
-          <div className="relative aspect-video overflow-hidden bg-bg-dark">
-            <StreamThumbnail stream={best} fetchedAt={data?.fetchedAt ?? null} />
-            <StreamBadges viewerCount={best.viewerCount} />
-            <button
-              type="button"
-              data-gamepad-action
-              onClick={() => close([gameId, ...best.gameIds])}
-              title={t('twitchStreams.close')}
-              aria-label={t('twitchStreams.close')}
-              className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90"
-            >
-              <XIcon size={16} />
-            </button>
-          </div>
-          <div className="grid gap-2 p-3">
-            <p
-              className="line-clamp-2 text-sm font-semibold text-text-main"
-              title={best.title}
-            >
-              {best.title}
-            </p>
-            <p className="flex items-center gap-1 text-xs text-text-muted">
-              {best.userName}
-              {best.verified && <VerifiedMark size={12} />}
-            </p>
-            <div className="flex items-center justify-between gap-2">
+    <>
+      {/* Room to scroll the end of the page out from under the card */}
+      {isShown && <div aria-hidden style={{ height: stripHeight }} />}
+      <AnimatePresence>
+        {isShown && (
+          <motion.aside
+            key={gameId}
+            data-gamepad-overlay
+            aria-label={t('twitchStreams.popupLabel')}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            className={`floating-surface fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
+              isGamepadMode ? 'bottom-24' : 'bottom-6'
+            }`}
+          >
+            <div className="relative aspect-video overflow-hidden bg-bg-dark">
+              <StreamThumbnail stream={best} fetchedAt={data?.fetchedAt ?? null} />
+              <StreamBadges viewerCount={best.viewerCount} />
               <button
                 type="button"
                 data-gamepad-action
-                onClick={() => openTwitchChannel(best.userLogin)}
-                aria-label={t('twitchStreams.watchChannel', { name: best.userName })}
-                className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-color-accent/20 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-color-accent/30"
+                onClick={() => close([gameId, ...best.gameIds])}
+                title={t('twitchStreams.close')}
+                aria-label={t('twitchStreams.close')}
+                className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90"
               >
-                <ExternalLinkIcon size={14} />
-                {t('twitchStreams.watch')}
+                <XIcon size={16} />
               </button>
-              {more > 0 && (
+            </div>
+            <div className="grid gap-2 p-3">
+              <p
+                className="line-clamp-2 text-sm font-semibold text-text-main"
+                title={best.title}
+              >
+                {best.title}
+              </p>
+              <p className="flex items-center gap-1 text-xs text-text-muted">
+                {best.userName}
+                {best.verified && <VerifiedMark size={12} />}
+              </p>
+              <div className="flex items-center justify-between gap-2">
                 <button
                   type="button"
                   data-gamepad-action
-                  onClick={() => navigate(`/streams?game=${encodeURIComponent(gameId)}`)}
-                  className="whitespace-nowrap text-xs text-color-accent hover:underline"
+                  onClick={() => openTwitchChannel(best.userLogin)}
+                  aria-label={t('twitchStreams.watchChannel', { name: best.userName })}
+                  className="flex items-center gap-1 whitespace-nowrap rounded-lg bg-color-accent/20 px-3 py-1.5 text-xs font-semibold text-text-main hover:bg-color-accent/30"
                 >
-                  {t('twitchStreams.moreStreams', { count: more })}
+                  <ExternalLinkIcon size={14} />
+                  {t('twitchStreams.watch')}
                 </button>
-              )}
+                {more > 0 && (
+                  <button
+                    type="button"
+                    data-gamepad-action
+                    onClick={() =>
+                      navigate(`/streams?game=${encodeURIComponent(gameId)}`)
+                    }
+                    className="whitespace-nowrap text-xs text-color-accent hover:underline"
+                  >
+                    {t('twitchStreams.moreStreams', { count: more })}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-        </motion.aside>
-      )}
-    </AnimatePresence>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+    </>
   );
 }

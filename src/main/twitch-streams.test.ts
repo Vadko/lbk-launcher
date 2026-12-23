@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fetchTwitchStreams, isSnapshotStale } from './twitch-streams';
+import { noteServerDate } from './utils/server-clock';
 
 const NOW = Date.parse('2026-12-20T12:00:00Z');
 
@@ -52,6 +53,7 @@ const fresh = '2026-12-20T11:59:00Z';
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
+  noteServerDate(new Date(NOW).toUTCString());
   state.rpc.mockReset();
   state.requestedIds = [];
   // The repository answers in catalog order, best translation first: g2 before g1
@@ -151,6 +153,25 @@ describe('fetchTwitchStreams', () => {
     });
     expect(state.requestedIds).toEqual([]);
   });
+
+  it.each([
+    ['ahead', '2026-12-20T14:00:00Z', fresh, 1],
+    ['behind', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', 0],
+  ])(
+    'ages the snapshot by the server when the local clock is %s',
+    async (_, local, fetchedAt, expected) => {
+      vi.setSystemTime(new Date(local));
+      noteServerDate(new Date(NOW).toUTCString());
+      state.rpc.mockResolvedValueOnce({
+        data: { fetchedAt, streams: [serverStream('a', ['g1'])] },
+        error: null,
+      });
+
+      const result = await fetchTwitchStreams(null, false);
+
+      expect(result?.streams).toHaveLength(expected);
+    }
+  );
 
   it('asks only for one game when given its id', async () => {
     state.rpc.mockResolvedValueOnce({

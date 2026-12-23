@@ -48,7 +48,7 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
         </button>
         {stream.tags.length > 0 && (
           <div className="flex flex-wrap gap-1 pt-1">
-            {stream.tags.slice(0, SHOWN_TAGS).map((tag) => (
+            {[...new Set(stream.tags)].slice(0, SHOWN_TAGS).map((tag) => (
               <span
                 key={tag}
                 className="rounded-full bg-glass px-2 py-0.5 text-[11px] text-text-muted"
