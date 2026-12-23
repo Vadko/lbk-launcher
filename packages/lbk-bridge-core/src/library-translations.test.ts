@@ -229,6 +229,15 @@ describe('library translations', () => {
     expect(instance.props.links).toHaveLength(1);
   });
 
+  it('leaves no listeners behind while it waits for a page', async () => {
+    const { steam } = steamWithPage('/library/home');
+    const library = load(steam, () => Promise.resolve(FILE));
+    const listen = vi.spyOn(lives[0].signal, 'addEventListener');
+    library.start();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(listen).not.toHaveBeenCalled();
+  });
+
   it('stops looking once disposed', async () => {
     const { steam, instance, page } = steamWithPage('/library/home');
     load(steam, () => Promise.resolve(FILE)).start();

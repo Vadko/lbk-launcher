@@ -88,8 +88,12 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   const extendOnce = async (
     extend: (document: Document) => PropsPatch | 'taken' | undefined
   ): Promise<void> => {
+    // No signal option: p-wait-for leaves a listener on it after every pause, and this wait may never end.
     const patch = await pWaitFor(
       () => {
+        if (signal.aborted) {
+          return pWaitFor.resolveWith(null);
+        }
         try {
           const done = findOnGamePage(extend);
           return done !== undefined && pWaitFor.resolveWith(done);
@@ -98,8 +102,11 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
           return false;
         }
       },
-      { interval: LOOK_INTERVAL_MS, signal }
+      { interval: LOOK_INTERVAL_MS }
     );
+    if (!patch) {
+      return;
+    }
     if (patch === 'taken') {
       console.warn('[LBK] Another plugin has already changed this part of the page');
       return;
