@@ -8,8 +8,7 @@ const state = vi.hoisted(() => ({
   games: [] as {
     id: string;
     name: string;
-    thumbnail_path: string | null;
-    updated_at: string | null;
+    is_adult: boolean;
   }[],
   requestedIds: [] as string[][],
 }));
@@ -56,13 +55,8 @@ beforeEach(() => {
   state.requestedIds = [];
   // The repository answers in catalog order, best translation first: g2 before g1
   state.games = [
-    { id: 'g2', name: 'Portal 2', thumbnail_path: null, updated_at: null },
-    {
-      id: 'g1',
-      name: 'Portal 2',
-      thumbnail_path: 'thumbs/g1.jpg',
-      updated_at: '2026-12-01T00:00:00Z',
-    },
+    { id: 'g2', name: 'Portal 2', is_adult: false },
+    { id: 'g1', name: 'Portal 2', is_adult: false },
   ];
 });
 
@@ -99,9 +93,28 @@ describe('fetchTwitchStreams', () => {
     expect(result?.streams).toEqual([
       {
         ...serverStream('a', ['g2', 'g1']),
-        game: { id: 'g2', name: 'Portal 2', thumbnailPath: null, updatedAt: null },
+        game: { id: 'g2', name: 'Portal 2', isAdult: false },
       },
     ]);
+  });
+
+  it.each([
+    ['its listed translation', 'g2', true],
+    ['another visible translation', 'g1', true],
+    ['no visible translation', 'hidden-here', false],
+  ])('marks a stream adult by %s', async (_, adultId, expected) => {
+    state.games = state.games.map((game) => ({ ...game, is_adult: game.id === adultId }));
+    state.rpc.mockResolvedValueOnce({
+      data: {
+        fetchedAt: fresh,
+        streams: [serverStream('a', ['g1', 'g2', 'hidden-here'])],
+      },
+      error: null,
+    });
+
+    const result = await fetchTwitchStreams(null);
+
+    expect(result?.streams[0].game.isAdult).toBe(expected);
   });
 
   it('reads a stale snapshot as nobody streaming', async () => {

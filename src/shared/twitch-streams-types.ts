@@ -1,8 +1,8 @@
 interface TwitchStreamGame {
   id: string;
   name: string;
-  thumbnailPath: string | null;
-  updatedAt: string | null;
+  // True when any visible translation of the game is
+  isAdult: boolean;
 }
 
 export interface TwitchStream {

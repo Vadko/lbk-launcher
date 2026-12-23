@@ -2,15 +2,14 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLinkIcon, XIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
-import { useUpdateNoticeShown } from '../../hooks/useUpdateNoticeShown';
 import { useTwitchStreams } from '../../queries/useTwitchStreams';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useTwitchPopupStore } from '../../store/useTwitchPopupStore';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
 import { sortStreams } from '../../utils/twitchStreamList';
-import { twitchThumbnail } from '../../utils/twitchThumbnail';
 import { StreamBadges } from './StreamBadges';
+import { StreamThumbnail } from './StreamThumbnail';
 import { VerifiedMark } from './VerifiedMark';
 
 interface TwitchStreamPopupProps {
@@ -23,9 +22,8 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
   const closed = useTwitchPopupStore((state) => state.closedGameIds.includes(gameId));
   const close = useTwitchPopupStore((state) => state.close);
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
-  // The update toast takes the same corner and would cover the card
-  const updateNoticeShown = useUpdateNoticeShown();
-  const wanted = enabled && !closed && !updateNoticeShown;
+  const sidebarWidth = useSettingsStore((state) => state.sidebarWidth);
+  const wanted = enabled && !closed;
   const { data, isError } = useTwitchStreams(gameId, wanted);
 
   // Ended streams must not outlive a failed refresh
@@ -37,27 +35,26 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
     <AnimatePresence>
       {best && (
         <motion.aside
-          key={best.streamId}
+          key={gameId}
+          data-gamepad-overlay
           aria-label={t('twitchStreams.popupLabel')}
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 16 }}
-          className={`fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
-            isGamepadMode ? 'bottom-24' : 'bottom-6'
+          // Bottom left keeps clear of the banner in the right column; one column leaves no such place
+          className={`fixed z-30 w-72 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl max-lg:hidden ${
+            isGamepadMode ? 'bottom-24 left-8' : 'bottom-6'
           }`}
+          // Past the layout's padding, the sidebar and the gap after it
+          style={isGamepadMode ? undefined : { left: sidebarWidth + 24 }}
         >
-          <div className="relative aspect-video bg-bg-dark">
-            <img
-              src={twitchThumbnail(best.thumbnailUrl, data?.fetchedAt ?? null)}
-              alt=""
-              decoding="async"
-              className="h-full w-full object-cover"
-            />
+          <div className="relative aspect-video overflow-hidden bg-bg-dark">
+            <StreamThumbnail stream={best} fetchedAt={data?.fetchedAt ?? null} />
             <StreamBadges viewerCount={best.viewerCount} />
             <button
               type="button"
               data-gamepad-action
-              onClick={() => close(gameId)}
+              onClick={() => close([gameId, ...best.gameIds])}
               title={t('twitchStreams.close')}
               aria-label={t('twitchStreams.close')}
               className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90"

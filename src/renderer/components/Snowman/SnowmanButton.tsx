@@ -19,7 +19,7 @@ export function SnowmanButton({ isCompact = false }: SnowmanButtonProps) {
       className={
         isCompact
           ? 'p-2 glass-button rounded-xl hover:bg-glass-hover transition-all duration-300'
-          : 'w-8 h-8 rounded-lg flex items-center justify-center text-text-main hover:bg-white/10 active:scale-95 transition-all'
+          : 'w-8 min-w-0 h-8 rounded-lg flex items-center justify-center text-text-main hover:bg-white/10 active:scale-95 transition-all'
       }
       title={t('snowman.open')}
       aria-label={t('snowman.open')}

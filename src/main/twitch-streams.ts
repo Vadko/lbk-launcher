@@ -72,8 +72,7 @@ export async function fetchTwitchStreams(
         game: {
           id: first.id,
           name: first.name,
-          thumbnailPath: first.thumbnail_path,
-          updatedAt: first.updated_at,
+          isAdult: visible.some((game) => game.is_adult),
         },
       },
     ];

@@ -2,8 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
-import { twitchThumbnail } from '../../utils/twitchThumbnail';
 import { StreamBadges } from './StreamBadges';
+import { StreamThumbnail } from './StreamThumbnail';
 import { VerifiedMark } from './VerifiedMark';
 
 const SHOWN_TAGS = 4;
@@ -26,12 +26,10 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
         aria-label={t('twitchStreams.watchChannel', { name: stream.userName })}
         className="group relative block aspect-video w-full overflow-hidden rounded-t-[15px] bg-bg-dark"
       >
-        <img
-          src={twitchThumbnail(stream.thumbnailUrl, fetchedAt)}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+        <StreamThumbnail
+          stream={stream}
+          fetchedAt={fetchedAt}
+          className="transition-transform group-hover:scale-105"
         />
         <StreamBadges viewerCount={stream.viewerCount} />
       </button>

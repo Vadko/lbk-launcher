@@ -21,7 +21,7 @@ const stream = (id: string, overrides: Partial<TwitchStream> = {}): TwitchStream
   startedAt: '2026-12-20T11:00:00Z',
   verified: false,
   gameIds: ['g1'],
-  game: { id: 'g1', name: 'Portal 2', thumbnailPath: null, updatedAt: null },
+  game: { id: 'g1', name: 'Portal 2', isAdult: false },
   ...overrides,
 });
 
@@ -46,7 +46,7 @@ describe('filterStreams', () => {
     stream('b', {
       tags: ['ukrainian'],
       gameIds: ['g2'],
-      game: { id: 'g2', name: 'Half-Life', thumbnailPath: null, updatedAt: null },
+      game: { id: 'g2', name: 'Half-Life', isAdult: false },
     }),
     stream('c', { tags: [] }),
   ];
@@ -109,12 +109,7 @@ describe('withSelectedTags', () => {
 
 describe('liveGames', () => {
   it('lists each live game once, by name', () => {
-    const halfLife = {
-      id: 'g2',
-      name: 'Half-Life',
-      thumbnailPath: null,
-      updatedAt: null,
-    };
+    const halfLife = { id: 'g2', name: 'Half-Life', isAdult: false };
     const streams = [
       stream('a'),
       stream('b', { game: halfLife, gameIds: ['g2'] }),

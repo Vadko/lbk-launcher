@@ -967,7 +967,12 @@ export function GamePage() {
             )}
           </div>
         </LayoutGroup>
-        <TwitchStreamPopup gameId={selectedGame.id} />
+        {/* A narrow banner spans the column and would scroll under the card, so wait to know there is none */}
+        {(banners || bannersFailed) &&
+          !isPreviousBanner &&
+          bannerInfo.placementType !== 'narrow' && (
+            <TwitchStreamPopup gameId={selectedGame.id} />
+          )}
       </div>
     </>
   );
