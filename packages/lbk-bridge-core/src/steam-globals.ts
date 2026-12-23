@@ -22,11 +22,15 @@ export interface SteamApps
     imageType: string,
     assetType: number
   ): Promise<void>;
+  RunGame?(gameId: string, launchOptions: string, option: number, source: number): void;
+  // Decky types it as a number; Steam's own code passes the gameid string.
+  RaiseWindowForGame?(gameId: string | number): unknown;
 }
 
 export interface LibraryApp {
   appid: number;
   display_name?: string;
+  gameid?: string;
 }
 
 interface SteamCollection {
@@ -54,6 +58,9 @@ interface SteamWindow {
 interface SteamUIStore {
   // The one field @decky/ui declares; without it TypeScript refuses the global as unrelated.
   GetFocusedWindowInstance?: unknown;
+  RunningApps?: readonly LibraryApp[];
+  SetRunningApp?: (appid: number) => void;
+  NavigateToRunningApp?: () => void;
   WindowStore?: { SteamUIWindows?: readonly SteamWindow[] } | null;
 }
 

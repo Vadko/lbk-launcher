@@ -1,6 +1,7 @@
 import type { BridgeHost, SteamOpName } from '@lbk/bridge-core/contract';
 import type { WebSocket } from 'ws';
 import { appEvents } from '@/main/app-events';
+import { isGamescopeSession } from '@/main/utils/platform';
 import {
   PluginBridgeError,
   type PluginHello,
@@ -128,7 +129,11 @@ export class PluginSession {
     }
     if (msg.t === 'open') {
       appEvents.emit('steam-open-request', msg.gameId, () =>
-        sendFrame(this.ws, { t: 'opened', id: msg.id })
+        sendFrame(this.ws, {
+          t: 'opened',
+          id: msg.id,
+          gameMode: isGamescopeSession() || undefined,
+        })
       );
       return;
     }

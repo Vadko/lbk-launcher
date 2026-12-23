@@ -33,7 +33,11 @@ const requestFrameSchema = z.object({
   args: z.optional(z.unknown()),
 });
 
-const openedFrameSchema = z.object({ t: z.literal('opened'), id: z.int() });
+const openedFrameSchema = z.object({
+  t: z.literal('opened'),
+  id: z.int(),
+  gameMode: z.optional(z.boolean()),
+});
 
 export const serverFrameSchema = z.union([
   challengeFrameSchema,

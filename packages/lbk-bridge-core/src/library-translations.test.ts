@@ -80,7 +80,8 @@ function load(
     steam,
     readJson,
     signal: life.signal,
-    ask: () => Promise.resolve(true),
+    requests: { ask: () => Promise.resolve('opened'), askOnceConnected: vi.fn() },
+    shortcut: null,
     settings,
   });
 }

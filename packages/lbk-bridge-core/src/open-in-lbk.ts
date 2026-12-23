@@ -1,4 +1,6 @@
+import type { LbkShortcut } from './lbk-shortcut';
 import type { TranslationEntry } from './library-translations-file';
+import type { OpenRequests } from './open-requests';
 
 const SITE = 'https://lbklauncher.com';
 
@@ -9,13 +11,15 @@ const openPageUrl = ({ slug, team }: TranslationEntry): string =>
 export const sitePageUrl = ({ slug }: TranslationEntry): string =>
   `${SITE}/games/${encodeURIComponent(slug)}`;
 
-interface OpenerDeps {
-  ask(gameId: string): Promise<boolean>;
+export interface OpenerDeps {
+  requests: Pick<OpenRequests, 'ask' | 'askOnceConnected'>;
+  // Only where the system browser cannot be relied on to start LBK: SteamOS opens Discover, Game Mode shows no browser.
+  shortcut: LbkShortcut | null;
   openBrowser(url: string): void;
 }
 
 // Steam drops lbk:// links, so a closed LBK is started by its site in the system browser.
-export function createOpener({ ask, openBrowser }: OpenerDeps) {
+export function createOpener({ requests, shortcut, openBrowser }: OpenerDeps) {
   let busy = false;
   return async (entry: TranslationEntry): Promise<void> => {
     if (busy) {
@@ -23,7 +27,12 @@ export function createOpener({ ask, openBrowser }: OpenerDeps) {
     }
     busy = true;
     try {
-      if (!(await ask(entry.id))) {
+      const answer = await requests.ask(entry.id);
+      if (answer === 'game-mode') {
+        shortcut?.focus();
+      } else if (answer === 'silent' && shortcut?.launch()) {
+        requests.askOnceConnected(entry.id);
+      } else if (answer === 'silent') {
         // The site has no /open page without a team.
         openBrowser(entry.team ? openPageUrl(entry) : sitePageUrl(entry));
       }

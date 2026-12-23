@@ -10,7 +10,7 @@ import {
 } from './library-translations-data';
 import type { LibraryLabels } from './library-translations-file';
 import { createTranslationsView, type ViewProps } from './library-translations-view';
-import { createOpener, sitePageUrl } from './open-in-lbk';
+import { createOpener, type OpenerDeps, sitePageUrl } from './open-in-lbk';
 import type { PropsPatch } from './props-patch';
 import type { SteamGlobals } from './steam-globals';
 import { steamReact } from './steam-react';
@@ -23,13 +23,14 @@ interface LibraryTranslationsDeps {
   steam: SteamGlobals;
   readJson(name: string): Promise<unknown>;
   signal: AbortSignal;
-  ask(gameId: string): Promise<boolean>;
+  requests: OpenerDeps['requests'];
+  shortcut: OpenerDeps['shortcut'];
   settings: LibrarySettings;
 }
 
 // Shows LBK's translations on the library's game page, from translations.json.
 export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
-  const { steam, readJson, signal, ask, settings } = deps;
+  const { steam, readJson, signal, requests, shortcut, settings } = deps;
   let data: LibraryTranslations | null = null;
   const patches = new Set<PropsPatch>();
   const refresh = (): void => {
@@ -39,7 +40,8 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   };
 
   const open = createOpener({
-    ask,
+    requests,
+    shortcut,
     openBrowser: (url) => steam.SteamClient?.System?.OpenInSystemBrowser?.(url),
   });
 

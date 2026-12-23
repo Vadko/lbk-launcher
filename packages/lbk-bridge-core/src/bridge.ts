@@ -11,6 +11,7 @@ import {
   BRIDGE_WS_PATH,
   type BridgeHost,
 } from './contract';
+import { createLbkShortcut } from './lbk-shortcut';
 import { createLibrarySettings, type LibrarySettings } from './library-settings';
 import { createLibraryTranslations } from './library-translations';
 import type { LibraryLabels } from './library-translations-file';
@@ -158,7 +159,8 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     steam: env.steam,
     readJson,
     signal: life.signal,
-    ask: opens.ask,
+    requests: opens,
+    shortcut: host === 'decky' ? createLbkShortcut(env.steam) : null,
     settings: librarySettings,
   });
   const handlers = new Map<string, (args: unknown) => Promise<unknown>>(
@@ -238,7 +240,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
           } else if (frame?.t === 'req') {
             void requests(async () => send(await answer(frame)));
           } else if (frame?.t === 'opened') {
-            opens.opened(frame.id);
+            opens.opened(frame.id, frame.gameMode);
           }
           return;
         }
@@ -319,7 +321,9 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
       }
       update({ status: 'waiting' });
       await delay(retryMs);
-      retryMs = Math.min(retryMs * 2, RETRY_MAX_MS);
+      retryMs = opens.expectsConnection()
+        ? RETRY_MIN_MS
+        : Math.min(retryMs * 2, RETRY_MAX_MS);
     }
   };
 

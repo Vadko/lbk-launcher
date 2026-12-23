@@ -1,9 +1,8 @@
 import { G } from '@mobily/ts-belt';
 import type { OpHandlers, SharedSteamOps } from './contract';
+import { isLbkShortcut, NON_STEAM_APPID_MIN, SHORTCUT_NAME } from './lbk-shortcut';
 import type { LibraryApp, SteamApps, SteamGlobals } from './steam-globals';
 
-const NON_STEAM_APPID_MIN = 2147483648;
-const SHORTCUT_NAME = 'LBK Launcher';
 const SEMVER = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 // Decky opens the path as root, so only our own cache zip for exactly this version is accepted.
 const DECKY_ZIP_URL = new RegExp(
@@ -185,9 +184,7 @@ export function createOps(g: SteamGlobals): OpHandlers<SharedSteamOps> {
       if (recorded !== null && library.some((x) => x.appid === recorded)) {
         return recorded;
       }
-      const match = library.find(
-        (x) => x.appid >= NON_STEAM_APPID_MIN && x.display_name === SHORTCUT_NAME
-      );
+      const match = library.find(isLbkShortcut);
       return match ? match.appid : null;
     },
 
