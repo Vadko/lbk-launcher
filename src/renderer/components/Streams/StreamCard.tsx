@@ -17,20 +17,16 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
   const navigate = useNavigate();
 
   return (
-    <article className="glass-card-no-motion flex flex-col p-0!">
+    <article className="group glass-card flex flex-col p-0!">
       <button
         type="button"
         data-gamepad-card
         onClick={() => openTwitchChannel(stream.userLogin)}
         title={t('twitchStreams.watch')}
         aria-label={t('twitchStreams.watchChannel', { name: stream.userName })}
-        className="group relative block aspect-video w-full overflow-hidden rounded-t-[15px] bg-bg-dark"
+        className="relative block aspect-video w-full overflow-hidden rounded-t-[15px] bg-bg-dark"
       >
-        <StreamThumbnail
-          stream={stream}
-          fetchedAt={fetchedAt}
-          className="transition-transform group-hover:scale-105"
-        />
+        <StreamThumbnail stream={stream} fetchedAt={fetchedAt} />
         <StreamBadges viewerCount={stream.viewerCount} />
       </button>
       <div className="grid gap-1 p-3">

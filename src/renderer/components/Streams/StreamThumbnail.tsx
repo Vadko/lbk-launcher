@@ -6,14 +6,9 @@ import { twitchThumbnail } from '../../utils/twitchThumbnail';
 interface StreamThumbnailProps {
   stream: TwitchStream;
   fetchedAt: string | null;
-  className?: string;
 }
 
-export function StreamThumbnail({
-  stream,
-  fetchedAt,
-  className = '',
-}: StreamThumbnailProps) {
+export function StreamThumbnail({ stream, fetchedAt }: StreamThumbnailProps) {
   const showAdultGames = useSettingsStore((state) => state.showAdultGames);
   const isBlurred = stream.game.isAdult && !showAdultGames;
 
@@ -24,7 +19,7 @@ export function StreamThumbnail({
         alt=""
         loading="lazy"
         decoding="async"
-        className={`h-full w-full object-cover ${isBlurred ? 'blur-lg' : ''} ${className}`}
+        className={`h-full w-full object-cover transition-[scale] duration-300 group-hover:scale-[1.05] ${isBlurred ? 'blur-lg' : ''}`}
       />
       {isBlurred && (
         <span className="absolute inset-0 flex items-center justify-center bg-black/60">
