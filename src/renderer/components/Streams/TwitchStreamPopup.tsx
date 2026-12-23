@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ExternalLinkIcon, XIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
+import { useInBottomStrip } from '../../hooks/useInBottomStrip';
 import { useTwitchStreams } from '../../queries/useTwitchStreams';
 import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
@@ -14,15 +15,25 @@ import { VerifiedMark } from './VerifiedMark';
 
 interface TwitchStreamPopupProps {
   gameId: string;
+  // Spans the page's width, so the card gives way while it is scrolled underneath
+  banner: HTMLElement | null;
 }
 
-export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
+// The card at its tallest with its offset from the bottom
+const STRIP_HEIGHT = 328;
+const GAMEPAD_STRIP_HEIGHT = 400;
+
+export function TwitchStreamPopup({ gameId, banner }: TwitchStreamPopupProps) {
   const navigate = useNavigate();
   const enabled = useSettingsStore((state) => state.twitchStreamPopupEnabled);
   const closed = useTwitchPopupStore((state) => state.closedGameIds.includes(gameId));
   const close = useTwitchPopupStore((state) => state.close);
   const isGamepadMode = useGamepadModeStore((state) => state.isGamepadMode);
   const sidebarWidth = useSettingsStore((state) => state.sidebarWidth);
+  const overBanner = useInBottomStrip(
+    banner,
+    isGamepadMode ? GAMEPAD_STRIP_HEIGHT : STRIP_HEIGHT
+  );
   const wanted = enabled && !closed;
   const { data, isError } = useTwitchStreams(gameId, wanted);
 
@@ -33,7 +44,7 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
 
   return (
     <AnimatePresence>
-      {best && (
+      {best && !overBanner && (
         <motion.aside
           key={gameId}
           data-gamepad-overlay
@@ -46,7 +57,7 @@ export function TwitchStreamPopup({ gameId }: TwitchStreamPopupProps) {
             isGamepadMode ? 'bottom-24 left-8' : 'bottom-6'
           }`}
           // Past the layout's padding, the sidebar and the gap after it
-          style={isGamepadMode ? undefined : { left: sidebarWidth + 24 }}
+          style={isGamepadMode ? undefined : { left: sidebarWidth + 40 }}
         >
           <div className="relative aspect-video overflow-hidden bg-bg-dark">
             <StreamThumbnail stream={best} fetchedAt={data?.fetchedAt ?? null} />

@@ -253,6 +253,7 @@ export function GamePage() {
     placeholderData: keepPreviousData,
   });
 
+  const [narrowBanner, setNarrowBanner] = useState<HTMLElement | null>(null);
   const bannerInfo: BannerInfo =
     !selectedGame || (!banners && !bannersFailed)
       ? EMPTY_BANNER_INFO
@@ -798,6 +799,7 @@ export function GamePage() {
             {bannerInfo.placementType === 'narrow' && (
               <motion.div
                 key="narrow"
+                ref={setNarrowBanner}
                 initial={{ opacity: 0, height: 0, marginBottom: 0 }}
                 animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
                 exit={{ opacity: 0, height: 0, marginBottom: 0 }}
@@ -967,12 +969,9 @@ export function GamePage() {
             )}
           </div>
         </LayoutGroup>
-        {/* A narrow banner spans the column and would scroll under the card, so wait to know there is none */}
-        {(banners || bannersFailed) &&
-          !isPreviousBanner &&
-          bannerInfo.placementType !== 'narrow' && (
-            <TwitchStreamPopup gameId={selectedGame.id} />
-          )}
+        {(banners || bannersFailed) && !isPreviousBanner && (
+          <TwitchStreamPopup gameId={selectedGame.id} banner={narrowBanner} />
+        )}
       </div>
     </>
   );
