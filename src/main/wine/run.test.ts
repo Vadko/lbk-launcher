@@ -56,7 +56,7 @@ describe.skipIf(process.platform === 'win32')('wineCommand', () => {
       'a batch file, through cmd',
       'install.bat',
       'wait',
-      ['cmd', '/c', 'C:\\Games\\Ihor\\install.bat', '/S'],
+      ['cmd', '/c', 'call', 'C:\\Games\\Ihor\\install.bat', '/S'],
     ],
     [
       'an msi, through msiexec',
