@@ -13,8 +13,6 @@ import {
   liveGames,
   representativeGameId,
   sortStreams,
-  streamTags,
-  withSelectedTags,
 } from '../utils/twitchStreamList';
 
 export function StreamsPage() {
@@ -26,7 +24,6 @@ export function StreamsPage() {
   const gameId = searchParams.get('game');
   const setGameId = (next: string | null) =>
     setSearchParams(next ? { game: next } : {}, { replace: true });
-  const [tags, setTags] = useState<string[]>([]);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
 
   useEffect(() => {
@@ -38,7 +35,7 @@ export function StreamsPage() {
   const isLoading = isPending || (isError && isFetching);
   const shownGameId = representativeGameId(streams, gameId);
   const shown = sortStreams(
-    filterStreams(streams, { gameId: shownGameId, tags, verifiedOnly })
+    filterStreams(streams, { gameId: shownGameId, verifiedOnly })
   );
 
   return (
@@ -59,9 +56,6 @@ export function StreamsPage() {
             games={liveGames(streams)}
             gameId={shownGameId}
             onGameChange={setGameId}
-            tags={withSelectedTags(streamTags(streams), tags)}
-            selectedTags={tags}
-            onTagsChange={setTags}
             verifiedOnly={verifiedOnly}
             onVerifiedOnlyChange={setVerifiedOnly}
           />

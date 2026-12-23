@@ -5,8 +5,6 @@ import {
   liveGames,
   representativeGameId,
   sortStreams,
-  streamTags,
-  withSelectedTags,
 } from './twitchStreamList';
 
 const stream = (id: string, overrides: Partial<TwitchStream> = {}): TwitchStream => ({
@@ -42,68 +40,20 @@ describe('sortStreams', () => {
 
 describe('filterStreams', () => {
   const streams = [
-    stream('a', { tags: ['Ukrainian', 'Horror'], verified: true }),
+    stream('a', { verified: true }),
     stream('b', {
-      tags: ['ukrainian'],
       gameIds: ['g2'],
       game: { id: 'g2', name: 'Half-Life', isAdult: false },
     }),
-    stream('c', { tags: [] }),
+    stream('c'),
   ];
 
   it.each([
-    ['no filter', { gameId: null, tags: [], verifiedOnly: false }, ['a', 'b', 'c']],
-    [
-      'a game, by any of its translations',
-      { gameId: 'g2', tags: [], verifiedOnly: false },
-      ['b'],
-    ],
-    [
-      'a tag in another case',
-      { gameId: null, tags: ['UKRAINIAN'], verifiedOnly: false },
-      ['a', 'b'],
-    ],
-    [
-      'every selected tag',
-      { gameId: null, tags: ['Ukrainian', 'Horror'], verifiedOnly: false },
-      ['a'],
-    ],
-    ['verified only', { gameId: null, tags: [], verifiedOnly: true }, ['a']],
+    ['no filter', { gameId: null, verifiedOnly: false }, ['a', 'b', 'c']],
+    ['a game, by any of its translations', { gameId: 'g2', verifiedOnly: false }, ['b']],
+    ['verified only', { gameId: null, verifiedOnly: true }, ['a']],
   ])('keeps the streams matching %s', (_, filter, expected) => {
     expect(ids(filterStreams(streams, filter))).toEqual(expected);
-  });
-});
-
-describe('streamTags', () => {
-  it('lists the tags streams share, whatever their case, most used first', () => {
-    const streams = [
-      stream('a', { tags: ['Horror', 'Ukrainian', 'Solo'] }),
-      stream('b', { tags: ['ukrainian', 'Coop'] }),
-      stream('c', { tags: ['UKRAINIAN', 'horror', 'coop'] }),
-    ];
-
-    expect(streamTags(streams)).toEqual(['Ukrainian', 'Coop', 'Horror']);
-  });
-
-  it('counts a tag once per stream', () => {
-    expect(streamTags([stream('a', { tags: ['Solo', 'solo'] })])).toEqual([]);
-  });
-
-  it('stops at twelve', () => {
-    const tags = Array.from({ length: 20 }, (_, index) => `tag${index}`);
-
-    expect(streamTags([stream('a', { tags }), stream('b', { tags })])).toHaveLength(12);
-  });
-});
-
-describe('withSelectedTags', () => {
-  it.each([
-    ['nothing selected', [], ['Horror', 'Coop']],
-    ['a selected shared tag', ['Coop'], ['Horror', 'Coop']],
-    ['a selected tag no longer shared', ['Solo'], ['Horror', 'Coop', 'Solo']],
-    ['a selected tag now in another case', ['coop'], ['Horror', 'coop']],
-  ])('lists the chips with %s', (_, selected, expected) => {
-    expect(withSelectedTags(['Horror', 'Coop'], selected)).toEqual(expected);
   });
 });
 
