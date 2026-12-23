@@ -254,6 +254,7 @@ export function GamePage() {
   });
 
   const [narrowBanner, setNarrowBanner] = useState<HTMLElement | null>(null);
+  const [squareBanner, setSquareBanner] = useState<HTMLElement | null>(null);
   const bannerInfo: BannerInfo =
     !selectedGame || (!banners && !bannersFailed)
       ? EMPTY_BANNER_INFO
@@ -826,6 +827,7 @@ export function GamePage() {
               <InfoCard game={selectedGame} />
             </div>
             <motion.div
+              ref={setSquareBanner}
               animate={{
                 width: bannerInfo.placementType === 'small_square' ? 320 : 0,
                 opacity: bannerInfo.placementType === 'small_square' ? 1 : 0,
@@ -970,7 +972,12 @@ export function GamePage() {
           </div>
         </LayoutGroup>
         {(banners || bannersFailed) && !isPreviousBanner && (
-          <TwitchStreamPopup gameId={selectedGame.id} banner={narrowBanner} />
+          <TwitchStreamPopup
+            gameId={selectedGame.id}
+            narrowBanner={narrowBanner}
+            // Without an id it is our own support block, which nobody pays for
+            squareBanner={bannerInfo.data?.id ? squareBanner : null}
+          />
         )}
       </div>
     </>
