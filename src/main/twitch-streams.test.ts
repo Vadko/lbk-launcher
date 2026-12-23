@@ -1,0 +1,140 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchTwitchStreams, isSnapshotStale } from './twitch-streams';
+
+const NOW = Date.parse('2026-12-20T12:00:00Z');
+
+const state = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  games: [] as {
+    id: string;
+    name: string;
+    thumbnail_path: string | null;
+    updated_at: string | null;
+  }[],
+  requestedIds: [] as string[][],
+}));
+
+vi.mock('@/main/db/supabase-client', () => ({
+  getSupabaseClient: () => ({ rpc: state.rpc }),
+}));
+
+vi.mock('@/main/db/games-repository', () => ({
+  GamesRepository: {
+    getInstance: () => ({
+      getGamesByIds: (ids: string[]) => {
+        state.requestedIds.push(ids);
+        return state.games.filter((game) => ids.includes(game.id));
+      },
+    }),
+  },
+}));
+
+const serverStream = (
+  id: string,
+  gameIds: string[],
+  overrides: Record<string, unknown> = {}
+) => ({
+  streamId: id,
+  userLogin: `login_${id}`,
+  userName: `Login ${id}`,
+  title: `Stream ${id}`,
+  language: 'uk',
+  tags: ['Ukrainian'],
+  thumbnailUrl: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${id}-{width}x{height}.jpg`,
+  viewerCount: 10,
+  startedAt: '2026-12-20T11:00:00Z',
+  verified: false,
+  gameIds,
+  ...overrides,
+});
+
+const fresh = '2026-12-20T11:59:00Z';
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW });
+  state.rpc.mockReset();
+  state.requestedIds = [];
+  // The repository answers in catalog order, best translation first: g2 before g1
+  state.games = [
+    { id: 'g2', name: 'Portal 2', thumbnail_path: null, updated_at: null },
+    {
+      id: 'g1',
+      name: 'Portal 2',
+      thumbnail_path: 'thumbs/g1.jpg',
+      updated_at: '2026-12-01T00:00:00Z',
+    },
+  ];
+});
+
+describe('isSnapshotStale', () => {
+  it.each([
+    ['a snapshot never written', null, true],
+    ['a snapshot from a minute ago', '2026-12-20T11:59:00Z', false],
+    ['a snapshot exactly 65 minutes old', '2026-12-20T10:55:00Z', false],
+    ['a snapshot 66 minutes old', '2026-12-20T10:54:00Z', true],
+    ['an unreadable timestamp', 'yesterday', true],
+  ])('%s', (_, fetchedAt, expected) => {
+    expect(isSnapshotStale(fetchedAt, NOW)).toBe(expected);
+  });
+});
+
+describe('fetchTwitchStreams', () => {
+  it('names a stream after its best visible translation and drops streams with none', async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: {
+        fetchedAt: fresh,
+        ok: true,
+        streams: [
+          serverStream('a', ['g1', 'hidden-here', 'g2']),
+          serverStream('b', ['hidden-here']),
+        ],
+      },
+      error: null,
+    });
+    const result = await fetchTwitchStreams(null);
+
+    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', {});
+    expect(state.requestedIds).toEqual([['g1', 'hidden-here', 'g2']]);
+    expect(result.fetchedAt).toBe(fresh);
+    expect(result.streams).toEqual([
+      {
+        ...serverStream('a', ['g2', 'g1']),
+        game: { id: 'g2', name: 'Portal 2', thumbnailPath: null, updatedAt: null },
+      },
+    ]);
+  });
+
+  it('reads a stale snapshot as nobody streaming', async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: {
+        fetchedAt: '2026-12-20T10:00:00Z',
+        ok: false,
+        streams: [serverStream('a', ['g1'])],
+      },
+      error: null,
+    });
+    expect(await fetchTwitchStreams(null)).toEqual({
+      fetchedAt: '2026-12-20T10:00:00Z',
+      streams: [],
+    });
+    expect(state.requestedIds).toEqual([]);
+  });
+
+  it('asks only for one game when given its id', async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: { fetchedAt: fresh, ok: true, streams: [] },
+      error: null,
+    });
+    await fetchTwitchStreams('g1');
+
+    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', { p_game_id: 'g1' });
+  });
+
+  it.each([
+    ['an RPC error', { data: null, error: { message: 'boom' } }],
+    ['a malformed answer', { data: { fetchedAt: fresh, streams: 'nope' }, error: null }],
+  ])('rejects on %s', async (_, answer) => {
+    state.rpc.mockResolvedValueOnce(answer);
+    await expect(fetchTwitchStreams(null)).rejects.toBeDefined();
+  });
+});

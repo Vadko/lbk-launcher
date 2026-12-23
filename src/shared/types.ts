@@ -15,6 +15,7 @@ import type {
 } from './plugin-host-types';
 import type { ResourcesAPI } from './resources';
 import type { SnowmanAPI } from './snowman-types';
+import type { TwitchStreamsAPI } from './twitch-streams-types';
 import type { UpdaterAPI } from './updater-api-types';
 import type { WineAPI, WinePrefixRef } from './wine-types';
 
@@ -295,6 +296,7 @@ export type SteamCollectionSyncFailure =
 export interface ElectronAPI
   extends SteamPluginHostAPI,
     GameReviewsAPI,
+    TwitchStreamsAPI,
     InstallerAPI,
     UpdaterAPI,
     ResourcesAPI,

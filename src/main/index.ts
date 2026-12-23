@@ -141,6 +141,7 @@ import { setupLinksHandlers } from './ipc/links';
 import { setupPluginHostHandlers } from './ipc/plugin-host';
 import { setupSnowmanHandlers } from './ipc/snowman';
 import { setupTgNewsHandlers } from './ipc/tg-news';
+import { setupTwitchStreamsHandlers } from './ipc/twitch-streams';
 import { initTray, setupWindowControls } from './ipc/window-controls';
 import { setupWineHandlers } from './ipc/wine';
 import { startLanguage } from './language';
@@ -251,6 +252,7 @@ if (!gotTheLock) {
   setupGamesHandlers();
   setupInstallerHandlers();
   setupTgNewsHandlers();
+  setupTwitchStreamsHandlers();
   setupLikesHandlers();
   setupLinksHandlers();
   setupGameReviewsHandlers();
