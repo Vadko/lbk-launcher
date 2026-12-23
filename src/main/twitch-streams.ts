@@ -33,12 +33,20 @@ export function isSnapshotStale(fetchedAt: string | null, now: number): boolean 
   return Number.isNaN(written) || now - written > STALE_AFTER_MS;
 }
 
-export async function fetchTwitchStreams(gameId: string | null): Promise<TwitchStreams> {
-  const { data, error } = await getSupabaseClient().rpc(
+// null when no HTTP answer came: a lost connection is not an error to report
+export async function fetchTwitchStreams(
+  gameId: string | null
+): Promise<TwitchStreams | null> {
+  const { data, error, status } = await getSupabaseClient().rpc(
     'get_twitch_streams',
     gameId ? { p_game_id: gameId } : {}
   );
   if (error) {
+    // postgrest-js resolves a failed fetch with status 0 instead of throwing
+    if (status === 0) {
+      console.warn('[Twitch] get_twitch_streams got no answer:', error.message);
+      return null;
+    }
     throw error;
   }
   const snapshot = snapshotSchema.parse(data);

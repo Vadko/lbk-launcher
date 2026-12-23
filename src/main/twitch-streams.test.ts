@@ -95,8 +95,8 @@ describe('fetchTwitchStreams', () => {
 
     expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', {});
     expect(state.requestedIds).toEqual([['g1', 'hidden-here', 'g2']]);
-    expect(result.fetchedAt).toBe(fresh);
-    expect(result.streams).toEqual([
+    expect(result?.fetchedAt).toBe(fresh);
+    expect(result?.streams).toEqual([
       {
         ...serverStream('a', ['g2', 'g1']),
         game: { id: 'g2', name: 'Portal 2', thumbnailPath: null, updatedAt: null },
@@ -130,8 +130,25 @@ describe('fetchTwitchStreams', () => {
     expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', { p_game_id: 'g1' });
   });
 
+  it('answers null and only warns when no HTTP answer came', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    state.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'TypeError: fetch failed' },
+      status: 0,
+    });
+
+    expect(await fetchTwitchStreams(null)).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      '[Twitch] get_twitch_streams got no answer:',
+      'TypeError: fetch failed'
+    );
+    expect(error).not.toHaveBeenCalled();
+  });
+
   it.each([
-    ['an RPC error', { data: null, error: { message: 'boom' } }],
+    ['a server error', { data: null, error: { message: 'boom' }, status: 500 }],
     ['a malformed answer', { data: { fetchedAt: fresh, streams: 'nope' }, error: null }],
   ])('rejects on %s', async (_, answer) => {
     state.rpc.mockResolvedValueOnce(answer);

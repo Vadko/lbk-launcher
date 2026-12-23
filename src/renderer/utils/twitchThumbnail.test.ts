@@ -21,6 +21,13 @@ describe('twitchThumbnail', () => {
       null,
       'https://example.com/440x248.jpg',
     ],
+    [
+      'returns a malformed URL as it is',
+      'not a url',
+      '2026-12-20T12:00:00Z',
+      'not a url',
+    ],
+    ['returns an empty URL as it is', '', '2026-12-20T12:00:00Z', ''],
   ])('%s', (_, url, fetchedAt, expected) => {
     expect(twitchThumbnail(url, fetchedAt)).toBe(expected);
   });

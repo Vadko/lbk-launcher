@@ -1,3 +1,4 @@
+import { A } from '@mobily/ts-belt';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
 
 interface TwitchStreamFilter {
@@ -6,7 +7,6 @@ interface TwitchStreamFilter {
   verifiedOnly: boolean;
 }
 
-// Streamers write their own tags, so most belong to one stream and filter nothing
 const MAX_TAGS = 12;
 
 const tagKey = (tag: string) => tag.toLowerCase();
@@ -40,17 +40,20 @@ export function filterStreams(
 export function streamTags(streams: readonly TwitchStream[]): string[] {
   const byKey = new Map<string, { tag: string; count: number }>();
   for (const stream of streams) {
-    const own = new Map(stream.tags.toReversed().map((tag) => [tagKey(tag), tag]));
-    for (const [key, tag] of own) {
+    for (const tag of A.uniqBy(stream.tags, tagKey)) {
+      const key = tagKey(tag);
       const seen = byKey.get(key);
       byKey.set(key, { tag: seen?.tag ?? tag, count: (seen?.count ?? 0) + 1 });
     }
   }
-  return [...byKey.values()]
-    .filter(({ count }) => count > 1)
-    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
-    .slice(0, MAX_TAGS)
-    .map(({ tag }) => tag);
+  return (
+    [...byKey.values()]
+      // Streamers write their own tags, so most belong to one stream and filter nothing
+      .filter(({ count }) => count > 1)
+      .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+      .slice(0, MAX_TAGS)
+      .map(({ tag }) => tag)
+  );
 }
 
 export function liveGames(
