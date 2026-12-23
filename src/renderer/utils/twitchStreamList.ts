@@ -56,6 +56,16 @@ export function streamTags(streams: readonly TwitchStream[]): string[] {
   );
 }
 
+// A selected tag keeps its chip and spelling after a refresh drops or recases it
+export function withSelectedTags(
+  shared: readonly string[],
+  selected: readonly string[]
+): string[] {
+  const picked = new Map(selected.map((tag) => [tagKey(tag), tag]));
+  const shown = shared.map((tag) => picked.get(tagKey(tag)) ?? tag);
+  return [...shown, ...selected.filter((tag) => !shown.includes(tag))];
+}
+
 export function liveGames(
   streams: readonly TwitchStream[]
 ): { id: string; name: string }[] {

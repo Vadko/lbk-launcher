@@ -7,6 +7,7 @@ import {
   NewspaperIcon,
   SettingsIcon,
   TrophyIcon,
+  TvIcon,
 } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -81,6 +82,15 @@ export function SidebarFooter({
             title={t('sidebarNav.ratings')}
           >
             <TrophyIcon size={20} className="mx-auto text-text-muted" />
+          </button>
+          <button
+            onClick={() => navigate('/streams')}
+            data-nav-group="sidebar-actions"
+            data-gamepad-header-item
+            className="p-2 glass-button rounded-xl hover:bg-glass-hover transition-all duration-300"
+            title={t('sidebarNav.streams')}
+          >
+            <TvIcon size={20} className="mx-auto text-text-muted" />
           </button>
           <button
             onClick={openNewsPage}

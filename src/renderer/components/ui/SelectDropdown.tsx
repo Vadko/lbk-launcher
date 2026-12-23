@@ -98,6 +98,7 @@ export function SelectDropdown({
       <button
         ref={buttonRef}
         onClick={handleToggle}
+        data-gamepad-action
         className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm bg-glass border border-border hover:bg-glass-hover hover:border-border-hover transition-all duration-200"
       >
         <span className="text-text-main truncate" title={displayText}>

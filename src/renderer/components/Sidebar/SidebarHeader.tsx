@@ -4,6 +4,7 @@ import {
   MedalIcon,
   NewspaperIcon,
   TrophyIcon,
+  TvIcon,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
@@ -57,6 +58,13 @@ export function SidebarHeader({ isCompact = false }: SidebarHeaderProps) {
             title={t('sidebarNav.ratings')}
           >
             <TrophyIcon size={20} />
+          </button>
+          <button
+            onClick={() => navigate('/streams')}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-text-main hover:bg-white/10 active:scale-95 transition-all"
+            title={t('sidebarNav.streams')}
+          >
+            <TvIcon size={20} />
           </button>
           <button
             onClick={openNewsPage}

@@ -6,6 +6,7 @@ import {
   representativeGameId,
   sortStreams,
   streamTags,
+  withSelectedTags,
 } from './twitchStreamList';
 
 const stream = (id: string, overrides: Partial<TwitchStream> = {}): TwitchStream => ({
@@ -92,6 +93,17 @@ describe('streamTags', () => {
     const tags = Array.from({ length: 20 }, (_, index) => `tag${index}`);
 
     expect(streamTags([stream('a', { tags }), stream('b', { tags })])).toHaveLength(12);
+  });
+});
+
+describe('withSelectedTags', () => {
+  it.each([
+    ['nothing selected', [], ['Horror', 'Coop']],
+    ['a selected shared tag', ['Coop'], ['Horror', 'Coop']],
+    ['a selected tag no longer shared', ['Solo'], ['Horror', 'Coop', 'Solo']],
+    ['a selected tag now in another case', ['coop'], ['Horror', 'coop']],
+  ])('lists the chips with %s', (_, selected, expected) => {
+    expect(withSelectedTags(['Horror', 'Coop'], selected)).toEqual(expected);
   });
 });
 
