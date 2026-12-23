@@ -3632,6 +3632,41 @@ export type Database = {
         }
         Relationships: []
       }
+      twitch_blocked_streamers: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          display_name: string
+          login: string
+          note: string | null
+          twitch_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          display_name: string
+          login: string
+          note?: string | null
+          twitch_user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          display_name?: string
+          login?: string
+          note?: string | null
+          twitch_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twitch_blocked_streamers_added_by_fkey"
+            columns: ["added_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       twitch_game_links: {
         Row: {
           checked_at: string | null
