@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchTwitchStreams } from './twitch-streams';
+
+const state = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  games: [] as {
+    id: string;
+    name: string;
+    is_adult: boolean;
+    ai: string | null;
+  }[],
+  requestedIds: [] as string[][],
+}));
+
+vi.mock('@/main/db/supabase-client', () => ({
+  getSupabaseClient: () => ({ rpc: state.rpc }),
+}));
+
+vi.mock('@/main/db/games-repository', () => ({
+  GamesRepository: {
+    getInstance: () => ({
+      getGamesByIds: (ids: string[]) => {
+        state.requestedIds.push(ids);
+        return state.games.filter((game) => ids.includes(game.id));
+      },
+    }),
+  },
+}));
+
+const serverStream = (
+  id: string,
+  gameIds: string[],
+  overrides: Record<string, unknown> = {}
+) => ({
+  streamId: id,
+  userLogin: `login_${id}`,
+  userName: `Login ${id}`,
+  title: `Stream ${id}`,
+  tags: ['Ukrainian'],
+  thumbnailUrl: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${id}-{width}x{height}.jpg`,
+  viewerCount: 10,
+  verified: false,
+  gameIds,
+  ...overrides,
+});
+
+const fresh = '2026-12-20T11:59:00Z';
+
+beforeEach(() => {
+  state.rpc.mockReset();
+  state.requestedIds = [];
+  // The repository answers in catalog order, best translation first: g2 before g1
+  state.games = [
+    { id: 'g2', name: 'Portal 2', is_adult: false, ai: null },
+    { id: 'g1', name: 'Portal 2', is_adult: false, ai: null },
+  ];
+});
+
+describe('fetchTwitchStreams', () => {
+  it('names a stream after its best visible translation and drops streams with none', async () => {
+    state.rpc.mockResolvedValueOnce({
+      data: {
+        fetchedAt: fresh,
+        ok: true,
+        streams: [
+          serverStream('a', ['g1', 'hidden-here', 'g2']),
+          serverStream('b', ['hidden-here']),
+        ],
+      },
+      error: null,
+    });
+    const result = await fetchTwitchStreams();
+
+    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams');
+    expect(state.requestedIds).toEqual([['g1', 'hidden-here', 'g2']]);
+    expect(result?.fetchedAt).toBe(fresh);
+    expect(result?.streams).toEqual([
+      {
+        ...serverStream('a', ['g2', 'g1']),
+        game: { id: 'g2', name: 'Portal 2', isAdult: false, isAiOnly: false },
+      },
+    ]);
+  });
+
+  it.each([
+    ['its listed translation', 'g2', true],
+    ['another visible translation', 'g1', true],
+    ['no visible translation', 'hidden-here', false],
+  ])('marks a stream adult by %s', async (_, adultId, expected) => {
+    state.games = state.games.map((game) => ({ ...game, is_adult: game.id === adultId }));
+    state.rpc.mockResolvedValueOnce({
+      data: {
+        fetchedAt: fresh,
+        streams: [serverStream('a', ['g1', 'g2', 'hidden-here'])],
+      },
+      error: null,
+    });
+
+    const result = await fetchTwitchStreams();
+
+    expect(result?.streams[0].game.isAdult).toBe(expected);
+  });
+
+  it.each([
+    ['its human translation, ahead of a better placed AI one', ['g2'], 'g1', false],
+    ['an AI translation when it has no other', ['g1', 'g2'], 'g2', true],
+  ])('names a game by %s', async (_, aiIds, id, isAiOnly) => {
+    state.games = state.games.map((game) => ({
+      ...game,
+      ai: aiIds.includes(game.id) ? 'full' : null,
+    }));
+    state.rpc.mockResolvedValueOnce({
+      data: { fetchedAt: fresh, streams: [serverStream('a', ['g1', 'g2'])] },
+      error: null,
+    });
+
+    const result = await fetchTwitchStreams();
+
+    expect(result?.streams[0].game).toMatchObject({ id, isAiOnly });
+  });
+
+  it('answers null and only warns when no HTTP answer came', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    state.rpc.mockResolvedValueOnce({
+      data: null,
+      error: { message: 'TypeError: fetch failed' },
+      status: 0,
+    });
+
+    expect(await fetchTwitchStreams()).toBeNull();
+    expect(warn).toHaveBeenCalledWith(
+      '[Twitch] get_twitch_streams got no answer:',
+      'TypeError: fetch failed'
+    );
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a server error', { data: null, error: { message: 'boom' }, status: 500 }],
+    ['a malformed answer', { data: { fetchedAt: fresh, streams: 'nope' }, error: null }],
+  ])('rejects on %s', async (_, answer) => {
+    state.rpc.mockResolvedValueOnce(answer);
+    await expect(fetchTwitchStreams()).rejects.toBeDefined();
+  });
+});

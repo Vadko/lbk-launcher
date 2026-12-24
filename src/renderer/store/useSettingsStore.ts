@@ -67,8 +67,10 @@ interface SettingsStore {
   selectedTagIds: number[];
   favoriteGameIds: string[];
   notificationSoundsEnabled: boolean;
+  twitchStreamPopupEnabled: boolean;
   setSortOrder: (order: SortOrderType) => void;
   toggleNotificationSounds: () => void;
+  toggleTwitchStreamPopup: () => void;
   setSpecialFilter: (filter: SpecialFilterType | null) => void;
   setSelectedContentTypes: (types: ContentTypeFilterType[]) => void;
   setSelectedTranslationTypes: (types: TranslationTypeFilterType[]) => void;
@@ -132,10 +134,13 @@ export const useSettingsStore = create<SettingsStore>()(
       selectedTagIds: [],
       favoriteGameIds: [],
       notificationSoundsEnabled: true,
+      twitchStreamPopupEnabled: true,
       setSortOrder: (sortOrder) => set({ sortOrder }),
 
       toggleNotificationSounds: () =>
         set((state) => ({ notificationSoundsEnabled: !state.notificationSoundsEnabled })),
+      toggleTwitchStreamPopup: () =>
+        set((state) => ({ twitchStreamPopupEnabled: !state.twitchStreamPopupEnabled })),
 
       setSpecialFilter: (specialFilter) => set({ specialFilter }),
 
@@ -307,6 +312,7 @@ export const useSettingsStore = create<SettingsStore>()(
         selectedTagIds: state.selectedTagIds,
         favoriteGameIds: state.favoriteGameIds,
         notificationSoundsEnabled: state.notificationSoundsEnabled,
+        twitchStreamPopupEnabled: state.twitchStreamPopupEnabled,
       }),
     }
   )

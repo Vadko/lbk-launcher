@@ -53,6 +53,7 @@ const electronAPI: ElectronAPI = {
   setSteamArtwork: invoke('set-steam-artwork'),
   checkPlatformCompatibility: invoke('check-platform-compatibility'),
   fetchNewsFeed: invoke('fetch-news-feed'),
+  fetchTwitchStreams: invoke('twitch:streams'),
   openExternal: invoke('open-external'),
   selectGameFolder: invoke('select-game-folder'),
   addWinePrefix: invoke('wine:add-prefix'),

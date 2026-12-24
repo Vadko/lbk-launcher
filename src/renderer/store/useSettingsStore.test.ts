@@ -54,3 +54,22 @@ describe('useSettingsStore interface sounds', () => {
     expect(persisted()).not.toHaveProperty('gamepadSoundsEnabled');
   });
 });
+
+describe('useSettingsStore Twitch stream card', () => {
+  it('turns the card on for a store saved before the setting existed', async () => {
+    useSettingsStore.setState({ twitchStreamPopupEnabled: true });
+    saved.set('lbk-settings', JSON.stringify({ state: {}, version: 1 }));
+
+    await useSettingsStore.persist.rehydrate();
+
+    expect(useSettingsStore.getState().twitchStreamPopupEnabled).toBe(true);
+  });
+
+  it('saves the card as turned off', () => {
+    useSettingsStore.setState({ twitchStreamPopupEnabled: true });
+
+    useSettingsStore.getState().toggleTwitchStreamPopup();
+
+    expect(persisted().twitchStreamPopupEnabled).toBe(false);
+  });
+});

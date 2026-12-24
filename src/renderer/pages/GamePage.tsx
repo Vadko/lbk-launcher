@@ -35,6 +35,7 @@ import { AuthorSubscriptionModal } from '../components/Modal/AuthorSubscriptionM
 import { FeedbackModal } from '../components/Modal/FeedbackModal';
 import { InstallOptionsDialog } from '../components/Modal/InstallOptionsDialog';
 import { Placement } from '../components/Placements/Placement';
+import { TwitchStreamPopup } from '../components/Streams/TwitchStreamPopup';
 
 import { AppActionIcon } from '../components/ui/AppActionIcon';
 import { Button } from '../components/ui/Button';
@@ -252,6 +253,8 @@ export function GamePage() {
     placeholderData: keepPreviousData,
   });
 
+  const [narrowBanner, setNarrowBanner] = useState<HTMLElement | null>(null);
+  const [squareBanner, setSquareBanner] = useState<HTMLElement | null>(null);
   const bannerInfo: BannerInfo =
     !selectedGame || (!banners && !bannersFailed)
       ? EMPTY_BANNER_INFO
@@ -797,6 +800,7 @@ export function GamePage() {
             {bannerInfo.placementType === 'narrow' && (
               <motion.div
                 key="narrow"
+                ref={setNarrowBanner}
                 initial={{ opacity: 0, height: 0, marginBottom: 0 }}
                 animate={{ opacity: 1, height: 'auto', marginBottom: 24 }}
                 exit={{ opacity: 0, height: 0, marginBottom: 0 }}
@@ -823,6 +827,7 @@ export function GamePage() {
               <InfoCard game={selectedGame} />
             </div>
             <motion.div
+              ref={setSquareBanner}
               animate={{
                 width: bannerInfo.placementType === 'small_square' ? 320 : 0,
                 opacity: bannerInfo.placementType === 'small_square' ? 1 : 0,
@@ -966,6 +971,14 @@ export function GamePage() {
             )}
           </div>
         </LayoutGroup>
+        {(banners || bannersFailed) && !isPreviousBanner && (
+          <TwitchStreamPopup
+            gameId={selectedGame.id}
+            narrowBanner={narrowBanner}
+            // Without an id it is our own support block, which nobody pays for
+            squareBanner={bannerInfo.data?.id ? squareBanner : null}
+          />
+        )}
       </div>
     </>
   );

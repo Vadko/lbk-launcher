@@ -11,6 +11,7 @@ import { HomePage } from './pages/HomePage';
 import { NewsPage } from './pages/NewsPage';
 import { RatingsPage } from './pages/RatingsPage';
 import { SitePage } from './pages/SitePage';
+import { StreamsPage } from './pages/StreamsPage';
 import { useSettingsStore } from './store/useSettingsStore';
 import { useStore } from './store/useStore';
 import { trackEvent } from './utils/analytics';
@@ -314,6 +315,7 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="/news" element={<NewsPage />} />
           <Route path="/ratings" element={<RatingsPage />} />
+          <Route path="/streams" element={<StreamsPage />} />
           <Route path="/site/:page" element={<SitePage />} />
           <Route path="/game/:gameId" element={<GamePage />} />
         </Route>

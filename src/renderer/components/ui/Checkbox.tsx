@@ -16,6 +16,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
         role="checkbox"
         aria-checked={checked}
         type="button"
+        data-gamepad-action
         id={id}
         onClick={() => onCheckedChange(!checked)}
         className={`

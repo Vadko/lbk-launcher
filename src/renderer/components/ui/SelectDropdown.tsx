@@ -98,6 +98,7 @@ export function SelectDropdown({
       <button
         ref={buttonRef}
         onClick={handleToggle}
+        data-gamepad-action
         className="w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm bg-glass border border-border hover:bg-glass-hover hover:border-border-hover transition-all duration-200"
       >
         <span className="text-text-main truncate" title={displayText}>
@@ -118,7 +119,7 @@ export function SelectDropdown({
             transition={{ duration: 0.15 }}
             className={`absolute left-0 right-0 ${
               dropdownPosition === 'below' ? 'top-full mt-1' : 'bottom-full mb-1'
-            } bg-bg-dark border border-border rounded-lg shadow-xl z-60 overflow-hidden`}
+            } floating-surface bg-bg-dark border border-border rounded-lg shadow-xl z-60 overflow-hidden`}
             data-gamepad-dropdown
           >
             <div

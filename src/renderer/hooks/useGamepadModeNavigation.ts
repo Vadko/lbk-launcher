@@ -7,6 +7,8 @@ import {
 } from '../store/useGamepadModeStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useStore } from '../store/useStore';
+import { autoPickTargets } from '../utils/autoPickTargets';
+import { bottomAboveCards } from '../utils/bottomAboveCards';
 import { clearGamepadSelected } from '../utils/clearGamepadSelected';
 import {
   playBackSound,
@@ -187,7 +189,10 @@ const revealInContainer = (el: HTMLElement, container: HTMLElement) => {
   const r = el.getBoundingClientRect();
   const c = container.getBoundingClientRect();
   const top = c.top + coveredBy(getStickyBars(container), el) + REVEAL_MARGIN_TOP;
-  const bottom = c.bottom - REVEAL_MARGIN_BOTTOM;
+  const cards = Array.from(document.querySelectorAll('[data-gamepad-overlay]'))
+    .filter((card) => !card.contains(el))
+    .map((card) => card.getBoundingClientRect());
+  const bottom = bottomAboveCards(r, cards, c.bottom - REVEAL_MARGIN_BOTTOM);
   let delta = 0;
   if (r.top < top || r.height > bottom - top) {
     delta = r.top - top;
@@ -754,11 +759,8 @@ export function useGamepadModeNavigation(enabled = true) {
       const isOnScreen = (el: HTMLElement) => intersects(el, root, coveredBy(bars, el));
       const onScreen = items.filter(isOnScreen);
       // A stuck bar never leaves the screen, so picking from what is visible starts below it
-      const stuckBars = bars.filter((bar) => isStuck(bar, root));
-      const belowBars = onScreen.filter(
-        (el) => !stuckBars.some((bar) => bar.el.contains(el))
-      );
-      const visibleItems = belowBars.length > 0 ? belowBars : onScreen;
+      const stuckBars = bars.filter((bar) => isStuck(bar, root)).map((bar) => bar.el);
+      const visibleItems = autoPickTargets(onScreen, stuckBars);
       const current = findCurrent(items);
       const currentVisible = !!current && isOnScreen(current);
 
@@ -771,10 +773,11 @@ export function useGamepadModeNavigation(enabled = true) {
           el.hasAttribute('data-gamepad-primary-action')
         );
         const target = primary ?? visibleItems[0];
+        // With nothing to pick the frame goes on, so the d-pad and triggers still scroll
         if (target) {
           moveFocusTo(target, root);
+          return;
         }
-        return;
       }
 
       if (f.pressed(GAMEPAD_BUTTON.LT) || f.pressed(GAMEPAD_BUTTON.RT)) {
