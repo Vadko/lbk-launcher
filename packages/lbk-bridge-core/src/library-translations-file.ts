@@ -25,5 +25,5 @@ export interface TranslationsFile {
   stamp: string;
   labels: LibraryLabels;
   // By Steam app id, in display order.
-  apps: Record<string, TranslationEntry[]>;
+  apps: Record<string, readonly TranslationEntry[]>;
 }

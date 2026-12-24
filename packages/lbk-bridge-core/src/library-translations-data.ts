@@ -31,19 +31,20 @@ export interface LibraryTranslations {
   apps: ReadonlyMap<number, readonly TranslationEntry[]>;
 }
 
+// A broken entry is dropped alone, so the rest of the list still shows.
+const parseEntries = (list: unknown): readonly TranslationEntry[] =>
+  G.isArray(list)
+    ? list.flatMap((item: unknown) => entrySchema.safeParse(item).data ?? [])
+    : [];
+
 export function parseLibraryTranslations(raw: unknown): LibraryTranslations | null {
   const file = fileSchema.safeParse(raw).data;
   if (!file) {
     return null;
   }
-  const apps = new Map<number, readonly TranslationEntry[]>();
-  for (const [appid, list] of Object.entries(file.apps)) {
-    const entries = (G.isArray(list) ? list : []).flatMap(
-      (item: unknown) => entrySchema.safeParse(item).data ?? []
-    );
-    if (isAppId(appid) && entries.length > 0) {
-      apps.set(Number(appid), entries);
-    }
-  }
-  return { labels: file.labels, apps };
+  const apps = Object.entries(file.apps)
+    .filter(([appid]) => isAppId(appid))
+    .map(([appid, list]) => [Number(appid), parseEntries(list)] as const)
+    .filter(([, entries]) => entries.length > 0);
+  return { labels: file.labels, apps: new Map(apps) };
 }

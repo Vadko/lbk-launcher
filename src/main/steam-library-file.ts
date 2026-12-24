@@ -3,6 +3,7 @@ import type {
   TranslationEntry,
   TranslationsFile,
 } from '@lbk/bridge-core/library-translations-file';
+import { A, D, pipe } from '@mobily/ts-belt';
 import { sha256 } from '@/main/utils/hash';
 import { formatDownloads } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
@@ -60,6 +61,13 @@ function infoText(game: SteamLibraryGame): string {
     .join(' · ');
 }
 
+const toEntry = (game: SteamLibraryGame): TranslationEntry => ({
+  id: game.id,
+  slug: game.slug || game.id,
+  team: game.team,
+  info: infoText(game),
+});
+
 export function buildTranslationsFile(
   games: readonly SteamLibraryGame[]
 ): TranslationsFile {
@@ -72,13 +80,12 @@ export function buildTranslationsFile(
     toggleHint: t('steamLibrary.toggleHint'),
     unknownTeam: t('gameCard.unknownAuthor'),
   };
-  const apps: Record<string, TranslationEntry[]> = {};
-  for (const game of games) {
-    const { id, slug, team, steam_app_id: appId } = game;
-    if (appId && isPublicGame(game)) {
-      (apps[appId] ??= []).push({ id, slug: slug || id, team, info: infoText(game) });
-    }
-  }
+  const apps = pipe(
+    games,
+    A.filter((game) => game.steam_app_id !== null && isPublicGame(game)),
+    A.groupBy((game) => String(game.steam_app_id)),
+    D.map((translations) => A.map(translations ?? [], toEntry))
+  );
   const stamp = sha256(JSON.stringify({ labels, apps })).slice(0, 16);
   return { v: 1, stamp, labels, apps };
 }
