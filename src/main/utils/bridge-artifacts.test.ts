@@ -203,7 +203,7 @@ interface ExternalStore {
 const CDP_BROWSER = 'ws://127.0.0.1:8080/devtools/browser/5f1e';
 
 describe('Decky bundle', () => {
-  let store: ExternalStore | undefined;
+  const captured: { store?: ExternalStore } = {};
   const fetchNoCors = vi.fn((_url: string, _init?: RequestInit) =>
     Promise.resolve({
       ok: true,
@@ -211,7 +211,7 @@ describe('Decky bundle', () => {
     })
   );
   beforeEach(() => {
-    store = undefined;
+    delete captured.store;
     fetchNoCors.mockClear();
     // @decky/api connects to the loader when the bundle is imported.
     vi.stubGlobal('window', globalThis);
@@ -230,7 +230,7 @@ describe('Decky bundle', () => {
       ) => {
         // The library switch reads a boolean from a store of its own.
         if (typeof getSnapshot() === 'string') {
-          store = { subscribe, getSnapshot };
+          captured.store = { subscribe, getSnapshot };
         }
         return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
       },
@@ -303,7 +303,7 @@ describe('Decky bundle', () => {
     expect(ws.sent[0]).toHaveProperty('ops', [...SHARED_STEAM_OPS, ...PLUGIN_ONLY_OPS]);
 
     const onChange = vi.fn();
-    const unsubscribe = store?.subscribe(onChange);
+    const unsubscribe = captured.store?.subscribe(onChange);
     const cn = String(ws.sent[0].cn);
     const sn = 'ef'.repeat(16);
     const sp = await hmacHex(globalThis.crypto.subtle, secret, `server|${cn}|${sn}`);
@@ -311,7 +311,7 @@ describe('Decky bundle', () => {
     await settle();
     ws.onmessage?.({ data: JSON.stringify({ t: 'ready' }) });
     expect(onChange).toHaveBeenCalled();
-    expect(store?.getSnapshot()).toBe(t('deckyPlugin.connected'));
+    expect(captured.store?.getSnapshot()).toBe(t('deckyPlugin.connected'));
 
     unsubscribe?.();
     const calls = onChange.mock.calls.length;
@@ -372,7 +372,7 @@ describe('Decky bundle', () => {
     const { content } = isRecord(plugin) ? plugin : {};
     expect(render(content)).toContain(`>${t('deckyPlugin.waiting')}</div>`);
     const onChange = vi.fn();
-    const unsubscribe = store?.subscribe(onChange);
+    const unsubscribe = captured.store?.subscribe(onChange);
 
     // What a Millennium copy's start() does with the copy it finds.
     const decky: unknown = Reflect.get(globalThis, '__LBK_BRIDGE__');
@@ -382,7 +382,7 @@ describe('Decky bundle', () => {
       takeOver('millennium');
     }
     expect(onChange).toHaveBeenCalled();
-    expect(store?.getSnapshot()).toBe(t('deckyPlugin.viaMillennium'));
+    expect(captured.store?.getSnapshot()).toBe(t('deckyPlugin.viaMillennium'));
     expect(FakeSocket.instances.find((s) => s.url === CDP_BROWSER)?.readyState).toBe(3);
     unsubscribe?.();
     dismount(plugin);

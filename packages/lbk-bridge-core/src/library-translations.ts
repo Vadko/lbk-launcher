@@ -31,7 +31,7 @@ interface LibraryTranslationsDeps {
 // Shows LBK's translations on the library's game page, from translations.json.
 export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   const { steam, readJson, signal, requests, shortcut, settings } = deps;
-  let data: LibraryTranslations | null = null;
+  const state: { data: LibraryTranslations | null } = { data: null };
   const patches = new Set<PropsPatch>();
   const refresh = (): void => {
     for (const patch of patches) {
@@ -48,7 +48,7 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   const load = async (): Promise<void> => {
     const next = parseLibraryTranslations(await readJson('translations.json'));
     if (!signal.aborted) {
-      data = next;
+      state.data = next;
       refresh();
     }
   };
@@ -60,6 +60,7 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   );
 
   const viewProps = (appid: number): ViewProps | undefined => {
+    const { data } = state;
     const entries = settings.shown() ? data?.apps.get(appid) : undefined;
     return data && entries
       ? {
@@ -114,7 +115,7 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
       return;
     }
     patches.add(patch);
-    if (!data) {
+    if (!state.data) {
       await load();
     }
   };
@@ -156,7 +157,7 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
   const ops: OpHandlers<Pick<PluginOnlySteamOps, 'translationsReload'>> = {
     translationsReload: async () => {
       await load();
-      return { apps: data?.apps.size ?? 0 };
+      return { apps: state.data?.apps.size ?? 0 };
     },
   };
 
@@ -164,10 +165,10 @@ export function createLibraryTranslations(deps: LibraryTranslationsDeps) {
     ops,
     // For the hosts' settings pages, which may open before any game page.
     async labels(): Promise<LibraryLabels | undefined> {
-      if (!data) {
+      if (!state.data) {
         await load().catch((e: unknown) => console.warn('[LBK] library labels', e));
       }
-      return data?.labels;
+      return state.data?.labels;
     },
     start(): void {
       for (const extend of [extendDesktop, extendBigPicture]) {

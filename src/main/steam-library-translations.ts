@@ -14,7 +14,13 @@ const SYNC_DELAY_MS = 2000;
 // Someone downloads a translation every few minutes, and each write is the whole file.
 const COUNTERS_INTERVAL_MS = 30 * 60_000;
 
-let writtenStamp: string | null = null;
+interface SyncState {
+  writtenStamp: string | null;
+  countersTimer: NodeJS.Timeout | null;
+  countersDueAt: number;
+}
+
+const state: SyncState = { writtenStamp: null, countersTimer: null, countersDueAt: 0 };
 
 async function reloadPlugin(): Promise<void> {
   if (!isPluginConnected()) {
@@ -33,11 +39,11 @@ async function reloadPlugin(): Promise<void> {
 async function syncTranslations(): Promise<void> {
   try {
     const file = buildTranslationsFile(readSteamLibraryRows(readHideAiTranslations()));
-    if (file.stamp === writtenStamp) {
+    if (file.stamp === state.writtenStamp) {
       return;
     }
     writeBridgePluginData('translations.json', file);
-    writtenStamp = file.stamp;
+    state.writtenStamp = file.stamp;
     await reloadPlugin();
   } catch (error) {
     console.warn('[SteamBridge] Library translations sync failed:', error);
@@ -46,17 +52,14 @@ async function syncTranslations(): Promise<void> {
 
 const syncSoon = F.debounce(() => void syncTranslations(), SYNC_DELAY_MS);
 
-let countersTimer: NodeJS.Timeout | undefined;
-let countersDueAt = 0;
-
 function syncCounters(): void {
-  countersTimer ??= setTimeout(
+  state.countersTimer ??= setTimeout(
     () => {
-      countersTimer = undefined;
-      countersDueAt = performance.now() + COUNTERS_INTERVAL_MS;
+      state.countersTimer = null;
+      state.countersDueAt = performance.now() + COUNTERS_INTERVAL_MS;
       void syncTranslations();
     },
-    Math.max(SYNC_DELAY_MS, countersDueAt - performance.now())
+    Math.max(SYNC_DELAY_MS, state.countersDueAt - performance.now())
   );
 }
 

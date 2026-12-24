@@ -8,37 +8,42 @@ const FIBER_KEY = '__reactFiber$';
 
 type Fiber = Record<string, unknown>;
 
-// Breadth-first over child and sibling links until visit() returns true.
-function someFiber(root: unknown, visit: (fiber: Fiber) => boolean): boolean {
+// Breadth-first over child and sibling links until read() finds something.
+function findInFibers<T>(
+  root: unknown,
+  read: (fiber: Fiber) => T | undefined
+): T | undefined {
   const queue: unknown[] = [root];
-  for (let i = 0; i < queue.length && i < WALK_LIMIT; i += 1) {
-    const fiber = queue[i];
+  for (const [i, fiber] of queue.entries()) {
+    if (i >= WALK_LIMIT) {
+      return undefined;
+    }
     if (G.isObject(fiber)) {
-      if (visit(fiber)) {
-        return true;
+      const found = read(fiber);
+      if (found !== undefined) {
+        return found;
       }
       queue.push(fiber.child, fiber.sibling);
     }
   }
-  return false;
+  return undefined;
 }
 
 export function findQueryClient(root: unknown): QueryClient | undefined {
-  let client: QueryClient | undefined;
-  someFiber(root, ({ memoizedProps: props }) => {
-    client = G.isObject(props) && isQueryClient(props.client) ? props.client : undefined;
-    return client !== undefined;
-  });
-  return client;
+  return findInFibers(root, ({ memoizedProps: props }) =>
+    G.isObject(props) && isQueryClient(props.client) ? props.client : undefined
+  );
 }
 
 // Server HTML React has not hydrated yet: the root itself, or a Suspense or Activity boundary below it.
 export function hasDehydratedFibers(root: unknown): boolean {
-  return someFiber(root, ({ memoizedState: state }) =>
-    G.isObject(state)
-      ? state.isDehydrated === true || G.isNotNullable(state.dehydrated)
-      : false
+  const found = findInFibers(root, ({ memoizedState: state }) =>
+    G.isObject(state) &&
+    (state.isDehydrated === true || G.isNotNullable(state.dehydrated))
+      ? true
+      : undefined
   );
+  return found === true;
 }
 
 // The current HostRoot fiber of what createRoot/hydrateRoot returned.
@@ -53,7 +58,19 @@ const ownProperty = (el: object, prefix: string): unknown => {
   return key === undefined ? undefined : Reflect.get(el, key);
 };
 
-export const elementFiber = (el: object): unknown => ownProperty(el, FIBER_KEY);
+const elementFiber = (el: object): unknown => ownProperty(el, FIBER_KEY);
+
+// The element's own fiber first, then its parents up to the limit.
+export function fibersAbove(el: object, limit: number): Fiber[] {
+  const own = elementFiber(el);
+  const chain = G.isObject(own) ? [own] : [];
+  for (const { return: parent } of chain) {
+    if (chain.length < limit && G.isObject(parent)) {
+      chain.push(parent);
+    }
+  }
+  return chain;
+}
 
 // A container keeps the HostRoot fiber React made first; after a commit the live one is its FiberRoot's current.
 export function containerRootFiber(el: object): unknown {
@@ -67,13 +84,10 @@ export function containerRootFiber(el: object): unknown {
 
 // The nearest provider above a node React rendered; a portal's parent chain leads through the tree that rendered it.
 export function queryClientAbove(el: object): QueryClient | undefined {
-  let fiber = elementFiber(el);
-  for (let depth = 0; G.isObject(fiber) && depth < WALK_LIMIT; depth += 1) {
-    const props = fiber.memoizedProps;
+  for (const { memoizedProps: props } of fibersAbove(el, WALK_LIMIT)) {
     if (G.isObject(props) && isQueryClient(props.client)) {
       return props.client;
     }
-    fiber = fiber.return;
   }
   return undefined;
 }

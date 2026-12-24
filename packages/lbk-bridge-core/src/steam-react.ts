@@ -1,5 +1,5 @@
 import { G } from '@mobily/ts-belt';
-import { elementFiber } from './achievement-page-fiber';
+import { fibersAbove } from './achievement-page-fiber';
 
 const MAX_DEPTH = 8;
 
@@ -25,8 +25,7 @@ export function steamReact(
   link: Element | null
 ): SteamReact | undefined {
   const Component: unknown = Object.getPrototypeOf(instance.constructor);
-  let fiber = link ? elementFiber(link) : undefined;
-  for (let depth = 0; G.isObject(fiber) && depth < MAX_DEPTH; depth += 1) {
+  for (const fiber of link ? fibersAbove(link, MAX_DEPTH) : []) {
     const props = fiber.memoizedProps;
     if (G.isObject(props) && G.isFunction(props.onActivate)) {
       const sample = props.children;
@@ -46,7 +45,6 @@ export function steamReact(
         }),
       };
     }
-    fiber = fiber.return;
   }
   return undefined;
 }

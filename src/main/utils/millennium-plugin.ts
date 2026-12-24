@@ -7,7 +7,7 @@ import { readPluginManifest } from '@/main/plugin-host/plugin-manifest';
 import { isSteamStopped } from '@/main/steam-process/lifecycle';
 import { dirSwapPath, replaceDirAtomic } from './atomic-write';
 import { BRIDGE_DATA_FILES, type BridgeDataFile } from './bridge-data-files';
-import { readFileOrNull } from './fs-safe';
+import { readFileOrNull, readTextOrNull } from './fs-safe';
 import {
   detectMillennium,
   planEnabledPluginsEdit,
@@ -216,10 +216,8 @@ async function editEnabledPlugins(enable: boolean): Promise<ConfigEditResult> {
   if (!configPath) {
     return 'no-config';
   }
-  let raw: string;
-  try {
-    raw = fs.readFileSync(configPath, 'utf8');
-  } catch {
+  const raw = readTextOrNull(configPath);
+  if (raw === null) {
     return 'no-config';
   }
 

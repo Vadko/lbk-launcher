@@ -1,5 +1,5 @@
 import { G } from '@mobily/ts-belt';
-import { elementFiber } from './achievement-page-fiber';
+import { fibersAbove } from './achievement-page-fiber';
 import {
   type ComponentInstance,
   isInstance,
@@ -29,12 +29,10 @@ const isSectionProps = (props: unknown): props is SectionProps =>
   G.isFunction(props.parent.RegisterSection);
 
 function sectionAbove(link: Element): ComponentInstance | undefined {
-  let fiber = elementFiber(link);
-  for (let depth = 0; G.isObject(fiber) && depth < MAX_DEPTH; depth += 1) {
-    if (isSectionProps(fiber.memoizedProps) && isInstance(fiber.stateNode)) {
-      return fiber.stateNode;
+  for (const { memoizedProps, stateNode } of fibersAbove(link, MAX_DEPTH)) {
+    if (isSectionProps(memoizedProps) && isInstance(stateNode)) {
+      return stateNode;
     }
-    fiber = fiber.return;
   }
   return undefined;
 }

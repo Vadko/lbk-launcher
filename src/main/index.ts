@@ -48,7 +48,7 @@ Sentry.init({
   ],
 });
 
-let pendingDeepLink: string | null = null;
+const deepLink: { pending: string | null } = { pending: null };
 
 function handleDeepLink(url: string) {
   console.log('[DeepLink] Received URL:', url);
@@ -60,7 +60,7 @@ function handleDeepLink(url: string) {
       mainWindow.webContents.send('deep-link', parsed);
     } else {
       // Window not ready yet, save for later
-      pendingDeepLink = url;
+      deepLink.pending = url;
     }
   }
 }
@@ -173,8 +173,7 @@ import { startSteamBridge } from './utils/steam-bridge-lifecycle';
 import { createMainWindow, getMainWindow, markPageReady, showMainWindow } from './window';
 
 // Global managers
-let syncManager: SyncManager | null = null;
-let realtimeManager: SupabaseRealtimeManager | null = null;
+const services: { realtime: SupabaseRealtimeManager | null } = { realtime: null };
 
 // Single instance lock - prevent multiple instances of the app
 const gotTheLock = app.requestSingleInstanceLock();
@@ -267,9 +266,9 @@ if (!gotTheLock) {
   // Flush a deep link buffered before the renderer's listener was registered.
   ipcMain.on('renderer-ready', () => {
     markPageReady();
-    if (pendingDeepLink) {
-      handleDeepLink(pendingDeepLink);
-      pendingDeepLink = null;
+    if (deepLink.pending) {
+      handleDeepLink(deepLink.pending);
+      deepLink.pending = null;
     }
   });
 
@@ -286,7 +285,7 @@ if (!gotTheLock) {
         arg.startsWith(`${DEEP_LINK_PROTOCOL}://`)
       );
       if (deepLinkUrl) {
-        pendingDeepLink = deepLinkUrl;
+        deepLink.pending = deepLinkUrl;
       }
     }
 
@@ -321,7 +320,7 @@ if (!gotTheLock) {
 
     // Start sync with retry and an overall timeout
     console.log('[Main] Starting sync with Supabase...');
-    syncManager = SyncManager.getInstance();
+    const syncManager = SyncManager.getInstance();
 
     try {
       setSyncStatus('syncing');
@@ -354,15 +353,16 @@ if (!gotTheLock) {
     }
 
     console.log('[Main] Setting up realtime subscription...');
-    realtimeManager = new SupabaseRealtimeManager();
+    const realtimeManager = new SupabaseRealtimeManager();
+    services.realtime = realtimeManager;
     const gamesChannel = createGamesBroadcastSubscription(
       (game) => {
         // Update the local DB via SyncManager
-        syncManager?.handleRealtimeUpdate(game);
+        syncManager.handleRealtimeUpdate(game);
       },
       (gameId) => {
         // Delete from the local DB via SyncManager
-        syncManager?.handleRealtimeDelete(gameId).catch((err) => {
+        syncManager.handleRealtimeDelete(gameId).catch((err) => {
           console.error('[Main] Realtime delete failed:', err);
         });
       }
@@ -410,12 +410,12 @@ if (!gotTheLock) {
       startSteamWatcher();
       startStoreLibraryWatcher();
       startInstallationWatcher(() => {
-        syncManager?.processPendingDeletions().catch((err) => {
+        syncManager.processPendingDeletions().catch((err) => {
           console.error('[Main] Failed to process pending deletions:', err);
         });
       });
       appEvents.on('workshop-installs-changed', () => {
-        syncManager?.processPendingDeletions().catch((err) => {
+        syncManager.processPendingDeletions().catch((err) => {
           console.error('[Main] Failed to process pending deletions:', err);
         });
       });
@@ -442,9 +442,8 @@ if (!gotTheLock) {
 
   // Track session end and playtime before quit
   // Use will-quit with preventDefault to ensure async operations complete
-  // skipQuitTracking is set by clear-cache/clear-all-data to avoid delaying relaunch
-  let isQuitting = false;
-  let skipQuitTracking = false;
+  // skipTracking is set by clear-cache/clear-all-data to avoid delaying relaunch
+  const quit = { isQuitting: false, skipTracking: false };
 
   // macOS keeps the app alive after its last window closes, so services stop only on a real quit.
   const stopBackgroundServices = () => {
@@ -453,12 +452,12 @@ if (!gotTheLock) {
     stopDeckyWatcher();
     stopStoreLibraryWatcher();
     stopInstallationWatcher();
-    realtimeManager?.unsubscribe();
+    services.realtime?.unsubscribe();
     closeDatabase();
   };
 
   ipcMain.on('skip-quit-tracking', () => {
-    skipQuitTracking = true;
+    quit.skipTracking = true;
   });
 
   // Deletes bridge.json so the Millennium plugin stops dialing a dead port.
@@ -470,12 +469,12 @@ if (!gotTheLock) {
   });
 
   app.on('will-quit', (event) => {
-    if (isQuitting || skipQuitTracking) {
+    if (quit.isQuitting || quit.skipTracking) {
       return; // Already processing or skipped by clear-cache
     }
 
     event.preventDefault();
-    isQuitting = true;
+    quit.isQuitting = true;
 
     console.log('[Main] App quitting, sending tracking data...');
 

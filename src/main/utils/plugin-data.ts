@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import { writeFileAtomic } from './atomic-write';
 import { BRIDGE_DATA_FILES, type BridgeDataFile } from './bridge-data-files';
 import { DECKY_PLUGIN_DIR, detectDeckyPluginSync } from './decky';
+import { readTextOrNull } from './fs-safe';
 import { millenniumPluginDataDir } from './millennium-plugin';
 import { isWindows } from './platform';
 import { writeUserOnlyFile } from './user-only-file';
@@ -83,13 +84,7 @@ export function deleteBridgePluginData(file: BridgeDataFile): void {
 export function resyncBridgePluginData(): void {
   for (const dir of targets(true)) {
     for (const [file, content] of pendingData) {
-      let current: string | null = null;
-      try {
-        current = fs.readFileSync(path.join(dir, file), 'utf8');
-      } catch {
-        current = null;
-      }
-      if (current !== content) {
+      if (readTextOrNull(path.join(dir, file)) !== content) {
         writeTo(dir, file, content);
       }
     }

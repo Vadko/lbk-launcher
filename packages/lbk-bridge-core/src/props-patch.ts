@@ -26,20 +26,20 @@ export function patchProps(
   }
   const steamProps = new WeakMap<object, unknown>();
   const instances = new Set<WeakRef<ComponentInstance>>();
-  let extended = new WeakMap<object, object>();
+  const cache = { extended: new WeakMap<object, object>() };
 
   const extendOnce = (props: unknown): unknown => {
     if (!G.isObject(props)) {
       return props;
     }
-    const known = extended.get(props);
+    const known = cache.extended.get(props);
     if (known) {
       return known;
     }
     try {
       const next = extend(props);
       if (next) {
-        extended.set(props, next);
+        cache.extended.set(props, next);
         return next;
       }
     } catch (e) {
@@ -82,7 +82,7 @@ export function patchProps(
 
   return {
     refresh() {
-      extended = new WeakMap();
+      cache.extended = new WeakMap();
       eachInstance((instance) => instance.forceUpdate());
     },
     dispose() {

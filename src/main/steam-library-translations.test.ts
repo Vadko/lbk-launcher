@@ -57,9 +57,9 @@ const row = (likes: number): SteamLibraryRow => ({
 });
 const settle = () => vi.advanceTimersByTimeAsync(5000);
 
-let likes = 0;
+const counter = { likes: 0 };
 beforeEach(async () => {
-  env.rows = [row(++likes)];
+  env.rows = [row(++counter.likes)];
   env.connected = true;
   startSteamLibraryTranslations();
   appEvents.emit('catalog-changed');
@@ -71,7 +71,7 @@ describe('Steam library translations', () => {
   it.each(['catalog-changed', 'hide-ai-changed', 'language-changed'] as const)(
     'writes the file and reloads the plugin on %s',
     async (event) => {
-      env.rows = [row(++likes)];
+      env.rows = [row(++counter.likes)];
       appEvents.emit(event);
       await settle();
       expect(env.write).toHaveBeenCalledExactlyOnceWith(
@@ -93,7 +93,7 @@ describe('Steam library translations', () => {
   it('writes counters at once, then every half an hour, and the catalog without waiting', async () => {
     const halfHour = 30 * 60_000;
     const count = async (event: 'counters-changed' | 'catalog-changed') => {
-      env.rows = [row(++likes)];
+      env.rows = [row(++counter.likes)];
       if (event === 'counters-changed') {
         appEvents.emit(event, []);
       } else {
@@ -121,7 +121,7 @@ describe('Steam library translations', () => {
 
   it('writes once for a burst of events, also without a plugin', async () => {
     env.connected = false;
-    env.rows = [row(++likes)];
+    env.rows = [row(++counter.likes)];
     appEvents.emit('catalog-changed');
     appEvents.emit('counters-changed', []);
     await settle();

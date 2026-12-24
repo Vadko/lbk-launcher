@@ -29,12 +29,12 @@ export function createLibrarySettings(
       return DEFAULTS;
     }
   };
-  let values = read();
+  const state = { values: read() };
 
   const change = (patch: Partial<Values>): void => {
-    values = { ...values, ...patch };
+    state.values = { ...state.values, ...patch };
     try {
-      storage?.setItem(KEY, JSON.stringify(values));
+      storage?.setItem(KEY, JSON.stringify(state.values));
     } catch (e) {
       console.warn('[LBK] library settings not saved', e);
     }
@@ -44,10 +44,10 @@ export function createLibrarySettings(
   };
 
   return {
-    shown: () => values.shown,
+    shown: () => state.values.shown,
     setShown: (shown) => change({ shown }),
-    listOpen: () => values.listOpen,
-    toggleList: () => change({ listOpen: !values.listOpen }),
+    listOpen: () => state.values.listOpen,
+    toggleList: () => change({ listOpen: !state.values.listOpen }),
     subscribe(onChange) {
       listeners.add(onChange);
       return () => listeners.delete(onChange);

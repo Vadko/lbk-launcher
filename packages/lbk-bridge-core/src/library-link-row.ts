@@ -1,5 +1,5 @@
 import { G } from '@mobily/ts-belt';
-import { elementFiber } from './achievement-page-fiber';
+import { fibersAbove } from './achievement-page-fiber';
 import {
   type ComponentInstance,
   isInstance,
@@ -35,12 +35,10 @@ export function findLinkRow(
   document: Pick<Document, 'querySelectorAll'>
 ): LinkRow | undefined {
   for (const region of document.querySelectorAll('[role="region"]')) {
-    let fiber = elementFiber(region);
-    for (let depth = 0; G.isObject(fiber) && depth < MAX_DEPTH; depth += 1) {
-      if (isRowProps(fiber.memoizedProps) && isInstance(fiber.stateNode)) {
-        return { instance: fiber.stateNode, region };
+    for (const { memoizedProps, stateNode } of fibersAbove(region, MAX_DEPTH)) {
+      if (isRowProps(memoizedProps) && isInstance(stateNode)) {
+        return { instance: stateNode, region };
       }
-      fiber = fiber.return;
     }
   }
   return undefined;

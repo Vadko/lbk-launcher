@@ -20,12 +20,12 @@ export interface OpenerDeps {
 
 // Steam drops lbk:// links, so a closed LBK is started by its site in the system browser.
 export function createOpener({ requests, shortcut, openBrowser }: OpenerDeps) {
-  let busy = false;
+  const state = { busy: false };
   return async (entry: TranslationEntry): Promise<void> => {
-    if (busy) {
+    if (state.busy) {
       return;
     }
-    busy = true;
+    state.busy = true;
     try {
       const answer = await requests.ask(entry.id);
       if (answer === 'game-mode') {
@@ -37,7 +37,7 @@ export function createOpener({ requests, shortcut, openBrowser }: OpenerDeps) {
         openBrowser(entry.team ? openPageUrl(entry) : sitePageUrl(entry));
       }
     } finally {
-      busy = false;
+      state.busy = false;
     }
   };
 }

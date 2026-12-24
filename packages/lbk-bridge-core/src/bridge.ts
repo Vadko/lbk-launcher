@@ -113,7 +113,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
   const life = new AbortController();
   const disposed = () => life.signal.aborted;
   const requests = pLimit(1);
-  let socket: BridgeSocket | null = null;
+  const connection: { socket: BridgeSocket | null } = { socket: null };
 
   const delay = abortableDelay(env, life.signal);
 
@@ -212,11 +212,10 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     new Promise<boolean>((resolve) => {
       update({ status: 'connecting' });
       const ws = env.openSocket(`ws://127.0.0.1:${cfg.port}${BRIDGE_WS_PATH}`);
-      socket = ws;
+      connection.socket = ws;
       const cn = toHex(env.crypto.getRandomValues(new Uint8Array(16)));
       const proof = (message: string) => hmacHex(env.crypto.subtle, cfg.secret, message);
-      let sn: string | null = null;
-      let authed = false;
+      const session: { sn: string | null; authed: boolean } = { sn: null, authed: false };
       const handshake = pTimeout(neverSettles(), {
         milliseconds: HANDSHAKE_TIMEOUT_MS,
         customTimers: env,
@@ -234,7 +233,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
           return;
         }
         const frame = serverFrameSchema.safeParse(msg).data;
-        if (authed) {
+        if (session.authed) {
           if (frame?.t === 'ping') {
             send({ t: 'pong', id: frame.id });
           } else if (frame?.t === 'req') {
@@ -244,15 +243,15 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
           }
           return;
         }
-        if (frame?.t === 'challenge' && sn === null) {
+        if (frame?.t === 'challenge' && session.sn === null) {
           if (!safeEqual(await proof(`server|${cn}|${frame.sn}`), frame.sp)) {
             ws.close(4003, 'server auth failed');
             return;
           }
-          sn = frame.sn;
-          send({ t: 'auth', cp: await proof(`client|${sn}|${cn}`) });
-        } else if (frame?.t === 'ready' && sn !== null) {
-          authed = true;
+          session.sn = frame.sn;
+          send({ t: 'auth', cp: await proof(`client|${frame.sn}|${cn}`) });
+        } else if (frame?.t === 'ready' && session.sn !== null) {
+          session.authed = true;
           handshake.clear();
           opens.attach(send);
           update({ status: 'connected', connectedAt: Date.now() });
@@ -283,10 +282,10 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
       ws.onclose = () => {
         opens.detach();
         handshake.clear();
-        if (socket === ws) {
-          socket = null;
+        if (connection.socket === ws) {
+          connection.socket = null;
         }
-        resolve(authed);
+        resolve(session.authed);
       };
     }).catch((e: unknown) => {
       update({ lastError: errText(e) });
@@ -295,35 +294,37 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
 
   const transport = async (): Promise<void> => {
     // LBK writes a new secret whenever a session ends; a stale one means LBK is gone and its port may belong to someone else.
-    let spentSecret: string | null = null;
+    const retry: { spentSecret: string | null; ms: number } = {
+      spentSecret: null,
+      ms: RETRY_MIN_MS,
+    };
     const readConfig = async (): Promise<BridgeConfig | null> => {
       const cfg = bridgeConfigSchema.safeParse(await readJson('bridge.json')).data;
-      if (!cfg || cfg.secret === spentSecret) {
+      if (!cfg || cfg.secret === retry.spentSecret) {
         return null;
       }
       return A.includes(readSpent(), await spentDigest(cfg.secret)) ? null : cfg;
     };
 
-    let retryMs = RETRY_MIN_MS;
     while (!disposed()) {
       const cfg = await readConfig().catch((e: unknown) => {
         update({ lastError: errText(e) });
         return null;
       });
       if (cfg && !disposed() && (await runSession(cfg))) {
-        spentSecret = cfg.secret;
+        retry.spentSecret = cfg.secret;
         // Without localStorage the in-memory spentSecret still covers this Steam session.
         void rememberSpent(cfg.secret).catch(F.ignore);
-        retryMs = RETRY_MIN_MS;
+        retry.ms = RETRY_MIN_MS;
       }
       if (disposed()) {
         return;
       }
       update({ status: 'waiting' });
-      await delay(retryMs);
-      retryMs = opens.expectsConnection()
+      await delay(retry.ms);
+      retry.ms = opens.expectsConnection()
         ? RETRY_MIN_MS
-        : Math.min(retryMs * 2, RETRY_MAX_MS);
+        : Math.min(retry.ms * 2, RETRY_MAX_MS);
     }
   };
 
@@ -334,8 +335,8 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     }
     life.abort();
     update({ status: 'disposed', idle: successor !== undefined && successor !== host });
-    const ws = socket;
-    socket = null;
+    const ws = connection.socket;
+    connection.socket = null;
     if (ws) {
       try {
         ws.close(1000, 'disposed');

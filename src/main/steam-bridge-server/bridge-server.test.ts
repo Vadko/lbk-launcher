@@ -113,12 +113,12 @@ class FakePlugin {
 }
 
 describe('plugin server', () => {
-  let bridge: BridgeJson;
+  const current = {} as { bridge: BridgeJson };
   const plugins: FakePlugin[] = [];
   const sockets: Socket[] = [];
 
   function connect(): FakePlugin {
-    const plugin = new FakePlugin(bridge.port);
+    const plugin = new FakePlugin(current.bridge.port);
     plugins.push(plugin);
     return plugin;
   }
@@ -129,7 +129,7 @@ describe('plugin server', () => {
   beforeEach(async () => {
     pluginData.clear();
     await startSteamBridgeServer();
-    bridge = pluginData.get('bridge.json') as BridgeJson;
+    current.bridge = pluginData.get('bridge.json') as BridgeJson;
   });
 
   afterEach(async () => {
@@ -143,9 +143,9 @@ describe('plugin server', () => {
   });
 
   it('writes bridge.json with a loopback port and a fresh secret, and deletes it on stop', async () => {
-    expect(bridge.v).toBe(1);
-    expect(bridge.port).toBeGreaterThanOrEqual(1024);
-    expect(bridge.secret).toMatch(/^[0-9a-f]{64}$/);
+    expect(current.bridge.v).toBe(1);
+    expect(current.bridge.port).toBeGreaterThanOrEqual(1024);
+    expect(current.bridge.secret).toMatch(/^[0-9a-f]{64}$/);
     await stopSteamBridgeServer();
     expect(pluginData.has('bridge.json')).toBe(false);
   });
@@ -153,7 +153,7 @@ describe('plugin server', () => {
   it('drops a refused client that keeps its side open, so stop does not hang', async () => {
     const socket = connectTcp({
       host: '127.0.0.1',
-      port: bridge.port,
+      port: current.bridge.port,
       allowHalfOpen: true,
     });
     sockets.push(socket);
@@ -162,7 +162,7 @@ describe('plugin server', () => {
     socket.write(
       [
         'GET /lbk-bridge HTTP/1.1',
-        `Host: 127.0.0.1:${bridge.port}`,
+        `Host: 127.0.0.1:${current.bridge.port}`,
         'Upgrade: websocket',
         'Connection: Upgrade',
         'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==',
@@ -187,7 +187,7 @@ describe('plugin server', () => {
     const onConnection = (c: boolean) => events.push(c);
     appEvents.on('plugin-connection', onConnection);
     const plugin = connect();
-    await plugin.handshake(bridge.secret);
+    await plugin.handshake(current.bridge.secret);
     await connected();
     expect(getConnectedPluginInfo()).toEqual({
       pluginVersion: '1.1.0',
@@ -215,7 +215,7 @@ describe('plugin server', () => {
 
   it('rejects ops the plugin did not announce without sending them', async () => {
     const plugin = connect();
-    await plugin.handshake(bridge.secret, ['ping']);
+    await plugin.handshake(current.bridge.secret, ['ping']);
     await connected();
     await expect(
       invokeViaPlugin('setArtwork', {
@@ -253,7 +253,7 @@ describe('plugin server', () => {
 
   it('times out a request but holds the queue until the stale answer arrives', async () => {
     const plugin = connect();
-    await plugin.handshake(bridge.secret);
+    await plugin.handshake(current.bridge.secret);
     await connected();
 
     const slow = invokeViaPlugin('ping', {}, 30);
@@ -272,15 +272,15 @@ describe('plugin server', () => {
 
   it('writes a fresh secret once a session ends, so the old one stops working', async () => {
     const first = connect();
-    await first.handshake(bridge.secret);
+    await first.handshake(current.bridge.secret);
     await connected();
-    const spent = bridge.secret;
+    const spent = current.bridge.secret;
 
     first.ws.close();
     await first.closed();
     await connected(false);
     const rotated = pluginData.get('bridge.json') as BridgeJson;
-    expect(rotated.port).toBe(bridge.port);
+    expect(rotated.port).toBe(current.bridge.port);
     expect(rotated.secret).toMatch(/^[0-9a-f]{64}$/);
     expect(rotated.secret).not.toBe(spent);
 
@@ -296,7 +296,7 @@ describe('plugin server', () => {
 
   it('keeps a connected client that still answers and refuses the newcomer', async () => {
     const first = connect();
-    await first.handshake(bridge.secret);
+    await first.handshake(current.bridge.secret);
     await connected();
     first.ws.on('message', (data) => {
       const msg = JSON.parse(data.toString()) as Message;
@@ -310,7 +310,10 @@ describe('plugin server', () => {
     second.send(helloFrame());
     const challenge = await second.next();
     const sn = challenge.sn as string;
-    second.send({ t: 'auth', cp: await pluginHmac(bridge.secret, `client|${sn}|${CN}`) });
+    second.send({
+      t: 'auth',
+      cp: await pluginHmac(current.bridge.secret, `client|${sn}|${CN}`),
+    });
 
     expect(await second.closed()).toBe(4011);
     expect(first.closeCode).toBeNull();
@@ -319,7 +322,7 @@ describe('plugin server', () => {
 
   it('replaces the old client once it stops answering', async () => {
     const first = connect();
-    await first.handshake(bridge.secret);
+    await first.handshake(current.bridge.secret);
     await connected();
     const pending = expect(invokeViaPlugin('ping', {})).rejects.toThrow(
       'plugin-disconnected'
@@ -327,7 +330,7 @@ describe('plugin server', () => {
     await first.next();
 
     const second = connect();
-    await second.handshake(bridge.secret);
+    await second.handshake(current.bridge.secret);
     expect(await first.closed()).toBe(4009);
     await pending;
     expect(isPluginConnected()).toBe(true);
@@ -348,7 +351,7 @@ describe('plugin server', () => {
     };
     appEvents.on('steam-open-request', onOpen);
     const plugin = connect();
-    await plugin.handshake(bridge.secret);
+    await plugin.handshake(current.bridge.secret);
     await connected();
     plugin.send({ t: 'open', id: 1, gameId: 'x'.repeat(200) });
     plugin.send({ t: 'open', id: 2, gameId: 'unknown' });

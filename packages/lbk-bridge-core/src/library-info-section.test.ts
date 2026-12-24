@@ -70,10 +70,11 @@ describe('sectionsWithLinks', () => {
 
   it('finds the section a link sits in, however deep', () => {
     const instance = makeSection()(props('activity'));
-    let fiber: object = { memoizedProps: instance.props, stateNode: instance };
-    for (let i = 0; i < 50; i += 1) {
-      fiber = { memoizedProps: {}, stateNode: null, return: fiber };
-    }
+    const section = { memoizedProps: instance.props, stateNode: instance };
+    const fiber = Array.from({ length: 50 }).reduce<object>(
+      (parentFiber) => ({ memoizedProps: {}, stateNode: null, return: parentFiber }),
+      section
+    );
     const inside = link(fiber);
     expect(sectionsWithLinks(documentOf(link({}), inside))).toEqual([
       { instance, link: inside },

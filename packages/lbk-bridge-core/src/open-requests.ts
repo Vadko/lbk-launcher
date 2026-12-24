@@ -19,24 +19,29 @@ export interface OpenRequests {
   expectsConnection(): boolean;
 }
 
+interface OpenState {
+  send: ((frame: PluginFrame) => void) | null;
+  nextId: number;
+  starting: { gameId: string; until: number } | null;
+}
+
 export function createOpenRequests(
   timers: Pick<typeof globalThis, 'setTimeout' | 'clearTimeout'>
 ): OpenRequests {
-  let send: ((frame: PluginFrame) => void) | null = null;
-  let nextId = 1;
-  const starting = new Map<'game', { gameId: string; until: number }>();
+  const state: OpenState = { send: null, nextId: 1, starting: null };
   const waiting = new Map<number, (answer: OpenAnswer) => void>();
 
-  const awaited = (): string | undefined => {
-    const game = starting.get('game');
-    return game && performance.now() < game.until ? game.gameId : undefined;
-  };
+  const awaited = (): string | undefined =>
+    state.starting && performance.now() < state.starting.until
+      ? state.starting.gameId
+      : undefined;
 
   const ask = async (gameId: string): Promise<OpenAnswer> => {
+    const { send } = state;
     if (!send) {
       return 'silent';
     }
-    const id = nextId++;
+    const id = state.nextId++;
     const answer = new Promise<OpenAnswer>((resolve) => waiting.set(id, resolve));
     send({ t: 'open', id, gameId });
     try {
@@ -52,15 +57,15 @@ export function createOpenRequests(
 
   return {
     attach(next) {
-      send = next;
+      state.send = next;
       const gameId = awaited();
-      starting.clear();
+      state.starting = null;
       if (gameId !== undefined) {
         void ask(gameId);
       }
     },
     detach() {
-      send = null;
+      state.send = null;
       for (const answer of waiting.values()) {
         answer('silent');
       }
@@ -70,7 +75,7 @@ export function createOpenRequests(
     },
     ask,
     askOnceConnected(gameId) {
-      starting.set('game', { gameId, until: performance.now() + START_TIMEOUT_MS });
+      state.starting = { gameId, until: performance.now() + START_TIMEOUT_MS };
     },
     expectsConnection: () => awaited() !== undefined,
   };

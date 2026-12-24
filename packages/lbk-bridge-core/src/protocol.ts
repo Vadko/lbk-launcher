@@ -93,9 +93,9 @@ export function safeEqual(a: unknown, b: unknown): boolean {
   if (!G.isString(a) || !G.isString(b) || a.length !== b.length) {
     return false;
   }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
+  const diffs = Array.from(
+    { length: a.length },
+    (_, i) => a.charCodeAt(i) ^ b.charCodeAt(i)
+  );
+  return diffs.reduce((all, diff) => all | diff, 0) === 0;
 }

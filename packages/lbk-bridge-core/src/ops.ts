@@ -84,27 +84,24 @@ export function createOps(g: SteamGlobals): OpHandlers<SharedSteamOps> {
         return 'unknown';
       }
       const byApp = new Map<number, readonly unknown[]>();
-      const found: string[] = [];
-      for (const t of targets) {
-        let items = byApp.get(t.appId);
-        if (!items) {
-          let fetched: unknown;
-          try {
-            fetched = await steamApps.GetDownloadedWorkshopItems(t.appId);
-          } catch {
+      for (const appId of new Set(targets.map((t) => t.appId))) {
+        try {
+          const items: unknown = await steamApps.GetDownloadedWorkshopItems(appId);
+          if (!G.isArray(items)) {
             return 'unknown';
           }
-          if (!G.isArray(fetched)) {
-            return 'unknown';
-          }
-          items = fetched;
-          byApp.set(t.appId, items);
-        }
-        if (items.some((i) => G.isObject(i) && String(i.publishedfileid) === t.itemId)) {
-          found.push(t.id);
+          byApp.set(appId, items);
+        } catch {
+          return 'unknown';
         }
       }
-      return found;
+      return targets
+        .filter((t) =>
+          byApp
+            .get(t.appId)
+            ?.some((i) => G.isObject(i) && String(i.publishedfileid) === t.itemId)
+        )
+        .map((t) => t.id);
     },
 
     workshopSubscribe: async (a: unknown) => {

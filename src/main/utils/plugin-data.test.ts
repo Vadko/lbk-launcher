@@ -27,35 +27,34 @@ vi.mock('./decky', () => ({
 const data = await import('./plugin-data');
 
 describe('bridge plugin data files', () => {
-  let root: string;
-  let homebrew: string;
+  const dirs = { root: '', homebrew: '' };
 
   const deckyPlugin = (installed: boolean) => {
     fake.decky = {
-      homebrewDir: homebrew,
+      homebrewDir: dirs.homebrew,
       plugin: {
         installed,
-        dir: installed ? path.join(homebrew, 'plugins', 'lbk-bridge') : null,
+        dir: installed ? path.join(dirs.homebrew, 'plugins', 'lbk-bridge') : null,
         version: installed ? '1.1.0' : null,
         disabled: false,
       },
     };
   };
   const deckyData = (...parts: string[]) =>
-    path.join(homebrew, 'data', 'lbk-bridge', ...parts);
+    path.join(dirs.homebrew, 'data', 'lbk-bridge', ...parts);
 
   beforeEach(() => {
-    root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-plugin-data-'));
-    homebrew = path.join(root, 'homebrew');
-    fake.millenniumDir = path.join(root, 'millennium');
+    dirs.root = fs.mkdtempSync(path.join(os.tmpdir(), 'lbk-plugin-data-'));
+    dirs.homebrew = path.join(dirs.root, 'homebrew');
+    fake.millenniumDir = path.join(dirs.root, 'millennium');
     fs.mkdirSync(fake.millenniumDir, { recursive: true });
-    fs.mkdirSync(path.join(homebrew, 'data'), { recursive: true });
+    fs.mkdirSync(path.join(dirs.homebrew, 'data'), { recursive: true });
     fake.decky = null;
   });
   afterEach(() => {
     data.deleteBridgePluginData('bridge.json');
     data.deleteBridgePluginData('achievements.json');
-    fs.rmSync(root, { recursive: true, force: true });
+    fs.rmSync(dirs.root, { recursive: true, force: true });
   });
 
   it('writes to Millennium and to the Decky data dir of an installed plugin', () => {
@@ -87,7 +86,7 @@ describe('bridge plugin data files', () => {
 
   it('creates data/ on a fresh Decky that has not loaded any plugin yet', () => {
     deckyPlugin(true);
-    fs.rmSync(path.join(homebrew, 'data'), { recursive: true });
+    fs.rmSync(path.join(dirs.homebrew, 'data'), { recursive: true });
     data.writeBridgePluginData('bridge.json', { v: 1 });
     expect(JSON.parse(fs.readFileSync(deckyData('bridge.json'), 'utf8'))).toEqual({
       v: 1,
@@ -99,14 +98,14 @@ describe('bridge plugin data files', () => {
     'leaves Decky alone when its data dir cannot be created',
     () => {
       deckyPlugin(true);
-      fs.rmSync(path.join(homebrew, 'data'), { recursive: true });
-      fs.chmodSync(homebrew, 0o500);
+      fs.rmSync(path.join(dirs.homebrew, 'data'), { recursive: true });
+      fs.chmodSync(dirs.homebrew, 0o500);
       try {
         data.writeBridgePluginData('bridge.json', { v: 1 });
       } finally {
-        fs.chmodSync(homebrew, 0o700);
+        fs.chmodSync(dirs.homebrew, 0o700);
       }
-      expect(fs.existsSync(path.join(homebrew, 'data'))).toBe(false);
+      expect(fs.existsSync(path.join(dirs.homebrew, 'data'))).toBe(false);
       expect(fs.existsSync(path.join(fake.millenniumDir as string, 'bridge.json'))).toBe(
         true
       );
@@ -128,7 +127,7 @@ describe('bridge plugin data files', () => {
   });
 
   it('writes translations.json next to the other data files', () => {
-    const dir = path.join(root, 'millennium-data');
+    const dir = path.join(dirs.root, 'millennium-data');
     fs.mkdirSync(dir, { recursive: true });
     fake.millenniumDir = dir;
     data.writeBridgePluginData('translations.json', { v: 1 });
