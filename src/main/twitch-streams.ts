@@ -2,10 +2,6 @@ import { z } from 'zod';
 import type { TwitchStream, TwitchStreams } from '../shared/twitch-streams-types';
 import { GamesRepository } from './db/games-repository';
 import { getSupabaseClient } from './db/supabase-client';
-import { serverNow } from './utils/server-clock';
-
-// The server's worker refreshes every 30 minutes; past this two runs were missed and the streams may have ended
-const STALE_AFTER_MS = 65 * 60_000;
 
 const streamSchema = z.object({
   streamId: z.string(),
@@ -26,14 +22,6 @@ const snapshotSchema = z.object({
   streams: z.array(streamSchema),
 });
 
-export function isSnapshotStale(fetchedAt: string | null, now: number): boolean {
-  if (fetchedAt === null) {
-    return true;
-  }
-  const written = Date.parse(fetchedAt);
-  return Number.isNaN(written) || now - written > STALE_AFTER_MS;
-}
-
 // null when no HTTP answer came: a lost connection is not an error to report
 export async function fetchTwitchStreams(
   gameId: string | null,
@@ -52,10 +40,6 @@ export async function fetchTwitchStreams(
     throw error;
   }
   const snapshot = snapshotSchema.parse(data);
-  if (isSnapshotStale(snapshot.fetchedAt, serverNow())) {
-    return { fetchedAt: snapshot.fetchedAt, streams: [] };
-  }
-
   const ids = [...new Set(snapshot.streams.flatMap((stream) => stream.gameIds))];
   // Catalog order puts a game's best translation first, so that one names the stream's game
   const games = GamesRepository.getInstance().getGamesByIds(ids);

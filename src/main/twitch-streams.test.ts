@@ -1,8 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchTwitchStreams, isSnapshotStale } from './twitch-streams';
-import { noteServerDate } from './utils/server-clock';
-
-const NOW = Date.parse('2026-12-20T12:00:00Z');
+import { fetchTwitchStreams } from './twitch-streams';
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -52,8 +49,6 @@ const serverStream = (
 const fresh = '2026-12-20T11:59:00Z';
 
 beforeEach(() => {
-  vi.useFakeTimers({ now: NOW });
-  noteServerDate(new Date(NOW).toUTCString());
   state.rpc.mockReset();
   state.requestedIds = [];
   // The repository answers in catalog order, best translation first: g2 before g1
@@ -61,18 +56,6 @@ beforeEach(() => {
     { id: 'g2', name: 'Portal 2', is_adult: false, ai: null },
     { id: 'g1', name: 'Portal 2', is_adult: false, ai: null },
   ];
-});
-
-describe('isSnapshotStale', () => {
-  it.each([
-    ['a snapshot never written', null, true],
-    ['a snapshot from a minute ago', '2026-12-20T11:59:00Z', false],
-    ['a snapshot exactly 65 minutes old', '2026-12-20T10:55:00Z', false],
-    ['a snapshot 66 minutes old', '2026-12-20T10:54:00Z', true],
-    ['an unreadable timestamp', 'yesterday', true],
-  ])('%s', (_, fetchedAt, expected) => {
-    expect(isSnapshotStale(fetchedAt, NOW)).toBe(expected);
-  });
 });
 
 describe('fetchTwitchStreams', () => {
@@ -137,41 +120,6 @@ describe('fetchTwitchStreams', () => {
 
     expect(result?.streams.at(0)?.game.id).toBe(expected);
   });
-
-  it('reads a stale snapshot as nobody streaming', async () => {
-    state.rpc.mockResolvedValueOnce({
-      data: {
-        fetchedAt: '2026-12-20T10:00:00Z',
-        ok: false,
-        streams: [serverStream('a', ['g1'])],
-      },
-      error: null,
-    });
-    expect(await fetchTwitchStreams(null, false)).toEqual({
-      fetchedAt: '2026-12-20T10:00:00Z',
-      streams: [],
-    });
-    expect(state.requestedIds).toEqual([]);
-  });
-
-  it.each([
-    ['ahead', '2026-12-20T14:00:00Z', fresh, 1],
-    ['behind', '2026-12-20T10:00:00Z', '2026-12-20T10:00:00Z', 0],
-  ])(
-    'ages the snapshot by the server when the local clock is %s',
-    async (_, local, fetchedAt, expected) => {
-      vi.setSystemTime(new Date(local));
-      noteServerDate(new Date(NOW).toUTCString());
-      state.rpc.mockResolvedValueOnce({
-        data: { fetchedAt, streams: [serverStream('a', ['g1'])] },
-        error: null,
-      });
-
-      const result = await fetchTwitchStreams(null, false);
-
-      expect(result?.streams).toHaveLength(expected);
-    }
-  );
 
   it('asks only for one game when given its id', async () => {
     state.rpc.mockResolvedValueOnce({
