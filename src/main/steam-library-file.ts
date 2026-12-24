@@ -8,7 +8,6 @@ import { formatDownloads } from '@/shared/formatters';
 import { t } from '@/shared/i18n/i18n';
 import { averageProgress } from '@/shared/translation-progress';
 import type { Game, TranslationTypeFilterType } from '@/shared/types';
-import type { SteamLibraryRow } from './db/steam-library-rows';
 
 const STATUS_TEXT: Record<NonNullable<Game['status']>, () => string> = {
   completed: () => t('gameStatus.completed'),
@@ -18,6 +17,27 @@ const STATUS_TEXT: Record<NonNullable<Game['status']>, () => string> = {
 };
 const statusTexts = new Map<string, () => string>(Object.entries(STATUS_TEXT));
 
+export type SteamLibraryGame = Pick<
+  Game,
+  | 'id'
+  | 'slug'
+  | 'team'
+  | 'status'
+  | 'kind'
+  | 'ai'
+  | 'translation_progress'
+  | 'editing_progress'
+  | 'downloads'
+  | 'likes'
+  | 'steam_app_id'
+  | 'approved'
+  | 'hide'
+>;
+
+// Decky serves the file without a token, so an entry unlocked by code stays out, unlike in LBK's own list.
+export const isPublicGame = ({ approved, hide }: Pick<Game, 'approved' | 'hide'>) =>
+  approved && !hide;
+
 function translationType(ai: string | null): TranslationTypeFilterType {
   if (ai === null) {
     return 'manual';
@@ -25,23 +45,23 @@ function translationType(ai: string | null): TranslationTypeFilterType {
   return ai === 'edited' ? 'ai-edited' : 'ai';
 }
 
-function infoText(row: SteamLibraryRow): string {
+function infoText(game: SteamLibraryGame): string {
   return [
-    statusTexts.get(row.status)?.() ?? t('statusBadge.unknown'),
-    `${Math.round(averageProgress(row))}%`,
-    t(`filterOptions.translationType.${translationType(row.ai)}`),
-    row.kind === 'workshop' ? t('steamLibrary.workshop') : null,
-    row.status === 'planned'
+    statusTexts.get(game.status)?.() ?? t('statusBadge.unknown'),
+    `${Math.round(averageProgress(game))}%`,
+    t(`filterOptions.translationType.${translationType(game.ai)}`),
+    game.kind === 'workshop' ? t('steamLibrary.workshop') : null,
+    game.status === 'planned'
       ? null
-      : t('steamLibrary.downloads', { amount: formatDownloads(row.downloads) }),
-    row.likes > 0 ? `♥ ${row.likes}` : null,
+      : t('steamLibrary.downloads', { amount: formatDownloads(game.downloads ?? 0) }),
+    game.likes ? `♥ ${game.likes}` : null,
   ]
     .filter((part) => part !== null)
     .join(' · ');
 }
 
 export function buildTranslationsFile(
-  rows: readonly SteamLibraryRow[]
+  games: readonly SteamLibraryGame[]
 ): TranslationsFile {
   const labels: LibraryLabels = {
     link: t('steamLibrary.link'),
@@ -53,9 +73,11 @@ export function buildTranslationsFile(
     unknownTeam: t('gameCard.unknownAuthor'),
   };
   const apps: Record<string, TranslationEntry[]> = {};
-  for (const row of rows) {
-    const { id, slug, team } = row;
-    (apps[row.appId] ??= []).push({ id, slug, team, info: infoText(row) });
+  for (const game of games) {
+    const { id, slug, team, steam_app_id: appId } = game;
+    if (appId && isPublicGame(game)) {
+      (apps[appId] ??= []).push({ id, slug: slug || id, team, info: infoText(game) });
+    }
   }
   const stamp = sha256(JSON.stringify({ labels, apps })).slice(0, 16);
   return { v: 1, stamp, labels, apps };

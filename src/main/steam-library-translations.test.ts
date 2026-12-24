@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SteamLibraryRow } from './db/steam-library-rows';
+import type { SteamLibraryGame } from './steam-library-file';
 
 const env = vi.hoisted(() => ({
-  rows: [] as unknown[],
+  games: [] as unknown[],
   hideAi: false,
   connected: true,
   write: vi.fn(),
@@ -11,15 +11,20 @@ const env = vi.hoisted(() => ({
   send: vi.fn(),
   topmost: vi.fn(),
   windows: true,
-  readRows: vi.fn(),
+  readGames: vi.fn(),
 }));
 
-vi.mock('./db/steam-library-rows', () => ({
-  readSteamLibraryRows: (hideAi: boolean) => {
-    env.readRows(hideAi);
-    return env.rows;
+vi.mock('./db/games-repository', () => ({
+  GamesRepository: {
+    getInstance: () => ({
+      getGames: (params: unknown) => {
+        env.readGames(params);
+        return { games: env.games, total: env.games.length };
+      },
+      getGameById: (id: string) =>
+        id === 'other' ? null : { approved: true, hide: id === 'hidden' },
+    }),
   },
-  isPublicGame: (id: string) => id === 'known',
 }));
 vi.mock('./steam-bridge-server/bridge-server', () => ({
   isPluginConnected: () => env.connected,
@@ -42,8 +47,10 @@ const { appEvents } = await import('./app-events');
 const { PluginBridgeError } = await import('./steam-bridge-server/protocol');
 const { startSteamLibraryTranslations } = await import('./steam-library-translations');
 
-const row = (likes: number): SteamLibraryRow => ({
-  appId: 10,
+const game = (likes: number): SteamLibraryGame => ({
+  steam_app_id: 10,
+  approved: true,
+  hide: false,
   id: 'known',
   slug: 'game',
   team: 'Team',
@@ -59,7 +66,7 @@ const settle = () => vi.advanceTimersByTimeAsync(5000);
 
 const counter = { likes: 0 };
 beforeEach(async () => {
-  env.rows = [row(++counter.likes)];
+  env.games = [game(++counter.likes)];
   env.connected = true;
   startSteamLibraryTranslations();
   appEvents.emit('catalog-changed');
@@ -71,7 +78,7 @@ describe('Steam library translations', () => {
   it.each(['catalog-changed', 'hide-ai-changed', 'language-changed'] as const)(
     'writes the file and reloads the plugin on %s',
     async (event) => {
-      env.rows = [row(++counter.likes)];
+      env.games = [game(++counter.likes)];
       appEvents.emit(event);
       await settle();
       expect(env.write).toHaveBeenCalledExactlyOnceWith(
@@ -85,7 +92,7 @@ describe('Steam library translations', () => {
   it('writes nothing when nothing changed', async () => {
     appEvents.emit('counters-changed', []);
     await settle();
-    expect(env.readRows).toHaveBeenCalled();
+    expect(env.readGames).toHaveBeenCalledWith({ hideAiTranslations: false });
     expect(env.write).not.toHaveBeenCalled();
     expect(env.invoke).not.toHaveBeenCalled();
   });
@@ -93,7 +100,7 @@ describe('Steam library translations', () => {
   it('writes counters at once, then every half an hour, and the catalog without waiting', async () => {
     const halfHour = 30 * 60_000;
     const count = async (event: 'counters-changed' | 'catalog-changed') => {
-      env.rows = [row(++counter.likes)];
+      env.games = [game(++counter.likes)];
       if (event === 'counters-changed') {
         appEvents.emit(event, []);
       } else {
@@ -121,7 +128,7 @@ describe('Steam library translations', () => {
 
   it('writes once for a burst of events, also without a plugin', async () => {
     env.connected = false;
-    env.rows = [row(++counter.likes)];
+    env.games = [game(++counter.likes)];
     appEvents.emit('catalog-changed');
     appEvents.emit('counters-changed', []);
     await settle();
@@ -163,9 +170,9 @@ describe('Steam library translations', () => {
     expect(env.topmost.mock.calls).toEqual(calls);
   });
 
-  it('ignores an unknown game', () => {
+  it.each(['other', 'hidden'])('ignores the %s game', (id) => {
     const accept = vi.fn();
-    appEvents.emit('steam-open-request', 'other', accept);
+    appEvents.emit('steam-open-request', id, accept);
     expect(env.show).not.toHaveBeenCalled();
     expect(accept).not.toHaveBeenCalled();
   });

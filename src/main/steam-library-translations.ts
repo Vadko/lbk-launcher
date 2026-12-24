@@ -1,10 +1,10 @@
 import { F } from '@mobily/ts-belt';
 import { appEvents } from '@/main/app-events';
 import type { GameLinkTarget } from '@/shared/game-link-target';
-import { isPublicGame, readSteamLibraryRows } from './db/steam-library-rows';
+import { GamesRepository } from './db/games-repository';
 import { invokeViaPlugin, isPluginConnected } from './steam-bridge-server/bridge-server';
 import { PluginBridgeError } from './steam-bridge-server/protocol';
-import { buildTranslationsFile } from './steam-library-file';
+import { buildTranslationsFile, isPublicGame } from './steam-library-file';
 import { isWindows } from './utils/platform';
 import { writeBridgePluginData } from './utils/plugin-data';
 import { readHideAiTranslations } from './utils/store-storage';
@@ -38,7 +38,10 @@ async function reloadPlugin(): Promise<void> {
 
 async function syncTranslations(): Promise<void> {
   try {
-    const file = buildTranslationsFile(readSteamLibraryRows(readHideAiTranslations()));
+    const { games } = GamesRepository.getInstance().getGames({
+      hideAiTranslations: readHideAiTranslations(),
+    });
+    const file = buildTranslationsFile(games);
     if (file.stamp === state.writtenStamp) {
       return;
     }
@@ -74,7 +77,8 @@ function raiseAboveSteam(): void {
 
 function openFromSteam(gameId: string, accept: () => void): void {
   try {
-    if (!isPublicGame(gameId)) {
+    const game = GamesRepository.getInstance().getGameById(gameId);
+    if (!game || !isPublicGame(game)) {
       return;
     }
     showMainWindow();

@@ -7,7 +7,6 @@ paths:
   - "src/main/{steam-restart,steam-pending-actions,steam-monitor-machine,steam-library-api,achievements}.ts"
   - "src/main/achievements/**"
   - "src/main/steam-library-*.ts"
-  - "src/main/db/steam-library-rows.ts"
   - "src/main/installer/steam-integration.ts"
   - "src/main/utils/{steam,bridge}-*.ts"
   - "src/main/utils/{cef-flag-file,plugin-data,user-only-file,atomic-write,achievement-page-*}.ts"
