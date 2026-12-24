@@ -13,7 +13,6 @@ import {
   filterStreams,
   liveGames,
   representativeGameId,
-  sortStreams,
 } from '../utils/twitchStreamList';
 
 export function StreamsPage() {
@@ -42,9 +41,7 @@ export function StreamsPage() {
   const streams = [...listed, ...linkedStreams];
   const isLoading = isPending || (isError && isFetching) || linked.isLoading;
   const shownGameId = representativeGameId(streams, gameId);
-  const shown = sortStreams(
-    filterStreams(streams, { gameId: shownGameId, verifiedOnly })
-  );
+  const shown = filterStreams(streams, { gameId: shownGameId, verifiedOnly });
 
   return (
     <div

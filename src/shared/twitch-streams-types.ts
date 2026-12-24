@@ -23,6 +23,7 @@ export interface TwitchStream {
 
 export interface TwitchStreams {
   fetchedAt: string | null;
+  // In the server's order: verified streamers first, then by viewers
   streams: TwitchStream[];
 }
 

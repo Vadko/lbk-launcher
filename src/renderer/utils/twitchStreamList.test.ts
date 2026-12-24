@@ -1,11 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
-import {
-  filterStreams,
-  liveGames,
-  representativeGameId,
-  sortStreams,
-} from './twitchStreamList';
+import { filterStreams, liveGames, representativeGameId } from './twitchStreamList';
 
 const stream = (id: string, overrides: Partial<TwitchStream> = {}): TwitchStream => ({
   streamId: id,
@@ -24,19 +19,6 @@ const stream = (id: string, overrides: Partial<TwitchStream> = {}): TwitchStream
 });
 
 const ids = (streams: TwitchStream[]) => streams.map((item) => item.streamId);
-
-describe('sortStreams', () => {
-  it('puts verified streamers first, then the most watched', () => {
-    const streams = [
-      stream('small', { viewerCount: 2 }),
-      stream('verified', { viewerCount: 1, verified: true }),
-      stream('big', { viewerCount: 900 }),
-      stream('tie', { viewerCount: 900 }),
-    ];
-
-    expect(ids(sortStreams(streams))).toEqual(['verified', 'big', 'tie', 'small']);
-  });
-});
 
 describe('filterStreams', () => {
   const streams = [

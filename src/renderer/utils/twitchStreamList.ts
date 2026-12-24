@@ -5,15 +5,6 @@ interface TwitchStreamFilter {
   verifiedOnly: boolean;
 }
 
-export function sortStreams(streams: readonly TwitchStream[]): TwitchStream[] {
-  return streams.toSorted(
-    (a, b) =>
-      Number(b.verified) - Number(a.verified) ||
-      b.viewerCount - a.viewerCount ||
-      a.streamId.localeCompare(b.streamId)
-  );
-}
-
 export function filterStreams(
   streams: readonly TwitchStream[],
   { gameId, verifiedOnly }: TwitchStreamFilter

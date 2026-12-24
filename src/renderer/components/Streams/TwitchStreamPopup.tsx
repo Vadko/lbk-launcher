@@ -9,7 +9,6 @@ import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useTwitchPopupStore } from '../../store/useTwitchPopupStore';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
-import { sortStreams } from '../../utils/twitchStreamList';
 import { StreamBadges } from './StreamBadges';
 import { StreamThumbnail } from './StreamThumbnail';
 import { VerifiedMark } from './VerifiedMark';
@@ -45,7 +44,7 @@ export function TwitchStreamPopup({
   const { data, isError } = useTwitchStreams(gameId, wanted);
 
   // Ended streams must not outlive a failed refresh
-  const streams = wanted && !isError && data ? sortStreams(data.streams) : [];
+  const streams = wanted && !isError && data ? data.streams : [];
   const best = streams.at(0);
   const isShown = best !== undefined && isCornerFree;
   const more = streams.length - 1;
