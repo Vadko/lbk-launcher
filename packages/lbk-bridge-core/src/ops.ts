@@ -1,9 +1,8 @@
 import { G } from '@mobily/ts-belt';
 import type { OpHandlers, SharedSteamOps } from './contract';
+import { isLbkShortcut, NON_STEAM_APPID_MIN, SHORTCUT_NAME } from './lbk-shortcut';
 import type { LibraryApp, SteamApps, SteamGlobals } from './steam-globals';
 
-const NON_STEAM_APPID_MIN = 2147483648;
-const SHORTCUT_NAME = 'LBK Launcher';
 const SEMVER = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/;
 // Decky opens the path as root, so only our own cache zip for exactly this version is accepted.
 const DECKY_ZIP_URL = new RegExp(
@@ -85,27 +84,24 @@ export function createOps(g: SteamGlobals): OpHandlers<SharedSteamOps> {
         return 'unknown';
       }
       const byApp = new Map<number, readonly unknown[]>();
-      const found: string[] = [];
-      for (const t of targets) {
-        let items = byApp.get(t.appId);
-        if (!items) {
-          let fetched: unknown;
-          try {
-            fetched = await steamApps.GetDownloadedWorkshopItems(t.appId);
-          } catch {
+      for (const appId of new Set(targets.map((t) => t.appId))) {
+        try {
+          const items: unknown = await steamApps.GetDownloadedWorkshopItems(appId);
+          if (!G.isArray(items)) {
             return 'unknown';
           }
-          if (!G.isArray(fetched)) {
-            return 'unknown';
-          }
-          items = fetched;
-          byApp.set(t.appId, items);
-        }
-        if (items.some((i) => G.isObject(i) && String(i.publishedfileid) === t.itemId)) {
-          found.push(t.id);
+          byApp.set(appId, items);
+        } catch {
+          return 'unknown';
         }
       }
-      return found;
+      return targets
+        .filter((t) =>
+          byApp
+            .get(t.appId)
+            ?.some((i) => G.isObject(i) && String(i.publishedfileid) === t.itemId)
+        )
+        .map((t) => t.id);
     },
 
     workshopSubscribe: async (a: unknown) => {
@@ -185,9 +181,7 @@ export function createOps(g: SteamGlobals): OpHandlers<SharedSteamOps> {
       if (recorded !== null && library.some((x) => x.appid === recorded)) {
         return recorded;
       }
-      const match = library.find(
-        (x) => x.appid >= NON_STEAM_APPID_MIN && x.display_name === SHORTCUT_NAME
-      );
+      const match = library.find(isLbkShortcut);
       return match ? match.appid : null;
     },
 

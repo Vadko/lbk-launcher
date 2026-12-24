@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronDownIcon, EyeOffIcon } from 'lucide-react';
 import { memo, useState } from 'react';
+import { averageProgress } from '@/shared/translation-progress';
 import type { Game } from '../../../shared/types';
 import { useDeferredImage } from '../../hooks/useDeferredImage';
 import { useIsTranslationInstalled } from '../../hooks/useInstalledTranslations';
@@ -62,10 +63,8 @@ export const GameGroupItem = memo(function GameGroupItem({
 
   // Calculate average progress from all translations
   const avgProgress = Math.round(
-    group.translations.reduce(
-      (sum, t) => sum + (t.translation_progress + t.editing_progress) / 2,
-      0
-    ) / group.translations.length
+    group.translations.reduce((sum, t) => sum + averageProgress(t), 0) /
+      group.translations.length
   );
 
   return (

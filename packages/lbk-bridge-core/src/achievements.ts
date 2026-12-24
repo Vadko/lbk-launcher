@@ -38,6 +38,11 @@ interface AchievementsDeps {
   onAppsChange?: () => void;
 }
 
+type AchievementOps = Pick<
+  PluginOnlySteamOps,
+  'achievementsReload' | 'achievementsStatus'
+>;
+
 export interface Achievements {
   start(): void;
   report(): AchievementsHookReport;
@@ -45,64 +50,76 @@ export interface Achievements {
   strings(appid: string): Promise<AppStrings | undefined>;
   // The apps of that read that have strings, sorted.
   apps(): readonly string[];
-  ops: OpHandlers<PluginOnlySteamOps>;
+  ops: OpHandlers<AchievementOps>;
   dispose(): void;
+}
+
+interface AchievementsState {
+  status: AchievementsHookReport['state'];
+  error: string | null;
+  hook: AchievementsHook | null;
+  latest: AchievementsPayload | null;
+  withStrings: readonly string[];
+  pageRead: Promise<AchievementsPayload | null> | null;
 }
 
 // Rewrites achievement strings in Steam's UI from achievements.json.
 export function createAchievements(deps: AchievementsDeps): Achievements {
   const startedAt = Date.now();
-  let state: AchievementsHookReport['state'] = 'not-ready';
-  let error: string | null = null;
-  let hook: AchievementsHook | null = null;
-  let latest: AchievementsPayload | null = null;
-  let withStrings: readonly string[] = [];
-  let pageRead: Promise<AchievementsPayload | null> | null = null;
+  const state: AchievementsState = {
+    status: 'not-ready',
+    error: null,
+    hook: null,
+    latest: null,
+    withStrings: [],
+    pageRead: null,
+  };
   // A reload asked for during a run queues at most one more run.
   const runs = pLimit(1);
   const busy = () => runs.activeCount + runs.pendingCount > 0;
 
-  const loadAchievementsFile = async (): Promise<AchievementsPayload | null> => {
-    for (let attempt = 1; ; attempt++) {
-      try {
-        return sanitizeAchievements(await deps.readJson('achievements.json'));
-      } catch (e) {
-        if (attempt >= ACH_FILE_ATTEMPTS) {
-          throw e;
-        }
+  const loadAchievementsFile = async (
+    attempt = 1
+  ): Promise<AchievementsPayload | null> => {
+    try {
+      return sanitizeAchievements(await deps.readJson('achievements.json'));
+    } catch (e) {
+      if (attempt >= ACH_FILE_ATTEMPTS) {
+        throw e;
       }
-      await deps.delay(ACH_FILE_RETRY_MS);
-      deps.signal.throwIfAborted();
     }
+    await deps.delay(ACH_FILE_RETRY_MS);
+    deps.signal.throwIfAborted();
+    return loadAchievementsFile(attempt + 1);
   };
 
   const applyAchievements = (payload: AchievementsPayload | null): void => {
     if (deps.signal.aborted) {
       return;
     }
-    latest = payload;
+    state.latest = payload;
     const apps = payload ? payload.apps : {};
     const next = pipe(
       D.toPairs(apps),
       A.filterMap(([appid, strings]) => (D.keys(strings).length > 0 ? appid : undefined)),
       A.sortBy(Number)
     );
-    if (!A.eq(next, withStrings, (a, b) => a === b)) {
-      withStrings = next;
+    if (!A.eq(next, state.withStrings, (a, b) => a === b)) {
+      state.withStrings = next;
       deps.onAppsChange?.();
     }
     // No translations, no hooks: leave Steam untouched until there is something to show.
-    if (!hook && Object.keys(apps).length === 0) {
+    if (!state.hook && Object.keys(apps).length === 0) {
       return;
     }
-    hook ??= installAchievementsHook(deps.steam);
-    hook.replaceData({ stamp: payload ? payload.stamp : null, apps });
+    state.hook ??= installAchievementsHook(deps.steam);
+    state.hook.replaceData({ stamp: payload ? payload.stamp : null, apps });
   };
 
   const reload = async (): Promise<void> => {
     applyAchievements(await loadAchievementsFile());
-    state = 'ok';
-    error = null;
+    state.status = 'ok';
+    state.error = null;
   };
 
   // Millennium injects plugins right after App.BFinishedInitBeforeLogin, before the stores exist.
@@ -122,15 +139,15 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
   const run = async (): Promise<void> => {
     try {
       if (!(await steamUiReady())) {
-        state = 'failed';
-        error = 'steam ui not ready';
+        state.status = 'failed';
+        state.error = 'steam ui not ready';
         return;
       }
       await reload();
     } catch (e) {
       if (!deps.signal.aborted) {
-        state = 'failed';
-        error = deps.errText(e);
+        state.status = 'failed';
+        state.error = deps.errText(e);
       }
     }
   };
@@ -142,36 +159,36 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
   };
 
   const report = (): AchievementsHookReport => {
-    const r = hook ? hook.report() : { stamp: null, apps: 0, coverage: {} };
+    const r = state.hook ? state.hook.report() : { stamp: null, apps: 0, coverage: {} };
     const out: AchievementsHookReport = {
-      state,
+      state: state.status,
       stamp: r.stamp,
       apps: r.apps,
       coverage: r.coverage,
     };
-    if (error) {
-      out.error = error;
+    if (state.error) {
+      out.error = state.error;
     }
     return out;
   };
 
   // Pages need only achievements.json, not Steam's stores, so until the hook has read it they read it themselves.
   const pageFile = (): Promise<AchievementsPayload | null> => {
-    pageRead ??= deps
+    state.pageRead ??= deps
       .readJson('achievements.json')
       .then(sanitizeAchievements, () => null)
       .finally(() => {
-        pageRead = null;
+        state.pageRead = null;
       });
-    return pageRead;
+    return state.pageRead;
   };
 
   const strings = async (appid: string): Promise<AppStrings | undefined> => {
-    const file = state === 'ok' ? latest : await pageFile();
+    const file = state.status === 'ok' ? state.latest : await pageFile();
     return file && Object.hasOwn(file.apps, appid) ? file.apps[appid] : undefined;
   };
 
-  const ops: OpHandlers<PluginOnlySteamOps> = {
+  const ops: OpHandlers<AchievementOps> = {
     achievementsReload: async () => {
       if (busy()) {
         // The running pass reads achievements.json once Steam's stores exist, and once more if asked meanwhile.
@@ -180,7 +197,7 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
         }
         return { apps: 0, coverage: {} };
       }
-      if (!achievementsEnvReady(deps.steam, state === 'failed')) {
+      if (!achievementsEnvReady(deps.steam, state.status === 'failed')) {
         start();
         return { apps: 0, coverage: {} };
       }
@@ -192,8 +209,8 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
   };
 
   const dispose = (): void => {
-    const current = hook;
-    hook = null;
+    const current = state.hook;
+    state.hook = null;
     if (current) {
       try {
         current.uninstall();
@@ -203,5 +220,5 @@ export function createAchievements(deps: AchievementsDeps): Achievements {
     }
   };
 
-  return { start, report, strings, apps: () => withStrings, ops, dispose };
+  return { start, report, strings, apps: () => state.withStrings, ops, dispose };
 }

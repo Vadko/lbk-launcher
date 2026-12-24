@@ -1,5 +1,5 @@
 // Shared by both plugin builds, the CDP ops bundle and LBK's main process.
-export const BRIDGE_VERSION = '1.5.6';
+export const BRIDGE_VERSION = '1.6.0';
 export const BRIDGE_PLUGIN_NAME = 'lbk-bridge';
 export const BRIDGE_PROTOCOL = 1;
 export const BRIDGE_WS_PATH = '/lbk-bridge';
@@ -81,6 +81,7 @@ export interface PluginOnlySteamOps {
     result: { apps: number; coverage: Record<string, boolean> };
   };
   achievementsStatus: { args: NoArgs; result: AchievementsHookReport };
+  translationsReload: { args: NoArgs; result: { apps: number } };
 }
 
 export interface SteamOps extends SharedSteamOps, PluginOnlySteamOps {}
@@ -109,7 +110,11 @@ export const SHARED_STEAM_OPS = [
   'deckyRequestInstall',
 ] as const;
 
-export const PLUGIN_ONLY_OPS = ['achievementsReload', 'achievementsStatus'] as const;
+export const PLUGIN_ONLY_OPS = [
+  'achievementsReload',
+  'achievementsStatus',
+  'translationsReload',
+] as const;
 
 function _assertNever<_T extends never>(): void {
   /* compiler check */

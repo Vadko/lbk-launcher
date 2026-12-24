@@ -33,11 +33,18 @@ const requestFrameSchema = z.object({
   args: z.optional(z.unknown()),
 });
 
+const openedFrameSchema = z.object({
+  t: z.literal('opened'),
+  id: z.int(),
+  gameMode: z.optional(z.boolean()),
+});
+
 export const serverFrameSchema = z.union([
   challengeFrameSchema,
   readyFrameSchema,
   pingFrameSchema,
   requestFrameSchema,
+  openedFrameSchema,
 ]);
 
 export type RequestFrame = z.infer<typeof requestFrameSchema>;
@@ -54,6 +61,7 @@ export type PluginFrame =
     }
   | { t: 'auth'; cp: string }
   | { t: 'pong'; id: unknown }
+  | { t: 'open'; id: number; gameId: string }
   | { t: 'res'; id: number; ok: true; value: unknown }
   | { t: 'res'; id: number; ok: false; error: string };
 
@@ -85,9 +93,9 @@ export function safeEqual(a: unknown, b: unknown): boolean {
   if (!G.isString(a) || !G.isString(b) || a.length !== b.length) {
     return false;
   }
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
+  const diffs = Array.from(
+    { length: a.length },
+    (_, i) => a.charCodeAt(i) ^ b.charCodeAt(i)
+  );
+  return diffs.reduce((all, diff) => all | diff, 0) === 0;
 }

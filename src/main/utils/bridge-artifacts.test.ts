@@ -29,6 +29,15 @@ const SCRIPT_URL =
 const readJson = (file: string): unknown => JSON.parse(fs.readFileSync(file, 'utf8'));
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null;
+const render = (node: unknown) =>
+  React.isValidElement(node) ? renderToStaticMarkup(node) : null;
+// A static render runs no effects, so the labels are there from the start.
+const reactWithLabels = {
+  ...React,
+  useState: () => [{ toggle: 'Show patches', toggleHint: 'Hint' }, () => undefined],
+  useSyncExternalStore: (_subscribe: unknown, getSnapshot: () => unknown) =>
+    getSnapshot(),
+};
 const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
 
 class FakeSocket {
@@ -89,7 +98,11 @@ describe('Millennium bundle', () => {
     }
   });
 
-  const loadInSteam = (scripts: { src: string }[], filename: string) => {
+  const loadInSteam = (
+    scripts: { src: string }[],
+    filename: string,
+    globals: Record<string, unknown> = {}
+  ) => {
     const fetched: string[] = [];
     const sandbox: Record<string, unknown> = {
       console,
@@ -112,6 +125,7 @@ describe('Millennium bundle', () => {
       },
       setTimeout: () => 0,
       clearTimeout: () => undefined,
+      ...globals,
     };
     sandbox.window = sandbox;
     vm.runInContext(source, vm.createContext(sandbox), { filename });
@@ -146,6 +160,28 @@ describe('Millennium bundle', () => {
   });
 
   it.each([
+    [undefined, true],
+    ['{"shown":false,"listOpen":false}', false],
+  ])(
+    'registers a settings page with the library switch, saved as %s',
+    async (saved, on) => {
+      const { sandbox } = loadInSteam([{ src: SCRIPT_URL }], 'settings.js', {
+        SP_REACT: reactWithLabels,
+        localStorage: { getItem: () => saved ?? null, setItem: () => undefined },
+      });
+      await settle();
+      const panels = sandbox.MILLENNIUM_SIDEBAR_NAVIGATION_PANELS;
+      const panel = isRecord(panels) ? panels['lbk-bridge'] : undefined;
+      const { title, icon, content } = isRecord(panel) ? panel : {};
+      expect(title).toBe('LBK Bridge');
+      expect(render(icon)).toMatch(/^<svg /);
+      expect(render(content)).toMatch(/Show patches.*Hint/);
+      expect(render(content)).toContain(`role="switch" aria-checked="${on}"`);
+      disposeBridge(sandbox);
+    }
+  );
+
+  it.each([
     'https://steamloopback.host/plugins/lbk-bridge',
     'https://x/C:/Program%20Files%20(x86)/Steam/plugins/lbk-bridge',
   ])('falls back to its own URL in the stack under %s', async (pluginDir) => {
@@ -167,7 +203,7 @@ interface ExternalStore {
 const CDP_BROWSER = 'ws://127.0.0.1:8080/devtools/browser/5f1e';
 
 describe('Decky bundle', () => {
-  let store: ExternalStore | undefined;
+  const captured: { store?: ExternalStore } = {};
   const fetchNoCors = vi.fn((_url: string, _init?: RequestInit) =>
     Promise.resolve({
       ok: true,
@@ -175,7 +211,7 @@ describe('Decky bundle', () => {
     })
   );
   beforeEach(() => {
-    store = undefined;
+    delete captured.store;
     fetchNoCors.mockClear();
     // @decky/api connects to the loader when the bundle is imported.
     vi.stubGlobal('window', globalThis);
@@ -192,7 +228,10 @@ describe('Decky bundle', () => {
         subscribe: ExternalStore['subscribe'],
         getSnapshot: ExternalStore['getSnapshot']
       ) => {
-        store = { subscribe, getSnapshot };
+        // The library switch reads a boolean from a store of its own.
+        if (typeof getSnapshot() === 'string') {
+          captured.store = { subscribe, getSnapshot };
+        }
         return React.useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
       },
     });
@@ -202,8 +241,6 @@ describe('Decky bundle', () => {
     vi.unstubAllGlobals();
   });
 
-  const render = (node: unknown) =>
-    React.isValidElement(node) ? renderToStaticMarkup(node) : null;
   const loadPlugin = async (query = '') => {
     const plugin: unknown = (await import(`${pathToFileURL(DECKY_INDEX).href}${query}`))
       .default;
@@ -266,7 +303,7 @@ describe('Decky bundle', () => {
     expect(ws.sent[0]).toHaveProperty('ops', [...SHARED_STEAM_OPS, ...PLUGIN_ONLY_OPS]);
 
     const onChange = vi.fn();
-    const unsubscribe = store?.subscribe(onChange);
+    const unsubscribe = captured.store?.subscribe(onChange);
     const cn = String(ws.sent[0].cn);
     const sn = 'ef'.repeat(16);
     const sp = await hmacHex(globalThis.crypto.subtle, secret, `server|${cn}|${sn}`);
@@ -274,7 +311,7 @@ describe('Decky bundle', () => {
     await settle();
     ws.onmessage?.({ data: JSON.stringify({ t: 'ready' }) });
     expect(onChange).toHaveBeenCalled();
-    expect(store?.getSnapshot()).toBe(t('deckyPlugin.connected'));
+    expect(captured.store?.getSnapshot()).toBe(t('deckyPlugin.connected'));
 
     unsubscribe?.();
     const calls = onChange.mock.calls.length;
@@ -283,6 +320,27 @@ describe('Decky bundle', () => {
     expect(Reflect.get(globalThis, '__LBK_BRIDGE__')).toBeUndefined();
     expect(ws.readyState).toBe(3);
     expect(socket(CDP_BROWSER)?.readyState).toBe(3);
+  });
+
+  it.each([
+    ['active', undefined, true],
+    ['idle next to Millennium', { host: 'millennium' }, false],
+  ])('offers the library switch while %s', async (label, running, offered) => {
+    FakeSocket.instances = [];
+    vi.stubGlobal('WebSocket', FakeSocket);
+    vi.stubGlobal('fetch', () => Promise.resolve({ ok: false, json: () => null }));
+    vi.stubGlobal('SP_REACT', reactWithLabels);
+    vi.stubGlobal('DFL', {
+      ToggleField: (props: { label: string; checked: boolean }) =>
+        React.createElement('b', null, `${props.label}: ${props.checked}`),
+    });
+    if (running) {
+      vi.stubGlobal('__LBK_BRIDGE__', running);
+    }
+    const plugin = await loadPlugin(`?switch-${label}`);
+    const { content } = isRecord(plugin) ? plugin : {};
+    expect(render(content)?.includes('Show patches: true')).toBe(offered);
+    dismount(plugin);
   });
 
   // CEF's /json endpoints send no CORS headers; the page injector reads them through Decky.
@@ -314,7 +372,7 @@ describe('Decky bundle', () => {
     const { content } = isRecord(plugin) ? plugin : {};
     expect(render(content)).toContain(`>${t('deckyPlugin.waiting')}</div>`);
     const onChange = vi.fn();
-    const unsubscribe = store?.subscribe(onChange);
+    const unsubscribe = captured.store?.subscribe(onChange);
 
     // What a Millennium copy's start() does with the copy it finds.
     const decky: unknown = Reflect.get(globalThis, '__LBK_BRIDGE__');
@@ -324,7 +382,7 @@ describe('Decky bundle', () => {
       takeOver('millennium');
     }
     expect(onChange).toHaveBeenCalled();
-    expect(store?.getSnapshot()).toBe(t('deckyPlugin.viaMillennium'));
+    expect(captured.store?.getSnapshot()).toBe(t('deckyPlugin.viaMillennium'));
     expect(FakeSocket.instances.find((s) => s.url === CDP_BROWSER)?.readyState).toBe(3);
     unsubscribe?.();
     dismount(plugin);

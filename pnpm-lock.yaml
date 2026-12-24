@@ -538,6 +538,9 @@ importers:
       '@decky/rollup':
         specifier: 1.0.2
         version: 1.0.2
+      '@decky/ui':
+        specifier: 4.13.0
+        version: 4.13.0
       '@lbk/bridge-core':
         specifier: workspace:*
         version: link:../lbk-bridge-core
@@ -577,6 +580,9 @@ importers:
       '@steambrew/ttc':
         specifier: 3.3.7
         version: 3.3.7(@babel/core@7.29.7(supports-color@8.1.1))(esbuild@0.28.1)(supports-color@8.1.1)
+      '@types/react':
+        specifier: 19.3.0
+        version: 19.3.0
       wireit:
         specifier: 0.14.13
         version: 0.14.13

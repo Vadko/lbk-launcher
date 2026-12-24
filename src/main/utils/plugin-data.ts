@@ -1,23 +1,21 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { writeFileAtomic } from './atomic-write';
+import { BRIDGE_DATA_FILES, type BridgeDataFile } from './bridge-data-files';
 import { DECKY_PLUGIN_DIR, detectDeckyPluginSync } from './decky';
+import { readTextOrNull } from './fs-safe';
 import { millenniumPluginDataDir } from './millennium-plugin';
 import { isWindows } from './platform';
 import { writeUserOnlyFile } from './user-only-file';
 
-type BridgePluginDataFile = 'bridge.json' | 'achievements.json';
-
-const DATA_FILES: readonly BridgePluginDataFile[] = ['bridge.json', 'achievements.json'];
-
 // Last payload per file, so a plugin installed later gets what the server and achievements already produced.
-const pendingData = new Map<BridgePluginDataFile, string>();
+const pendingData = new Map<BridgeDataFile, string>();
 
 function dataFileMode(): number | undefined {
   return isWindows() ? undefined : 0o600;
 }
 
-// Decky serves <homebrew>/data/<plugin dir>/ without a token, so nothing but these two files may go there.
+// Decky serves <homebrew>/data/<plugin dir>/ without a token, so nothing but BRIDGE_DATA_FILES may go there.
 function deckyDataDir(create: boolean): string | null {
   const decky = detectDeckyPluginSync();
   if (!decky?.plugin.installed || !decky.plugin.dir) {
@@ -50,7 +48,7 @@ function targets(create: boolean): string[] {
   );
 }
 
-function writeTo(dir: string, file: BridgePluginDataFile, content: string): void {
+function writeTo(dir: string, file: BridgeDataFile, content: string): void {
   try {
     const target = path.join(dir, file);
     if (file === 'bridge.json') {
@@ -63,7 +61,7 @@ function writeTo(dir: string, file: BridgePluginDataFile, content: string): void
   }
 }
 
-export function writeBridgePluginData(file: BridgePluginDataFile, data: unknown): void {
+export function writeBridgePluginData(file: BridgeDataFile, data: unknown): void {
   const content = JSON.stringify(data);
   pendingData.set(file, content);
   for (const dir of targets(true)) {
@@ -71,7 +69,7 @@ export function writeBridgePluginData(file: BridgePluginDataFile, data: unknown)
   }
 }
 
-export function deleteBridgePluginData(file: BridgePluginDataFile): void {
+export function deleteBridgePluginData(file: BridgeDataFile): void {
   pendingData.delete(file);
   for (const dir of targets(false)) {
     try {
@@ -86,13 +84,7 @@ export function deleteBridgePluginData(file: BridgePluginDataFile): void {
 export function resyncBridgePluginData(): void {
   for (const dir of targets(true)) {
     for (const [file, content] of pendingData) {
-      let current: string | null = null;
-      try {
-        current = fs.readFileSync(path.join(dir, file), 'utf8');
-      } catch {
-        current = null;
-      }
-      if (current !== content) {
+      if (readTextOrNull(path.join(dir, file)) !== content) {
         writeTo(dir, file, content);
       }
     }
@@ -106,7 +98,7 @@ export function removeOrphanDeckyPluginData(): void {
     return;
   }
   const dir = path.join(decky.homebrewDir, 'data', DECKY_PLUGIN_DIR);
-  for (const file of DATA_FILES) {
+  for (const file of BRIDGE_DATA_FILES) {
     const filePath = path.join(dir, file);
     if (!fs.existsSync(filePath)) {
       continue;

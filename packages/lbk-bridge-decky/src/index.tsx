@@ -5,6 +5,7 @@ import { createPageInjector } from '@lbk/bridge-core/page-injector';
 import { uk } from '@lbk/i18n/uk';
 import { BridgeIcon } from 'lucide-react';
 import { useSyncExternalStore } from 'react';
+import { LibraryToggle } from './LibraryToggle';
 
 const bridge = createBridge({
   host: 'decky',
@@ -54,9 +55,13 @@ const subscribe = (onChange: () => void): (() => void) => {
 const Status = () => {
   const text = useSyncExternalStore(subscribe, statusText);
   return (
-    <div style={{ padding: '8px 16px', fontSize: '14px', lineHeight: '20px' }}>
-      {text}
-    </div>
+    <>
+      <div style={{ padding: '8px 16px', fontSize: '14px', lineHeight: '20px' }}>
+        {text}
+      </div>
+      {/* Next to Millennium's copy this one draws nothing in the library. */}
+      {!bridge.state.idle && <LibraryToggle bridge={bridge} />}
+    </>
   );
 };
 

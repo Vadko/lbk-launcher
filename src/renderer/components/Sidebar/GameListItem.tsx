@@ -4,6 +4,7 @@ import { DiscountPill } from '@/renderer/components/Elements/DiscountPill';
 import { InfoIcons } from '@/renderer/components/Elements/InfoIcons';
 import { StatusIcons } from '@/renderer/components/Elements/StatusIcons';
 import { t } from '@/shared/i18n/i18n';
+import { averageProgress } from '@/shared/translation-progress';
 import type { Game } from '../../../shared/types';
 import { useDeferredImage } from '../../hooks/useDeferredImage';
 import { useImagePreload } from '../../hooks/useImagePreload';
@@ -56,9 +57,7 @@ export const GameListItem = memo(function GameListItem({
   // Check if this is an adult game that should be blurred
   const isAdultBlurred = game.is_adult && !showAdultGames;
 
-  const averageProgress = Math.round(
-    (game.translation_progress + game.editing_progress) / 2
-  );
+  const progress = Math.round(averageProgress(game));
 
   const thumbnailUrl = getGameImageUrl(
     (isCardStyle ? game.capsule_path : null) ?? game.thumbnail_path,
@@ -291,7 +290,7 @@ export const GameListItem = memo(function GameListItem({
                   : t('aiTranslationBadge.ai')}
               </p>
             )}
-            {showTeamName && <p className="truncate">{averageProgress}%</p>}
+            {showTeamName && <p className="truncate">{progress}%</p>}
           </div>
 
           <StatusIcons
@@ -308,8 +307,8 @@ export const GameListItem = memo(function GameListItem({
           <div className="h-1 bg-glass-hover rounded-full overflow-hidden">
             <div
               className="h-full bg-linear-to-r/srgb from-color-accent to-color-main rounded-full transition-all duration-500"
-              title={`${averageProgress}%`}
-              style={{ width: `${averageProgress}%` }}
+              title={`${progress}%`}
+              style={{ width: `${progress}%` }}
             />
           </div>
         )}

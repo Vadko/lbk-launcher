@@ -22,11 +22,15 @@ export interface SteamApps
     imageType: string,
     assetType: number
   ): Promise<void>;
+  RunGame?(gameId: string, launchOptions: string, option: number, source: number): void;
+  // Decky types it as a number; Steam's own code passes the gameid string.
+  RaiseWindowForGame?(gameId: string | number): unknown;
 }
 
 export interface LibraryApp {
   appid: number;
   display_name?: string;
+  gameid?: string;
 }
 
 interface SteamCollection {
@@ -46,6 +50,20 @@ interface AppDetailsStore {
   GetAppDetails?: (appId: number) => { achievements?: unknown } | null | undefined;
 }
 
+interface SteamWindow {
+  BrowserWindow?: { document?: Document } | null;
+  History?: { location?: { pathname?: string } } | null;
+}
+
+interface SteamUIStore {
+  // The one field @decky/ui declares; without it TypeScript refuses the global as unrelated.
+  GetFocusedWindowInstance?: unknown;
+  RunningApps?: readonly LibraryApp[];
+  SetRunningApp?: (appid: number) => void;
+  NavigateToRunningApp?: () => void;
+  WindowStore?: { SteamUIWindows?: readonly SteamWindow[] } | null;
+}
+
 interface DeckyBackend {
   call?: (route: string, ...args: unknown[]) => Promise<unknown>;
 }
@@ -58,7 +76,11 @@ export interface BridgeHandle {
 
 // Steam's SharedJSContext globals; every one is optional because Steam creates them lazily.
 export interface SteamGlobals {
-  SteamClient?: { Apps?: SteamApps | null } | null;
+  SteamClient?: {
+    Apps?: SteamApps | null;
+    System?: { OpenInSystemBrowser?: (url: string) => void } | null;
+  } | null;
+  SteamUIStore?: SteamUIStore | null;
   collectionStore?: CollectionStore | null;
   appDetailsStore?: AppDetailsStore | null;
   appDetailsCache?: object | null;

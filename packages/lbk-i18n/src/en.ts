@@ -78,8 +78,10 @@ export const en = {
   authorsList: { others: 'Other creators:' },
   bridgeStatus: {
     connected: 'Connected to Steam.',
-    connectedDecky: 'Connected to Steam through LBK Bridge for Decky Loader.',
-    connectedMillennium: 'Connected to Steam through LBK Bridge for Millennium.',
+    connectedDecky:
+      'Connected to Steam through LBK Bridge for Decky Loader. Game pages in the Steam library list their Ukrainian translations; you can turn this off in the plugin settings.',
+    connectedMillennium:
+      'Connected to Steam through LBK Bridge for Millennium. Game pages in the Steam library list their Ukrainian translations; you can turn this off in the plugin settings.',
     steamNotRunning: 'Steam is not running.',
     restartPending: 'Restart Steam once to enable instant changes.',
     cefBlocked:
@@ -152,7 +154,7 @@ export const en = {
     offerIntro:
       'Decky Loader is a free third-party plugin loader for Steam Deck, not made by Valve. The launcher can install it and then add LBK Bridge.',
     offerBenefits:
-      'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay.',
+      'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay;\n• A game’s page in the Steam library will list its Ukrainian translations with an “Open in LBK” button.',
     offerWithout:
       'What works without Decky Loader: launch options, workshop subscriptions, the “With Ukrainian patches” collection, the launcher shortcut and Steam artwork.',
     offerInstaller:
@@ -203,13 +205,13 @@ export const en = {
       'Confirm the installation of LBK Bridge in the Decky Loader window. If you cannot see the window, press the Steam button.',
     fallback:
       'Could not open the installation prompt in Decky Loader. Save the ZIP file and add it manually: Decky → Settings → Developer → Install Plugin from ZIP.',
-    done: 'LBK Bridge is installed. Translated achievement names will appear in Steam once the plugin connects.',
+    done: 'LBK Bridge is installed. Once the plugin connects, Steam will show translated achievement names and, on game pages, their Ukrainian translations.',
     saveZip: 'Save ZIP',
     saved: 'File saved: {{path}}',
     saveFailed: 'Could not save the file.',
     saveFailedWithError: 'Could not save the file: {{error}}',
     intro:
-      'The plugin displays translated achievement names in the Steam library, notifications and overlay. The other integration features work without it. Decky Loader will ask you to confirm installation in Steam.',
+      'The plugin displays translated achievement names in the Steam library, notifications and overlay, and lists a game’s Ukrainian translations on its page with an “Open in LBK” button. The other integration features work without it. Decky Loader will ask you to confirm installation in Steam.',
     noDecky:
       'Decky Loader was not found. Install it first so the launcher can add LBK Bridge.',
     loaderDone: 'Decky Loader is installed.',
@@ -955,9 +957,9 @@ export const en = {
       intro:
         'Millennium is a free third-party mod for the Steam client, not made by Valve. The launcher can install it together with LBK Bridge.',
       benefitsMac:
-        'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay.',
+        'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay;\n• A game’s page in the Steam library will list its Ukrainian translations with an “Open in LBK” button.',
       benefits:
-        'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay;\n• The launcher can work with Steam without an open debugging port or repeated requests to restart Steam.',
+        'What it adds:\n• LBK Bridge will display translated achievement names in the Steam library, notifications and overlay;\n• A game’s page in the Steam library will list its Ukrainian translations with an “Open in LBK” button;\n• The launcher can work with Steam without an open debugging port or repeated requests to restart Steam.',
       withoutMillennium:
         'What works without Millennium: launch options, workshop subscriptions, the “With Ukrainian patches” collection, the launcher shortcut and Steam artwork, through Steam’s debugging port (after one Steam restart).',
       sourceMac: 'Files are downloaded from our Millennium build on GitHub.',
@@ -1125,12 +1127,13 @@ export const en = {
     deckyPluginDisabled:
       'LBK Bridge is disabled in Decky Loader. Enable it in Decky settings.',
     recommend:
-      'Tip: with Millennium, the launcher can also display achievement translations in Steam.',
+      'Tip: with Millennium, Steam can also show achievement translations and Ukrainian translations on game pages.',
     noDeckyCanInstall:
-      'LBK Bridge for Decky Loader displays achievement translations in Steam. The launcher can install Decky Loader together with the plugin.',
+      'In Steam, LBK Bridge for Decky Loader displays achievement translations and Ukrainian translations on game pages. The launcher can install Decky Loader together with the plugin.',
     noDecky:
-      'LBK Bridge for Decky Loader displays achievement translations in Steam. Install Decky Loader first.',
-    deckyPlugin: 'LBK Bridge for Decky Loader displays translated achievements in Steam.',
+      'In Steam, LBK Bridge for Decky Loader displays achievement translations and Ukrainian translations on game pages. Install Decky Loader first.',
+    deckyPlugin:
+      'In Steam, LBK Bridge for Decky Loader displays translated achievements and Ukrainian translations on game pages.',
     deckyLoaderOutdated:
       'Your version of Decky Loader does not work with the new Steam, so its plugins do not start. Update Decky Loader.',
     deckyOutdated: 'An update is available for LBK Bridge for Decky.',
@@ -1269,7 +1272,7 @@ export const en = {
     steamCef: {
       title: 'Apply Steam launch options instantly',
       description:
-        'Lets the launcher immediately change launch options, workshop subscriptions, the “With Ukrainian patches” collection and Steam artwork. Steam needs to restart once after this is first enabled. For a direct connection, the launcher uses Steam’s debugging port or the LBK Bridge plugin in Millennium or Decky Loader; LBK Bridge also displays translated achievement names. If disabled, launch options are only applied after Steam closes.',
+        'Lets the launcher immediately change launch options, workshop subscriptions, the “With Ukrainian patches” collection and Steam artwork. Steam needs to restart once after this is first enabled. For a direct connection, the launcher uses Steam’s debugging port or the LBK Bridge plugin in Millennium or Decky Loader; LBK Bridge also displays translated achievement names and, on game pages in the Steam library, their Ukrainian translations. If disabled, launch options are only applied after Steam closes.',
     },
     steamArtwork: {
       title: 'Ukrainian artwork in Steam',
@@ -1572,6 +1575,17 @@ export const en = {
     addShortcut: 'add a shortcut to your library',
   },
   steamCollection: { name: 'With Ukrainian patches' },
+  steamLibrary: {
+    link: 'Ukrainian patch',
+    title: 'Ukrainian translations in LBK Launcher',
+    open: 'Open in LBK',
+    more: 'Show more',
+    toggle: 'Show Ukrainian patches on the game page',
+    toggleHint:
+      'The button and the list of translations in the Steam library. Takes effect at once.',
+    downloads: 'Downloads: {{amount}}',
+    workshop: 'Workshop',
+  },
   steamRestart: {
     steamNotStarted: 'Steam did not start',
     failed: 'Could not restart Steam',
