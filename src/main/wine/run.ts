@@ -32,10 +32,10 @@ export function hasWineRunner(prefix: WinePrefixRef): boolean {
   );
 }
 
-// A .bat or .cmd needs the prefix's own cmd, an .msi its msiexec; Wine starts an .exe by itself.
+// A .bat or .cmd needs the prefix's own cmd (`call`, or cmd drops the quotes of a path with parentheses), an .msi its msiexec; Wine starts an .exe by itself.
 function programArgs(winPath: string, args: readonly string[]): string[] {
   if (/\.(bat|cmd)$/i.test(winPath)) {
-    return ['cmd', '/c', winPath, ...args];
+    return ['cmd', '/c', 'call', winPath, ...args];
   }
   if (/\.msi$/i.test(winPath)) {
     return ['msiexec', '/i', winPath, ...args];
