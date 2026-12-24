@@ -1,3 +1,4 @@
+import { A } from '@mobily/ts-belt';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
 
 interface TwitchStreamFilter {
@@ -26,13 +27,11 @@ export function filterStreams(
   );
 }
 
-export function liveGames(
-  streams: readonly TwitchStream[]
-): { id: string; name: string }[] {
-  const byId = new Map(streams.map((stream) => [stream.game.id, stream.game.name]));
-  return [...byId]
-    .map(([id, name]) => ({ id, name }))
-    .toSorted((a, b) => a.name.localeCompare(b.name));
+export function liveGames(streams: readonly TwitchStream[]): TwitchStream['game'][] {
+  return A.uniqBy(
+    streams.map((stream) => stream.game),
+    (game) => game.id
+  ).toSorted((a, b) => a.name.localeCompare(b.name));
 }
 
 // A game page links with its own translation id, while the game list names each game by one translation

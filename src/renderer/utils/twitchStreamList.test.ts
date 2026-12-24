@@ -69,10 +69,7 @@ describe('liveGames', () => {
       stream('c'),
     ];
 
-    expect(liveGames(streams)).toEqual([
-      { id: 'g2', name: 'Half-Life' },
-      { id: 'g1', name: 'Portal 2' },
-    ]);
+    expect(liveGames(streams).map(({ name }) => name)).toEqual(['Half-Life', 'Portal 2']);
   });
 });
 
