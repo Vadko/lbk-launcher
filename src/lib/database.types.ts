@@ -407,6 +407,7 @@ export type Database = {
           created_at: string | null
           created_by: string | null
           end_date: string | null
+          extra_placements: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap: number | null
           id: string
           image_path: string | null
@@ -429,6 +430,7 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
+          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
@@ -450,6 +452,7 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
+          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
@@ -3632,6 +3635,41 @@ export type Database = {
         }
         Relationships: []
       }
+      twitch_blocked_streamers: {
+        Row: {
+          added_by: string | null
+          created_at: string
+          display_name: string
+          login: string
+          note: string | null
+          twitch_user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_by?: string | null
+          created_at?: string
+          display_name: string
+          login: string
+          note?: string | null
+          twitch_user_id: string
+        }
+        Update: {
+          added_by?: string | null
+          created_at?: string
+          display_name?: string
+          login?: string
+          note?: string | null
+          twitch_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "twitch_blocked_streamers_added_by_fkey"
+            columns: ["added_by"]
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       twitch_game_links: {
         Row: {
           checked_at: string | null
@@ -3931,6 +3969,27 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: []
+      }
+      translation_monetization: {
+        Row: {
+          game_id: string | null
+          status: Database["public"]["Enums"]["monetization_status"] | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "game_owners_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_owners_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+        ]
       }
       translation_request_cards: {
         Row: {
@@ -5004,14 +5063,6 @@ export type Database = {
         Args: { p_day: string }
         Returns: number
       }
-      translation_monetization: {
-        Args: { p_game_ids: string[] }
-        Returns: {
-          ads_enabled: boolean
-          game_id: string
-          status: string
-        }[]
-      }
       translation_rating: {
         Args: {
           p_ai: string
@@ -5072,7 +5123,7 @@ export type Database = {
     Enums: {
       ad_pricing_model: "cpm" | "flat"
       ai_status: "edited" | "non-edited"
-      banner_placement: "game_page" | "global"
+      banner_placement: "game_page" | "global" | "site_game_page"
       banner_type: "narrow" | "small_square" | "large_popup" | "wide"
       feedback_status: "new" | "in_progress" | "fixed" | "rejected"
       feedback_type: "feedback" | "error"
@@ -5089,6 +5140,11 @@ export type Database = {
         | "uplay"
         | "ea"
         | "battlenet"
+      monetization_status:
+        | "enabled"
+        | "disabled"
+        | "eligible"
+        | "review_required"
       notification_type:
         | "news"
         | "feedback"
@@ -5252,7 +5308,7 @@ export const Constants = {
     Enums: {
       ad_pricing_model: ["cpm", "flat"],
       ai_status: ["edited", "non-edited"],
-      banner_placement: ["game_page", "global"],
+      banner_placement: ["game_page", "global", "site_game_page"],
       banner_type: ["narrow", "small_square", "large_popup", "wide"],
       feedback_status: ["new", "in_progress", "fixed", "rejected"],
       feedback_type: ["feedback", "error"],
@@ -5269,6 +5325,12 @@ export const Constants = {
         "uplay",
         "ea",
         "battlenet",
+      ],
+      monetization_status: [
+        "enabled",
+        "disabled",
+        "eligible",
+        "review_required",
       ],
       notification_type: [
         "news",
