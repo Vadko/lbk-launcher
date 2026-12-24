@@ -1,4 +1,3 @@
-import { A } from '@mobily/ts-belt';
 import { create } from 'zustand';
 
 interface TwitchPopupStore {
@@ -12,6 +11,6 @@ export const useTwitchPopupStore = create<TwitchPopupStore>((set) => ({
   closedGameIds: [],
   close: (gameIds) =>
     set((state) => ({
-      closedGameIds: [...A.uniq([...state.closedGameIds, ...gameIds])],
+      closedGameIds: [...state.closedGameIds, ...gameIds],
     })),
 }));

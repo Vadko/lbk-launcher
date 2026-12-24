@@ -8,11 +8,9 @@ const streamSchema = z.object({
   userLogin: z.string(),
   userName: z.string(),
   title: z.string(),
-  language: z.string(),
   tags: z.array(z.string()),
   thumbnailUrl: z.string(),
   viewerCount: z.number(),
-  startedAt: z.string(),
   verified: z.boolean(),
   gameIds: z.array(z.string()),
 });
@@ -23,14 +21,8 @@ const snapshotSchema = z.object({
 });
 
 // null when no HTTP answer came: a lost connection is not an error to report
-export async function fetchTwitchStreams(
-  gameId: string | null,
-  skipAiTranslations: boolean
-): Promise<TwitchStreams | null> {
-  const { data, error, status } = await getSupabaseClient().rpc(
-    'get_twitch_streams',
-    gameId ? { p_game_id: gameId } : {}
-  );
+export async function fetchTwitchStreams(): Promise<TwitchStreams | null> {
+  const { data, error, status } = await getSupabaseClient().rpc('get_twitch_streams');
   if (error) {
     // postgrest-js resolves a failed fetch with status 0 instead of throwing
     if (status === 0) {
@@ -41,12 +33,13 @@ export async function fetchTwitchStreams(
   }
   const snapshot = snapshotSchema.parse(data);
   const ids = [...new Set(snapshot.streams.flatMap((stream) => stream.gameIds))];
-  // Catalog order puts a game's best translation first, so that one names the stream's game
+  // In catalog order, a game's best translation first
   const games = GamesRepository.getInstance().getGamesByIds(ids);
   const streams = snapshot.streams.flatMap((stream): TwitchStream[] => {
     const own = new Set(stream.gameIds);
     const visible = games.filter((game) => own.has(game.id));
-    const first = visible.find((game) => !skipAiTranslations || game.ai === null);
+    const human = visible.find((game) => game.ai === null);
+    const first = human ?? visible.at(0);
     if (!first) {
       return [];
     }
@@ -59,6 +52,7 @@ export async function fetchTwitchStreams(
           id: first.id,
           name: first.name,
           isAdult: visible.some((game) => game.is_adult),
+          isAiOnly: !human,
         },
       },
     ];

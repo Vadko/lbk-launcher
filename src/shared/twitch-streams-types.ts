@@ -3,6 +3,8 @@ interface TwitchStreamGame {
   name: string;
   // True when any visible translation of the game is
   isAdult: boolean;
+  // True when no visible translation of the game is by people
+  isAiOnly: boolean;
 }
 
 export interface TwitchStream {
@@ -10,11 +12,9 @@ export interface TwitchStream {
   userLogin: string;
   userName: string;
   title: string;
-  language: string;
   tags: string[];
   thumbnailUrl: string;
   viewerCount: number;
-  startedAt: string;
   verified: boolean;
   // Only the translations visible in this catalog
   gameIds: string[];
@@ -28,9 +28,5 @@ export interface TwitchStreams {
 }
 
 export interface TwitchStreamsAPI {
-  // null reads the streams of every game
-  fetchTwitchStreams: (
-    gameId: string | null,
-    skipAiTranslations: boolean
-  ) => Promise<TwitchStreams | null>;
+  fetchTwitchStreams: () => Promise<TwitchStreams | null>;
 }

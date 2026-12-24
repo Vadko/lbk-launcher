@@ -41,10 +41,11 @@ export function TwitchStreamPopup({
   const overSquare = useInBottomStrip(squareBanner, stripHeight);
   const isCornerFree = !overNarrow && !overSquare && !updateNoticeShown;
   const wanted = enabled && !closed;
-  const { data, isError } = useTwitchStreams(gameId, wanted);
+  const { data, isError } = useTwitchStreams(wanted);
 
   // Ended streams must not outlive a failed refresh
-  const streams = wanted && !isError && data ? data.streams : [];
+  const live = wanted && !isError && data ? data.streams : [];
+  const streams = live.filter((stream) => stream.gameIds.includes(gameId));
   const best = streams.at(0);
   const isShown = best !== undefined && isCornerFree;
   const more = streams.length - 1;
@@ -72,7 +73,7 @@ export function TwitchStreamPopup({
               <button
                 type="button"
                 data-gamepad-action
-                onClick={() => close([gameId, ...best.gameIds])}
+                onClick={() => close(best.gameIds)}
                 title={t('twitchStreams.close')}
                 aria-label={t('twitchStreams.close')}
                 className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/90"

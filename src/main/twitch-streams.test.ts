@@ -36,11 +36,9 @@ const serverStream = (
   userLogin: `login_${id}`,
   userName: `Login ${id}`,
   title: `Stream ${id}`,
-  language: 'uk',
   tags: ['Ukrainian'],
   thumbnailUrl: `https://static-cdn.jtvnw.net/previews-ttv/live_user_${id}-{width}x{height}.jpg`,
   viewerCount: 10,
-  startedAt: '2026-12-20T11:00:00Z',
   verified: false,
   gameIds,
   ...overrides,
@@ -71,15 +69,15 @@ describe('fetchTwitchStreams', () => {
       },
       error: null,
     });
-    const result = await fetchTwitchStreams(null, false);
+    const result = await fetchTwitchStreams();
 
-    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', {});
+    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams');
     expect(state.requestedIds).toEqual([['g1', 'hidden-here', 'g2']]);
     expect(result?.fetchedAt).toBe(fresh);
     expect(result?.streams).toEqual([
       {
         ...serverStream('a', ['g2', 'g1']),
-        game: { id: 'g2', name: 'Portal 2', isAdult: false },
+        game: { id: 'g2', name: 'Portal 2', isAdult: false, isAiOnly: false },
       },
     ]);
   });
@@ -98,15 +96,15 @@ describe('fetchTwitchStreams', () => {
       error: null,
     });
 
-    const result = await fetchTwitchStreams(null, false);
+    const result = await fetchTwitchStreams();
 
     expect(result?.streams[0].game.isAdult).toBe(expected);
   });
 
   it.each([
-    ['names the game by its human translation', ['g2'], 'g1'],
-    ['drops a game with only AI translations', ['g1', 'g2'], undefined],
-  ])('when AI translations are skipped, %s', async (_, aiIds, expected) => {
+    ['its human translation, ahead of a better placed AI one', ['g2'], 'g1', false],
+    ['an AI translation when it has no other', ['g1', 'g2'], 'g2', true],
+  ])('names a game by %s', async (_, aiIds, id, isAiOnly) => {
     state.games = state.games.map((game) => ({
       ...game,
       ai: aiIds.includes(game.id) ? 'full' : null,
@@ -116,19 +114,9 @@ describe('fetchTwitchStreams', () => {
       error: null,
     });
 
-    const result = await fetchTwitchStreams(null, true);
+    const result = await fetchTwitchStreams();
 
-    expect(result?.streams.at(0)?.game.id).toBe(expected);
-  });
-
-  it('asks only for one game when given its id', async () => {
-    state.rpc.mockResolvedValueOnce({
-      data: { fetchedAt: fresh, ok: true, streams: [] },
-      error: null,
-    });
-    await fetchTwitchStreams('g1', false);
-
-    expect(state.rpc).toHaveBeenCalledWith('get_twitch_streams', { p_game_id: 'g1' });
+    expect(result?.streams[0].game).toMatchObject({ id, isAiOnly });
   });
 
   it('answers null and only warns when no HTTP answer came', async () => {
@@ -140,7 +128,7 @@ describe('fetchTwitchStreams', () => {
       status: 0,
     });
 
-    expect(await fetchTwitchStreams(null, false)).toBeNull();
+    expect(await fetchTwitchStreams()).toBeNull();
     expect(warn).toHaveBeenCalledWith(
       '[Twitch] get_twitch_streams got no answer:',
       'TypeError: fetch failed'
@@ -153,6 +141,6 @@ describe('fetchTwitchStreams', () => {
     ['a malformed answer', { data: { fetchedAt: fresh, streams: 'nope' }, error: null }],
   ])('rejects on %s', async (_, answer) => {
     state.rpc.mockResolvedValueOnce(answer);
-    await expect(fetchTwitchStreams(null, false)).rejects.toBeDefined();
+    await expect(fetchTwitchStreams()).rejects.toBeDefined();
   });
 });

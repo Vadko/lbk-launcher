@@ -5,6 +5,17 @@ interface TwitchStreamFilter {
   verifiedOnly: boolean;
 }
 
+// The linked game stays: the card of an AI translation's own page leads here
+export function withoutAiOnlyGames(
+  streams: readonly TwitchStream[],
+  linkedGameId: string | null
+): TwitchStream[] {
+  return streams.filter(
+    ({ game, gameIds }) =>
+      !game.isAiOnly || (linkedGameId !== null && gameIds.includes(linkedGameId))
+  );
+}
+
 export function filterStreams(
   streams: readonly TwitchStream[],
   { gameId, verifiedOnly }: TwitchStreamFilter
