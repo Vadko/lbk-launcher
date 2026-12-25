@@ -3970,6 +3970,15 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      monthly_activity: {
+        Row: {
+          active_players: number | null
+          downloads: number | null
+          month: string | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
       translation_monetization: {
         Row: {
           game_id: string | null
