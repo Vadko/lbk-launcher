@@ -4361,6 +4361,23 @@ export type Database = {
           without_context: number
         }[]
       }
+      get_banner_context: {
+        Args: {
+          p_game_id?: string
+          p_machine_hash?: string
+          p_machine_id?: string
+          p_placement: Database["public"]["Enums"]["banner_placement"]
+          p_types: Database["public"]["Enums"]["banner_type"][]
+        }
+        Returns: {
+          ads_enabled: boolean
+          campaigns: Database["public"]["Tables"]["banner_campaigns"]["Row"][]
+          capped_ids: string[]
+          is_kuli: boolean
+          last_shown_id: string
+          slots: Database["public"]["Tables"]["ad_placements"]["Row"][]
+        }[]
+      }
       get_banner_impression_stats: {
         Args: { p_campaign_ids: string[] }
         Returns: {
