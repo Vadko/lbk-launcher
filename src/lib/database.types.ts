@@ -2560,6 +2560,34 @@ export type Database = {
           },
         ]
       }
+      rejected_playtime: {
+        Row: {
+          game_id: string
+          id: string
+          playtime_minutes: number
+          recorded_at: string | null
+          steam_app_id: number
+          user_identifier: string
+        }
+        ComputedFields: never
+        Insert: {
+          game_id: string
+          id?: string
+          playtime_minutes: number
+          recorded_at?: string | null
+          steam_app_id: number
+          user_identifier: string
+        }
+        Update: {
+          game_id?: string
+          id?: string
+          playtime_minutes?: number
+          recorded_at?: string | null
+          steam_app_id?: number
+          user_identifier?: string
+        }
+        Relationships: []
+      }
       review_alerts: {
         Row: {
           key: string
@@ -3974,10 +4002,33 @@ export type Database = {
         Row: {
           active_players: number | null
           downloads: number | null
+          hours: number | null
           month: string | null
+          returning_players: number | null
         }
         ComputedFields: never
         Relationships: []
+      }
+      translation_hours: {
+        Row: {
+          game_id: string | null
+          hours: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "translation_playtime_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_playtime_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+        ]
       }
       translation_monetization: {
         Row: {
@@ -4787,6 +4838,14 @@ export type Database = {
       is_game_owner: { Args: { gid: string }; Returns: boolean }
       is_kuli_game: { Args: { p_game_id: string }; Returns: boolean }
       is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_possible_playtime: {
+        Args: {
+          p_minutes: number
+          p_recorded_at: string
+          p_user_identifier: string
+        }
+        Returns: boolean
+      }
       is_verified_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_watched_games: {
         Args: Record<PropertyKey, never>
