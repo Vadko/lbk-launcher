@@ -407,7 +407,6 @@ export type Database = {
           created_at: string | null
           created_by: string | null
           end_date: string | null
-          extra_placements: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap: number | null
           id: string
           image_path: string | null
@@ -415,6 +414,7 @@ export type Database = {
           link: string | null
           name: string
           placement: Database["public"]["Enums"]["banner_placement"]
+          placements: Database["public"]["Enums"]["banner_placement"][]
           price: number | null
           pricing_model: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority: number
@@ -430,7 +430,6 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
-          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
@@ -438,6 +437,7 @@ export type Database = {
           link?: string | null
           name: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
@@ -452,7 +452,6 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
-          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
@@ -460,6 +459,7 @@ export type Database = {
           link?: string | null
           name?: string
           placement?: Database["public"]["Enums"]["banner_placement"]
+          placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
