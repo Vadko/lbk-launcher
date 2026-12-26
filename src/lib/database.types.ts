@@ -413,7 +413,6 @@ export type Database = {
           is_active: boolean | null
           link: string | null
           name: string
-          placement: Database["public"]["Enums"]["banner_placement"]
           placements: Database["public"]["Enums"]["banner_placement"][]
           price: number | null
           pricing_model: Database["public"]["Enums"]["ad_pricing_model"] | null
@@ -436,7 +435,6 @@ export type Database = {
           is_active?: boolean | null
           link?: string | null
           name: string
-          placement?: Database["public"]["Enums"]["banner_placement"]
           placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
@@ -458,7 +456,6 @@ export type Database = {
           is_active?: boolean | null
           link?: string | null
           name?: string
-          placement?: Database["public"]["Enums"]["banner_placement"]
           placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
@@ -4236,19 +4233,6 @@ export type Database = {
       cleanup_steam_library_rate_limits: {
         Args: Record<PropertyKey, never>
         Returns: number
-      }
-      count_campaign_shows: {
-        Args: {
-          p_campaign_ids: string[]
-          p_machine_hash: string
-          p_machine_id: string
-          p_placement: Database["public"]["Enums"]["banner_placement"]
-          p_since: string
-        }
-        Returns: {
-          campaign_id: string
-          shows: number
-        }[]
       }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       deal_review_nickname: {
