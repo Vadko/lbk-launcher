@@ -14,38 +14,14 @@ import { app } from 'electron';
 import * as fs from 'fs';
 import * as path from 'path';
 import { getDatabase } from './db/database';
-import { getSteamPlaytimesForApps } from './game-detector/steam';
+import { readSteamPlaytimes } from './game-detector/steam';
 import { getLocallyInstalledGameIds } from './installer/cache';
+import {
+  type PlaytimeCache,
+  type PlaytimeDelta,
+  playtimeDeltas,
+} from './playtime-deltas';
 import { isLocalizationAnalyticsEnabled } from './utils/store-storage';
-
-// ============================================================================
-// Types
-// ============================================================================
-
-interface PlaytimeCacheEntry {
-  /** Steam App ID */
-  steamAppId: number;
-  /** Game ID in our system */
-  gameId: string;
-  /** Playtime in minutes at the start of session */
-  playtimeAtStart: number;
-  /** Last played timestamp at the start of session */
-  lastPlayedAtStart?: number;
-}
-
-interface PlaytimeCache {
-  /** Session start time (ISO string) */
-  sessionStart: string;
-  /** Cached playtimes per game */
-  entries: PlaytimeCacheEntry[];
-}
-
-interface PlaytimeDelta {
-  gameId: string;
-  steamAppId: number;
-  /** Playtime increase in minutes during this session */
-  deltaMinutes: number;
-}
 
 // ============================================================================
 // State
@@ -158,6 +134,12 @@ async function getInstalledGamesWithSteamIds(): Promise<InstalledGameWithSteamId
 // Main Functions
 // ============================================================================
 
+function logDeltas(deltas: PlaytimeDelta[]): void {
+  for (const { gameId, deltaMinutes } of deltas) {
+    console.log(`[PlaytimeTracker]   - ${gameId}: +${deltaMinutes} minutes`);
+  }
+}
+
 /**
  * Called at launcher startup
  * 1. First checks for orphaned cache from previous session (crash recovery)
@@ -174,11 +156,15 @@ export async function recordPlaytimeAtSessionStart(): Promise<PlaytimeDelta[]> {
 
   console.log('[PlaytimeTracker] Recording playtime at session start...');
 
-  // Step 1: Check for orphaned cache from previous crashed/force-quit session
-  const recoveredDeltas = await recoverOrphanedSession();
+  const recoveredDeltas = recoverOrphanedSession();
 
   try {
-    // Step 2: Get installed games with Steam App IDs
+    const steam = readSteamPlaytimes();
+    if (!steam) {
+      console.log('[PlaytimeTracker] Steam playtime is not readable, nothing recorded');
+      return recoveredDeltas;
+    }
+
     const installedGames = await getInstalledGamesWithSteamIds();
     if (installedGames.length === 0) {
       console.log('[PlaytimeTracker] No installed games with Steam App IDs found');
@@ -187,29 +173,19 @@ export async function recordPlaytimeAtSessionStart(): Promise<PlaytimeDelta[]> {
       return recoveredDeltas;
     }
 
-    const steamAppIds = installedGames.map((g) => g.steamAppId);
-    console.log(
-      `[PlaytimeTracker] Checking playtime for ${steamAppIds.length} Steam apps: ${steamAppIds.join(', ')}`
-    );
-
-    // Get current playtimes from Steam
-    const playtimes = getSteamPlaytimesForApps(steamAppIds);
-    console.log(`[PlaytimeTracker] Steam returned playtime for ${playtimes.size} apps`);
-
-    // Build cache entries
-    const entries: PlaytimeCacheEntry[] = [];
-    for (const game of installedGames) {
-      const playtime = playtimes.get(game.steamAppId);
-      entries.push({
-        steamAppId: game.steamAppId,
-        gameId: game.gameId,
+    const entries = installedGames.map(({ gameId, steamAppId }) => {
+      const playtime = steam.playtimes.get(steamAppId);
+      return {
+        steamAppId,
+        gameId,
         playtimeAtStart: playtime?.playtimeMinutes ?? 0,
         lastPlayedAtStart: playtime?.lastPlayed,
-      });
-    }
+      };
+    });
 
     sessionCache = {
       sessionStart: new Date().toISOString(),
+      steamAccountId: steam.accountId,
       entries,
     };
 
@@ -233,66 +209,29 @@ export async function recordPlaytimeAtSessionStart(): Promise<PlaytimeDelta[]> {
  * Recover playtime data from a previous session that didn't close properly
  * (crash, force quit, kill process)
  */
-async function recoverOrphanedSession(): Promise<PlaytimeDelta[]> {
-  const deltas: PlaytimeDelta[] = [];
+function recoverOrphanedSession(): PlaytimeDelta[] {
+  // A cache in memory means the one on disk is from this session
+  const orphanedCache = sessionCache ? null : readCacheFromDisk();
+  if (!orphanedCache) {
+    return [];
+  }
 
   try {
-    const cacheFilePath = getCacheFilePath();
-    console.log(`[PlaytimeTracker] Checking for orphaned cache at: ${cacheFilePath}`);
-
-    const orphanedCache = readCacheFromDisk();
-    if (!orphanedCache || orphanedCache.entries.length === 0) {
-      console.log('[PlaytimeTracker] No orphaned cache found');
-      return deltas;
-    }
-
-    // Check if this cache is from a previous session (not current)
-    // If sessionCache exists in memory, the disk cache is from THIS session
-    if (sessionCache !== null) {
-      console.log('[PlaytimeTracker] Cache is from current session, skipping recovery');
-      return deltas;
-    }
-
     console.log(
       `[PlaytimeTracker] Found orphaned cache from ${orphanedCache.sessionStart} with ${orphanedCache.entries.length} entries, recovering...`
     );
-
-    // Get current playtimes
-    const steamAppIds = orphanedCache.entries.map((e) => e.steamAppId);
-    const currentPlaytimes = getSteamPlaytimesForApps(steamAppIds);
-
-    for (const entry of orphanedCache.entries) {
-      const current = currentPlaytimes.get(entry.steamAppId);
-      const currentMinutes = current?.playtimeMinutes ?? 0;
-      const delta = currentMinutes - entry.playtimeAtStart;
-
-      if (delta > 0) {
-        deltas.push({
-          gameId: entry.gameId,
-          steamAppId: entry.steamAppId,
-          deltaMinutes: delta,
-        });
-
-        console.log(
-          `[PlaytimeTracker] Recovered delta for ${entry.gameId}: +${delta} minutes ` +
-            `(${entry.playtimeAtStart} -> ${currentMinutes})`
-        );
-      }
-    }
-
-    // Delete orphaned cache after processing
-    deleteCacheFromDisk();
-
-    if (deltas.length > 0) {
-      console.log(
-        `[PlaytimeTracker] Recovered ${deltas.length} games with playtime from crashed session`
-      );
-    }
+    const steam = readSteamPlaytimes(orphanedCache.steamAccountId);
+    const deltas = steam
+      ? playtimeDeltas(orphanedCache, steam.playtimes, Date.now())
+      : [];
+    logDeltas(deltas);
+    return deltas;
   } catch (error) {
     console.error('[PlaytimeTracker] Error recovering orphaned session:', error);
+    return [];
+  } finally {
+    deleteCacheFromDisk();
   }
-
-  return deltas;
 }
 
 /**
@@ -309,46 +248,29 @@ export async function calculatePlaytimeDeltas(): Promise<PlaytimeDelta[]> {
 
   console.log('[PlaytimeTracker] Calculating playtime deltas...');
 
-  const deltas: PlaytimeDelta[] = [];
-
   try {
-    // Use in-memory cache or read from disk (in case of restart)
-    const cache = sessionCache || readCacheFromDisk();
-    if (!cache || cache.entries.length === 0) {
+    if (!sessionCache) {
       console.log('[PlaytimeTracker] No cache found, skipping delta calculation');
-      return deltas;
+      return [];
     }
 
-    const steamAppIds = cache.entries.map((e) => e.steamAppId);
-    const currentPlaytimes = getSteamPlaytimesForApps(steamAppIds);
-
-    for (const entry of cache.entries) {
-      const current = currentPlaytimes.get(entry.steamAppId);
-      const currentMinutes = current?.playtimeMinutes ?? 0;
-      const delta = currentMinutes - entry.playtimeAtStart;
-
-      if (delta > 0) {
-        deltas.push({
-          gameId: entry.gameId,
-          steamAppId: entry.steamAppId,
-          deltaMinutes: delta,
-        });
-
-        console.log(
-          `[PlaytimeTracker] Delta for ${entry.gameId}: +${delta} minutes ` +
-            `(${entry.playtimeAtStart} -> ${currentMinutes})`
-        );
-      }
+    const steam = readSteamPlaytimes(sessionCache.steamAccountId);
+    if (!steam) {
+      console.log(
+        '[PlaytimeTracker] Steam playtime is not readable, left for next start'
+      );
+      return [];
     }
 
-    // Clean up cache after processing
+    const deltas = playtimeDeltas(sessionCache, steam.playtimes, Date.now());
     sessionCache = null;
     deleteCacheFromDisk();
 
     console.log(`[PlaytimeTracker] Found ${deltas.length} games with playtime changes`);
+    logDeltas(deltas);
+    return deltas;
   } catch (error) {
     console.error('[PlaytimeTracker] Error calculating deltas:', error);
+    return [];
   }
-
-  return deltas;
 }
