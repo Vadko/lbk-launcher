@@ -91,6 +91,16 @@ export function getWorkshopInstalledGameIds(): string[] {
   );
 }
 
+// Subscribed here, with the achievements box left checked in the install dialog
+export function getWorkshopAchievementsGameIds(): string[] {
+  const declined = readPersistedStateField<Record<string, unknown>>(
+    WORKSHOP_INSTALLS_KEY,
+    'achievementsDeclined',
+    {}
+  );
+  return getWorkshopInstalledGameIds().filter((gameId) => !(gameId in declined));
+}
+
 // Keys main has touched through the helpers below; the renderer's storeStorage bridge may not overwrite them.
 const mainOnlyKeys = new Set<string>();
 

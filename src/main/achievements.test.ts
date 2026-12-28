@@ -10,8 +10,10 @@ const state = vi.hoisted(() => ({
   pluginData: [] as unknown[],
   pluginConnected: false,
   settingOn: true,
+  workshopWanted: [] as string[],
   badge: 'needs-millennium' as AchievementsBadge['state'],
   reload: vi.fn(() => Promise.resolve({ apps: 1, coverage: {} })),
+  reconcileWorkshop: vi.fn(() => Promise.resolve(false)),
 }));
 
 vi.mock('electron', () => ({
@@ -38,8 +40,12 @@ vi.mock('@/main/steam-bridge-server/bridge-server', () => ({
   invokeViaPlugin: () => state.reload(),
   isPluginConnected: () => state.pluginConnected,
 }));
+vi.mock('@/main/achievements/workshop', () => ({
+  reconcileWorkshopAchievements: () => state.reconcileWorkshop(),
+}));
 vi.mock('@/main/utils/store-storage', () => ({
   getWorkshopInstalledGameIds: () => [],
+  getWorkshopAchievementsGameIds: () => state.workshopWanted,
   isCefDebuggingEnabledInSettings: () => state.settingOn,
 }));
 
@@ -120,6 +126,7 @@ beforeEach(() => {
   state.pluginData = [];
   state.pluginConnected = false;
   state.settingOn = true;
+  state.workshopWanted = [];
   state.badge = 'needs-millennium';
   state.reload.mockClear();
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
@@ -304,6 +311,12 @@ describe('startup', () => {
       owner('card-game', path.join(state.root, 'card', 'common', 'Card')),
       'h4'
     );
+    saveAchievementStrings(
+      [{ appId: 900, strings: { ACH: { name: 'From the Workshop' } } }],
+      { gameId: 'workshop-game' },
+      'h5'
+    );
+    state.workshopWanted = ['workshop-game'];
 
     startAchievements();
 
@@ -328,9 +341,16 @@ describe('startup', () => {
     await vi.waitFor(() => expect(fs.existsSync(stringsFile(500))).toBe(false));
     expect(fs.existsSync(stringsFile(700))).toBe(true);
     expect(fs.existsSync(stringsFile(800))).toBe(true);
+    expect(fs.existsSync(stringsFile(900))).toBe(true);
 
     appEvents.emit('install-record-removed', 'game-a');
     expect(fs.existsSync(stringsFile(700))).toBe(false);
+
+    await syncAchievementsToPlugin();
+    state.pluginData = [];
+    state.reconcileWorkshop.mockResolvedValueOnce(true);
+    appEvents.emit('workshop-installs-changed');
+    await vi.waitFor(() => expect(state.pluginData).toHaveLength(1));
   });
 });
 

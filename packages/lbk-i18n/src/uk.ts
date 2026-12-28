@@ -2069,6 +2069,11 @@ export const uk = {
     openPage: 'Майстерня',
     unsubscribeTitle: 'Скасувати підписку в Steam',
   },
+  workshopInstall: {
+    steamTitle: 'Переклад із майстерні Steam',
+    steamDescription:
+      'Steam сам завантажить його після підписки в майстерні й оновлюватиме надалі.',
+  },
 } as const;
 
 type Widen<T> = { [K in keyof T]: T[K] extends string ? string : Widen<T[K]> };

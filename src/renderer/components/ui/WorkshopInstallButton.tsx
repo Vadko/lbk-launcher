@@ -1,31 +1,44 @@
 import { Download, Trash2 } from 'lucide';
 import { ExternalLinkIcon } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { t } from '@/shared/i18n/i18n';
 import { workshopPageUrl } from '@/shared/steam-urls';
+import type { Game } from '@/shared/types';
 import { useActionPhase } from '../../hooks/useActionPhase';
+import { useStore } from '../../store/useStore';
 import { useWorkshopInstallsStore } from '../../store/useWorkshopInstallsStore';
+import { WorkshopInstallDialog } from '../Modal/WorkshopInstallDialog';
 import { AppActionIcon } from './AppActionIcon';
 import { Button } from './Button';
 import { Tooltip } from './Tooltip';
 
 interface WorkshopInstallButtonProps {
-  gameId: string;
-  workshopId: string;
-  steamAppId: number | null;
+  game: Game;
+  // An element outside the sticky actions bar: a dialog inside the bar would stack over the plugin setup it opens
+  dialogHost: HTMLElement | null;
   isGameInstalledOnSystem: boolean;
   isOnline: boolean;
   isTombstoned: boolean;
 }
 
 export function WorkshopInstallButton({
-  gameId,
-  workshopId,
-  steamAppId,
+  game,
+  dialogHost,
   isGameInstalledOnSystem,
   isOnline,
   isTombstoned,
 }: WorkshopInstallButtonProps) {
+  const gameId = game.id;
+  const workshopId = game.workshop_id ?? '';
+  const steamAppId = game.steam_app_id;
+  // The plugin delivers achievements only to the native Steam, which is the copy detection reports as Steam
+  const offersAchievements = useStore(
+    (state) =>
+      !!game.achievements_archive_path &&
+      state.detectedGames.get(game.id)?.platform === 'steam'
+  );
+  const [showInstallDialog, setShowInstallDialog] = useState(false);
   const installed = useWorkshopInstallsStore((s) => Boolean(s.installedAt[gameId]));
   const pending = useWorkshopInstallsStore((s) => s.pending[gameId]);
   const reconcile = useWorkshopInstallsStore((s) => s.reconcile);
@@ -96,7 +109,9 @@ export function WorkshopInstallButton({
                 inheritColor
               />
             }
-            onClick={() => void handleInstall()}
+            onClick={() =>
+              offersAchievements ? setShowInstallDialog(true) : void handleInstall()
+            }
             aria-busy={installPhase === 'pending'}
             disabled={!isOnline || isTombstoned || !isGameInstalledOnSystem || isPending}
             className="aria-busy:cursor-wait"
@@ -132,6 +147,20 @@ export function WorkshopInstallButton({
           data-gamepad-action
         />
       )}
+      {offersAchievements &&
+        dialogHost &&
+        createPortal(
+          <WorkshopInstallDialog
+            isOpen={showInstallDialog}
+            onClose={() => setShowInstallDialog(false)}
+            onConfirm={() => {
+              setShowInstallDialog(false);
+              void handleInstall();
+            }}
+            game={game}
+          />,
+          dialogHost
+        )}
     </>
   );
 }

@@ -1721,6 +1721,11 @@ export const pl = {
     openPage: 'Warsztat',
     unsubscribeTitle: 'Zrezygnuj z subskrypcji w Steam',
   },
+  workshopInstall: {
+    steamTitle: 'Lokalizacja z Warsztatu Steam',
+    steamDescription:
+      'Steam pobierze ją sam po subskrypcji w Warsztacie i będzie ją aktualizować.',
+  },
   privacyPolicy: {
     title: 'Polityka prywatności',
     updated: 'Zaktualizowano: 9 listopada 2026',
