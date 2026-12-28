@@ -60,7 +60,10 @@ const Status = () => {
         {text}
       </div>
       {/* Next to Millennium's copy this one draws nothing in the library. */}
-      {!bridge.state.idle && <LibraryToggle bridge={bridge} />}
+      {!bridge.state.idle &&
+        bridge.switches.map((source) => (
+          <LibraryToggle key={source.id} source={source} />
+        ))}
     </>
   );
 };

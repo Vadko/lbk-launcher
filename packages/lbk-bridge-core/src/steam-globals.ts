@@ -81,7 +81,11 @@ export interface BridgeHandle {
 export interface SteamGlobals {
   SteamClient?: {
     Apps?: SteamApps | null;
-    URL?: { ExecuteSteamURL?: (url: string) => void } | null;
+    URL?: {
+      // @decky/ui types this as the DOM's URL; without a field of that TypeScript refuses the global as unrelated.
+      href?: unknown;
+      ExecuteSteamURL?: (url: string) => void;
+    } | null;
     System?: { OpenInSystemBrowser?: (url: string) => void } | null;
   } | null;
   SteamUIStore?: SteamUIStore | null;
