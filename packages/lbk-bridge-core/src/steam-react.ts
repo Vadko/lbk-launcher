@@ -19,6 +19,9 @@ export interface SteamReact {
 const isBaseClass = (value: unknown): value is SteamReact['Component'] =>
   G.isFunction(value);
 
+const isElement = (node: unknown): node is object =>
+  G.isObject(node) && '$$typeof' in node;
+
 // Steam exposes no React; its own link has everything needed to make elements of the same version.
 export function steamReact(
   instance: object,
@@ -28,8 +31,8 @@ export function steamReact(
   for (const fiber of link ? fibersAbove(link, MAX_DEPTH) : []) {
     const props = fiber.memoizedProps;
     if (G.isObject(props) && G.isFunction(props.onActivate)) {
-      const sample = props.children;
-      if (!G.isObject(sample) || !('$$typeof' in sample) || !isBaseClass(Component)) {
+      const sample = [props.children].flat().find(isElement);
+      if (!sample || !isBaseClass(Component)) {
         return undefined;
       }
       return {

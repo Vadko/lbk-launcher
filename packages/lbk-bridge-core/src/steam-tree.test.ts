@@ -56,18 +56,21 @@ describe('steam tree', () => {
     expect(findNotice(documentWith(tree))).toBe(found ? element : undefined);
   });
 
-  it("takes Steam's React from any focusable element", () => {
+  it.each<[string, unknown]>([
+    ['one element', createElement('i')],
+    // The headers of the library's list, the only such elements on a shortcut's page.
+    ['several children', [false, 'text', createElement('i')]],
+  ])("takes Steam's React from a focusable component with %s", (_case, children) => {
     const Focusable = () => null;
     const document = documentWith(
       {},
-      {
-        type: Focusable,
-        memoizedProps: { onActivate: vi.fn(), children: createElement('i') },
-      }
+      { type: Focusable, memoizedProps: { onActivate: vi.fn(), children } }
     );
-    expect(focusableReact(document, new Part())).toMatchObject({
-      Focusable,
-      Component: Base,
+    const react = focusableReact(document, new Part());
+    expect(react).toMatchObject({ Focusable, Component: Base });
+    expect(react?.element('b', { children: 'x' })).toMatchObject({
+      $$typeof: Reflect.get(createElement('b'), '$$typeof'),
+      type: 'b',
     });
   });
 });
