@@ -112,9 +112,11 @@ export interface SteamAppPlaytime {
  * Parse Steam localconfig.vdf file and extract playtime for all apps
  * Path: userdata/<steamid>/config/localconfig.vdf
  * Structure: UserLocalConfigStore.Software.Valve.Steam.apps.<appid>.Playtime
- * Returns Map of App ID -> playtime in minutes
+ * Returns Map of App ID -> playtime in minutes, or null when the file has no app list
  */
-export function parseLocalConfigPlaytime(content: string): Map<number, SteamAppPlaytime> {
+export function parseLocalConfigPlaytime(
+  content: string
+): Map<number, SteamAppPlaytime> | null {
   const playtimes = new Map<number, SteamAppPlaytime>();
 
   try {
@@ -125,7 +127,7 @@ export function parseLocalConfigPlaytime(content: string): Map<number, SteamAppP
       ?.dir('Steam', null)
       ?.dir('apps', null);
     if (!apps) {
-      return playtimes;
+      return null;
     }
 
     for (const app of apps.dirs()) {
@@ -140,14 +142,8 @@ export function parseLocalConfigPlaytime(content: string): Map<number, SteamAppP
         app.value('playtime', null) ??
         app.value('playtime_forever', null) ??
         app.value('PlaytimeForever', null);
-      if (playtimeStr === null) {
-        continue;
-      }
-
-      const playtimeMinutes = parseInt(playtimeStr, 10);
-      if (isNaN(playtimeMinutes) || playtimeMinutes <= 0) {
-        continue;
-      }
+      // No playtime yet: a game that runs for the first time has only LastPlayed
+      const playtimeMinutes = Math.max(0, parseInt(playtimeStr ?? '0', 10) || 0);
 
       const lastPlayedStr =
         app.value('LastPlayed', null) ?? app.value('lastplayed', null);
@@ -160,6 +156,7 @@ export function parseLocalConfigPlaytime(content: string): Map<number, SteamAppP
     }
   } catch (error) {
     console.error('[VDFParser] Error parsing localconfig playtime:', error);
+    return null;
   }
 
   return playtimes;
