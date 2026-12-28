@@ -111,6 +111,9 @@ export function GamePage() {
   } = useActionPhase();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [workshopDialogHost, setWorkshopDialogHost] = useState<HTMLDivElement | null>(
+    null
+  );
   // Each open mounts a fresh form, while a closing one keeps its content through the exit animation
   const [feedbackOpens, setFeedbackOpens] = useState(0);
   const openFeedback = () => {
@@ -503,6 +506,8 @@ export function GamePage() {
         />
       )}
 
+      <div ref={setWorkshopDialogHost} />
+
       {/* Author Subscription Modal - shows after first installation */}
       {selectedGame && selectedGame.team && (
         <AuthorSubscriptionModal
@@ -570,9 +575,8 @@ export function GamePage() {
                 {isWorkshop && (
                   <WorkshopInstallButton
                     key={selectedGame.id}
-                    gameId={selectedGame.id}
-                    workshopId={selectedGame.workshop_id ?? ''}
-                    steamAppId={selectedGame.steam_app_id}
+                    game={selectedGame}
+                    dialogHost={workshopDialogHost}
                     isGameInstalledOnSystem={isGameInstalledOnSystem}
                     isOnline={isOnline}
                     isTombstoned={isTombstoned}

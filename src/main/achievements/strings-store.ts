@@ -52,7 +52,8 @@ function readStoredStrings(appId: number): StoredAchievementStrings | null {
 
 export function saveAchievementStrings(
   extracted: readonly ExtractedAchievementStrings[],
-  owner: { gameId: string; gamePath: string },
+  // A Workshop translation has no folder of its own, so its strings name none.
+  owner: { gameId: string; gamePath?: string },
   archiveHash: string | null
 ): number[] {
   const dir = getStringsDir();
