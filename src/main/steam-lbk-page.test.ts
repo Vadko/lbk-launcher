@@ -38,12 +38,15 @@ describe("the file of LBK's page", () => {
 
   it('is written again only when the language really changed', async () => {
     appEvents.emit('language-changed');
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, 400));
     expect(env.write).not.toHaveBeenCalled();
-    await i18n.changeLanguage('en');
     appEvents.emit('language-changed');
+    // The dictionary may load slower than the picture is read.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await i18n.changeLanguage('en');
     await vi.waitFor(() => expect(env.invoke).toHaveBeenCalledWith('lbkPageReload', {}));
     expect(env.write).toHaveBeenCalledOnce();
+    expect(env.write.mock.calls[0][1].news[0].date).toMatch(/^[A-Z]/);
     await i18n.changeLanguage('uk');
   });
 

@@ -7,6 +7,9 @@ import { buildLbkPageFile } from './steam-lbk-page-file';
 import { writeBridgePluginData } from './utils/plugin-data';
 import { resolveResource } from './utils/theme';
 
+// The language itself loads after its event.
+const SYNC_DELAY_MS = 300;
+
 const state: { writtenStamp: string | null } = { writtenStamp: null };
 
 async function syncLbkPage(): Promise<void> {
@@ -27,13 +30,15 @@ async function syncLbkPage(): Promise<void> {
   }
 }
 
+const syncSoon = F.debounce(() => void syncLbkPage(), SYNC_DELAY_MS);
+
 // Call from app startup, inside the single-instance branch.
 export const startSteamLbkPage = F.once((): void => {
-  appEvents.on('language-changed', () => void syncLbkPage());
+  appEvents.on('language-changed', syncSoon);
   appEvents.on('plugin-connection', (connected) => {
     if (connected) {
       void reloadPluginData('lbkPageReload');
     }
   });
-  void syncLbkPage();
+  syncSoon();
 });

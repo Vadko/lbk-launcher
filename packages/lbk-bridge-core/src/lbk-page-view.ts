@@ -140,6 +140,8 @@ export function createLbkPageView(
   class Label extends Component<PageProps, { host: HTMLElement | null }> {
     state: { host: HTMLElement | null } = { host: null };
     private readonly text: { current: HTMLElement | null } = { current: null };
+    // Not from the state: React hands an unmounting component its last committed one.
+    private host: HTMLElement | undefined;
     private notice: HTMLElement | undefined;
     private timer: ReturnType<typeof setTimeout> | undefined;
 
@@ -153,7 +155,7 @@ export function createLbkPageView(
 
     componentWillUnmount(): void {
       clearTimeout(this.timer);
-      this.state.host?.remove();
+      this.host?.remove();
       if (this.notice) {
         this.notice.style.display = '';
       }
@@ -169,6 +171,7 @@ export function createLbkPageView(
         host.style.display = 'flow-root';
         notice.style.display = 'none';
         this.notice = notice;
+        this.host = host;
         this.setState({ host });
       } else if (attempts > 0) {
         this.timer = setTimeout(
@@ -235,7 +238,9 @@ export function createLbkPageView(
   const GuardedSection = guarded<PageProps>('LBK page', Section, () => null);
 
   return {
-    label: (props: PageProps): object => element(GuardedLabel, { ...props }, NAME),
+    // The block is put in place on mount, so it mounts anew once there is news to show.
+    label: (props: PageProps): object =>
+      element(GuardedLabel, { ...props }, `${NAME}-${props.page.news.length > 0}`),
     section: (props: PageProps): object => element(GuardedSection, { ...props }, NAME),
   };
 }

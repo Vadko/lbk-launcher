@@ -185,6 +185,25 @@ describe('news on the desktop', () => {
     expect(notice.style.display).toBe('');
   });
 
+  // React hands an unmounting component its last committed state, which may have no host yet.
+  it('takes its place away even when it was never drawn', () => {
+    const { label, host, notice, found } = mountLabel();
+    found.notice = notice;
+    vi.advanceTimersByTime(50);
+    label.state = { host: null };
+    label.componentWillUnmount?.();
+    expect(host.remove).toHaveBeenCalled();
+  });
+
+  it('starts anew when news appears under an open page', () => {
+    const view = createLbkPageView(react, () => undefined);
+    const keyWith = (page: ReturnType<typeof pageWith>) => {
+      const label = view.label({ page, open: vi.fn() });
+      return isValidElement(label) ? label.key : undefined;
+    };
+    expect(keyWith(pageWith())).not.toBe(keyWith(pageWith([])));
+  });
+
   it('stops waiting when the player leaves', () => {
     const { label, notice, found } = mountLabel();
     label.componentWillUnmount?.();

@@ -3,7 +3,7 @@ import { type Fiber, fibersAbove, findInFibers } from './achievement-page-fiber'
 import { isLbkShortcut } from './lbk-shortcut';
 import { type ComponentInstance, isInstance } from './props-patch';
 import { isLibraryApp } from './steam-globals';
-import { type SteamReact, steamReact } from './steam-react';
+import { reactFrom, type SteamReact, steamReact } from './steam-react';
 
 type Page = Pick<Document, 'querySelectorAll'>;
 
@@ -52,7 +52,13 @@ export function focusableReact(
       return react;
     }
   }
-  return undefined;
+  // Games in the library's list are all there is without its headers; Steam passes this prop, though unset, to no other component.
+  const [game] = fibersIn(
+    page,
+    ({ type, memoizedProps: props }) =>
+      !G.isString(type) && G.isObject(props) && 'onButtonDown' in props
+  );
+  return game && reactFrom(instance, game);
 }
 
 const isElement = (node: unknown): node is HTMLElement =>

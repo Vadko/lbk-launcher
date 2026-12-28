@@ -56,6 +56,19 @@ describe('steam tree', () => {
     expect(findNotice(documentWith(tree))).toBe(found ? element : undefined);
   });
 
+  // All a shortcut's page offers when the library's list has no headers.
+  it("takes Steam's React from a game in the list", () => {
+    const Focusable = () => null;
+    const document = documentWith({
+      memoizedProps: {},
+      child: {
+        type: Focusable,
+        memoizedProps: { onButtonDown: undefined, children: createElement('i') },
+      },
+    });
+    expect(focusableReact(document, new Part())).toMatchObject({ Focusable });
+  });
+
   it.each<[string, unknown]>([
     ['one element', createElement('i')],
     // The headers of the library's list, the only such elements on a shortcut's page.

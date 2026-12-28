@@ -11,8 +11,12 @@ import { createPageExtensions, type ExtendPage } from './page-extensions';
 import type { LibraryApp, SteamGlobals } from './steam-globals';
 import { findNotice, focusableReact, mountedIn } from './steam-tree';
 
+// Steam itself picks the place: the system browser on the desktop, its own page in Big Picture.
+const external = (url: string): string => `steam://openurl_external/${url}`;
+
 // Only Big Picture has a section of this name on a shortcut's page, and leaves it empty.
 const ACTIVITY = 'activity';
+const NOTHING_FOCUSABLE = 'no usable focusable component on the page';
 
 interface LbkPageDeps {
   steam: SteamGlobals;
@@ -25,6 +29,7 @@ interface LbkPageDeps {
 export function createLbkPage({ steam, readJson, signal, settings }: LbkPageDeps) {
   const state: { page: LbkPage | null } = { page: null };
   const extensions = createPageExtensions(steam, signal);
+  const warnOnce = F.once((e: unknown) => console.warn('[LBK] LBK page', e));
 
   const load = async (): Promise<void> => {
     const next = parseLbkPage(await readJson('lbk-page.json'));
@@ -36,7 +41,7 @@ export function createLbkPage({ steam, readJson, signal, settings }: LbkPageDeps
   const unsubscribe = settings.subscribe(extensions.refresh);
 
   const open = (url: string): void =>
-    steam.SteamClient?.URL?.ExecuteSteamURL?.(`steam://openurl/${url}`);
+    steam.SteamClient?.URL?.ExecuteSteamURL?.(external(url));
   const propsFor = (app: LibraryApp): PageProps | undefined => {
     const { page } = state;
     return page && page.links.length > 0 && settings.lbkPage() && isLbkShortcut(app)
@@ -48,14 +53,18 @@ export function createLbkPage({ steam, readJson, signal, settings }: LbkPageDeps
     const [row] = mountedIn(document, isRowProps);
     const react = row && focusableReact(document, row);
     if (!react) {
+      if (row) {
+        warnOnce(NOTHING_FOCUSABLE);
+      }
       return undefined;
     }
     const view = createLbkPageView(react, findNotice);
     const patch = extendLinks(row, (app) => {
       const props = propsFor(app);
-      return props?.page.links.map((link, i) =>
-        i === 0 ? { label: view.label(props), url: link.url } : link
-      );
+      return props?.page.links.map(({ label, url }, i) => ({
+        label: i === 0 ? view.label(props) : label,
+        url: external(url),
+      }));
     });
     return patch ?? 'taken';
   };
@@ -64,6 +73,9 @@ export function createLbkPage({ steam, readJson, signal, settings }: LbkPageDeps
     const [first, ...others] = mountedIn(document, isSectionProps);
     const react = first && focusableReact(document, first);
     if (!react) {
+      if (first) {
+        warnOnce(NOTHING_FOCUSABLE);
+      }
       return undefined;
     }
     const view = createLbkPageView(react, findNotice);
@@ -91,7 +103,6 @@ export function createLbkPage({ steam, readJson, signal, settings }: LbkPageDeps
       return state.page?.labels;
     },
     start(): void {
-      const warnOnce = F.once((e: unknown) => console.warn('[LBK] LBK page', e));
       for (const extend of [extendDesktop, extendBigPicture]) {
         extensions
           .add(extend, warnOnce)

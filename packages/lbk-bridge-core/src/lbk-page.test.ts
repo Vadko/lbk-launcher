@@ -43,7 +43,7 @@ const sectionProps = (name: string, overview: object) => ({
 });
 
 // Each test needs its own class, as the patch lives on it.
-function steamWith<P extends object>(props: P) {
+function steamWith<P extends object>(props: P, { usable } = { usable: true }) {
   class Base {}
   class Part extends Base {
     declare props: P;
@@ -59,7 +59,9 @@ function steamWith<P extends object>(props: P) {
   const el = {
     __reactFiber$t: {
       type: 'button',
-      memoizedProps: { onActivate: () => undefined, children: createElement('i') },
+      memoizedProps: usable
+        ? { onActivate: () => undefined, children: createElement('i') }
+        : {},
       return: { stateNode: { current: root } },
     },
   };
@@ -95,7 +97,10 @@ describe("LBK's page", () => {
     load(steam, file);
     await second();
     expect(instance.props.links).toHaveLength(2);
-    expect(instance.props.links[1]).toEqual(FILE.links[1]);
+    expect(instance.props.links).toMatchObject([
+      { url: 'steam://openurl_external/https://site' },
+      { label: 'Donate', url: 'steam://openurl_external/https://donate' },
+    ]);
     expect(create(rowProps(GAME)).props.links).toEqual([]);
   });
 
@@ -153,6 +158,16 @@ describe("LBK's page", () => {
     await second();
     page.dispose();
     expect(instance.props.links).toEqual([]);
+  });
+
+  it('says once that Steam offers nothing to draw with', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { steam } = steamWith(rowProps(LBK), { usable: false });
+    load(steam, file);
+    await second();
+    await second();
+    expect(warn).toHaveBeenCalledOnce();
+    warn.mockRestore();
   });
 
   it('gives the labels before any game page was opened', async () => {
