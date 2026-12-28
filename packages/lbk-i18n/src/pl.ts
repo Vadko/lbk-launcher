@@ -1600,6 +1600,16 @@ export const pl = {
     downloads: 'Pobrania: {{amount}}',
     workshop: 'Warsztat',
   },
+  steamPage: {
+    site: 'Strona',
+    curator: 'Kurator',
+    support: 'Wsparcie',
+    donate: 'Darowizny',
+    news: 'Co nowego',
+    type: 'Aktualizacja',
+    toggle: 'Pokazuj aktualności i linki na stronie LBK',
+    toggleHint: 'Strona LBK Launcher w bibliotece Steam. Zmiana działa od razu.',
+  },
   steamRestart: {
     steamNotStarted: 'Steam nie uruchomił się',
     failed: 'Nie udało się uruchomić Steam ponownie',

@@ -1938,6 +1938,16 @@ export const uk = {
     downloads: 'Завантажень: {{amount}}',
     workshop: 'Майстерня',
   },
+  steamPage: {
+    site: 'Сайт',
+    curator: 'Куратор',
+    support: 'Підтримка',
+    donate: 'Донати',
+    news: 'Що нового',
+    type: 'Оновлення',
+    toggle: 'Показувати новини й посилання на сторінці LBK',
+    toggleHint: 'Сторінка LBK Launcher у бібліотеці Steam. Зміна діє одразу.',
+  },
   steamRestart: {
     steamNotStarted: 'Steam не запустився',
     failed: 'Не вдалося перезапустити Steam',

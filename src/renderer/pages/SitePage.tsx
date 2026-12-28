@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { SITE_URL } from '@/shared/links';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
 import { useStore } from '../store/useStore';
-
-const SITE_ORIGIN = 'https://lbklauncher.com';
 
 /**
  * Page for pages from the site
@@ -33,7 +32,7 @@ export function SitePage() {
   // at the launcher page level rather than inside the iframe
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== SITE_ORIGIN) {
+      if (event.origin !== SITE_URL) {
         return;
       }
       const { data } = event;
@@ -58,7 +57,7 @@ export function SitePage() {
     >
       <div className="main-page w-full max-w-[1564px] py-4">
         <iframe
-          src={`${SITE_ORIGIN}/${page}?page=only`}
+          src={`${SITE_URL}/${page}?page=only`}
           title="Site Page"
           scrolling="no"
           style={{ height: iframeHeight ? `${iframeHeight}px` : '80vh' }}

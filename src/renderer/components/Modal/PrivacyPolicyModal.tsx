@@ -1,6 +1,7 @@
 import { ShieldIcon } from 'lucide-react';
 import { Trans } from 'react-i18next';
 import { t } from '@/shared/i18n/i18n';
+import { SUPPORT_BOT_URL } from '@/shared/links';
 import { Modal } from './Modal';
 
 interface PrivacyPolicyModalProps {
@@ -45,7 +46,7 @@ const markup = {
   ),
   tg: (
     <a
-      href="https://t.me/lbk_launcher_bot"
+      href={SUPPORT_BOT_URL}
       target="_blank"
       rel="noopener noreferrer"
       className={LINK_CLASS}
@@ -711,12 +712,12 @@ export function PrivacyPolicyModal({ isOpen, onClose }: PrivacyPolicyModalProps)
             <li>
               <strong className="text-text-main">Telegram:</strong>{' '}
               <a
-                href="https://t.me/lbk_launcher_bot"
+                href={SUPPORT_BOT_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={LINK_CLASS}
               >
-                https://t.me/lbk_launcher_bot
+                {SUPPORT_BOT_URL}
               </a>
             </li>
           </ul>

@@ -3,6 +3,7 @@ import { HeartIcon } from 'lucide-react';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { BannerData } from '@/main/db/banners-api';
 import { t } from '@/shared/i18n/i18n';
+import { DONATE_URL } from '@/shared/links';
 import { usePromoModalStore } from '../../store/usePromoModalStore';
 import { trackEvent } from '../../utils/analytics';
 import { Button } from '../ui/Button';
@@ -213,10 +214,7 @@ export function PromoModal() {
 
     // Open banner link or fallback to default donation link
     if (window.electronAPI) {
-      window.electronAPI.openExternal(
-        banner?.link ||
-          'https://donatello.to/atlantDeMaPeine?g=pidtrimka-roboti-lbk-launcher'
-      );
+      window.electronAPI.openExternal(banner?.link || DONATE_URL);
     }
 
     setDontShowAgain(true);
