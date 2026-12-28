@@ -6,6 +6,7 @@ import {
   type PropsPatch,
   patchProps,
 } from './props-patch';
+import { isLibraryApp, type LibraryApp } from './steam-globals';
 
 const MAX_DEPTH = 100;
 // Only Big Picture has a section of this name: its «Game info» tab.
@@ -22,7 +23,7 @@ interface SectionLink {
   link: Element;
 }
 
-const isSectionProps = (props: unknown): props is SectionProps =>
+export const isSectionProps = (props: unknown): props is SectionProps =>
   G.isObject(props) &&
   G.isString(props.name) &&
   G.isObject(props.parent) &&
@@ -47,22 +48,28 @@ export function sectionsWithLinks(
   });
 }
 
-function appidOf(content: unknown): number | undefined {
+function appOf(content: unknown): LibraryApp | undefined {
   const props = G.isObject(content) ? content.props : undefined;
   const overview = G.isObject(props) ? props.overview : undefined;
-  return G.isObject(overview) && G.isNumber(overview.appid) ? overview.appid : undefined;
+  return isLibraryApp(overview) ? overview : undefined;
 }
 
-export function extendInfoSection(
+export function extendSection(
   mounted: readonly [ComponentInstance, ...ComponentInstance[]],
-  blockFor: (appid: number) => object | undefined
+  name: string,
+  blockFor: (app: LibraryApp) => object | undefined
 ): PropsPatch | undefined {
   return patchProps(mounted, (props) => {
-    if (!isSectionProps(props) || props.name !== INFO) {
+    if (!isSectionProps(props) || props.name !== name) {
       return undefined;
     }
-    const appid = appidOf(props.children);
-    const block = appid === undefined ? undefined : blockFor(appid);
+    const app = appOf(props.children);
+    const block = app && blockFor(app);
     return block && { ...props, children: [block, props.children] };
   });
 }
+
+export const extendInfoSection = (
+  mounted: Parameters<typeof extendSection>[0],
+  blockFor: (appid: number) => object | undefined
+): PropsPatch | undefined => extendSection(mounted, INFO, ({ appid }) => blockFor(appid));

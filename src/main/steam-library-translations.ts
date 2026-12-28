@@ -2,8 +2,7 @@ import { F } from '@mobily/ts-belt';
 import { appEvents } from '@/main/app-events';
 import type { GameLinkTarget } from '@/shared/game-link-target';
 import { GamesRepository } from './db/games-repository';
-import { invokeViaPlugin, isPluginConnected } from './steam-bridge-server/bridge-server';
-import { PluginBridgeError } from './steam-bridge-server/protocol';
+import { reloadPluginData } from './steam-bridge-server/reload-plugin-data';
 import { buildTranslationsFile, isPublicGame } from './steam-library-file';
 import { isWindows } from './utils/platform';
 import { writeBridgePluginData } from './utils/plugin-data';
@@ -22,20 +21,6 @@ interface SyncState {
 
 const state: SyncState = { writtenStamp: null, countersTimer: null, countersDueAt: 0 };
 
-async function reloadPlugin(): Promise<void> {
-  if (!isPluginConnected()) {
-    return;
-  }
-  try {
-    await invokeViaPlugin('translationsReload', {});
-  } catch (error) {
-    // The plugin of an older LBK runs until the next Steam restart.
-    if (!(error instanceof PluginBridgeError && error.code === 'outdated')) {
-      console.warn('[SteamBridge] Library translations reload failed:', error);
-    }
-  }
-}
-
 async function syncTranslations(): Promise<void> {
   try {
     const { games } = GamesRepository.getInstance().getGames({
@@ -47,7 +32,7 @@ async function syncTranslations(): Promise<void> {
     }
     writeBridgePluginData('translations.json', file);
     state.writtenStamp = file.stamp;
-    await reloadPlugin();
+    await reloadPluginData('translationsReload');
   } catch (error) {
     console.warn('[SteamBridge] Library translations sync failed:', error);
   }
@@ -98,7 +83,7 @@ export const startSteamLibraryTranslations = F.once((): void => {
   appEvents.on('language-changed', syncSoon);
   appEvents.on('plugin-connection', (connected) => {
     if (connected) {
-      void reloadPlugin();
+      void reloadPluginData('translationsReload');
     }
   });
   appEvents.on('steam-open-request', openFromSteam);

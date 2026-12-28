@@ -82,6 +82,7 @@ export interface PluginOnlySteamOps {
   };
   achievementsStatus: { args: NoArgs; result: AchievementsHookReport };
   translationsReload: { args: NoArgs; result: { apps: number } };
+  lbkPageReload: { args: NoArgs; result: { news: number } };
 }
 
 export interface SteamOps extends SharedSteamOps, PluginOnlySteamOps {}
@@ -114,6 +115,7 @@ export const PLUGIN_ONLY_OPS = [
   'achievementsReload',
   'achievementsStatus',
   'translationsReload',
+  'lbkPageReload',
 ] as const;
 
 function _assertNever<_T extends never>(): void {

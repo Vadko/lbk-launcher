@@ -6,10 +6,10 @@ const WALK_LIMIT = 20_000;
 const CONTAINER_KEY = '__reactContainer$';
 const FIBER_KEY = '__reactFiber$';
 
-type Fiber = Record<string, unknown>;
+export type Fiber = Record<string, unknown>;
 
 // Breadth-first over child and sibling links until read() finds something.
-function findInFibers<T>(
+export function findInFibers<T>(
   root: unknown,
   read: (fiber: Fiber) => T | undefined
 ): T | undefined {

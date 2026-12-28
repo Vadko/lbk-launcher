@@ -11,6 +11,7 @@ import {
   BRIDGE_WS_PATH,
   type BridgeHost,
 } from './contract';
+import { createLbkPage } from './lbk-page';
 import { createLbkShortcut } from './lbk-shortcut';
 import { createLibrarySettings, type LibrarySettings } from './library-settings';
 import { createLibraryTranslations } from './library-translations';
@@ -163,8 +164,19 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     shortcut: host === 'decky' ? createLbkShortcut(env.steam) : null,
     settings: librarySettings,
   });
+  const lbkPage = createLbkPage({
+    steam: env.steam,
+    readJson,
+    signal: life.signal,
+    settings: librarySettings,
+  });
   const handlers = new Map<string, (args: unknown) => Promise<unknown>>(
-    D.toPairs({ ...createOps(env.steam), ...achievements.ops, ...library.ops })
+    D.toPairs({
+      ...createOps(env.steam),
+      ...achievements.ops,
+      ...library.ops,
+      ...lbkPage.ops,
+    })
   );
 
   const state: BridgeState = {
@@ -346,6 +358,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     }
     achievements.dispose();
     library.dispose();
+    lbkPage.dispose();
     if (env.steam.__LBK_BRIDGE__ === state) {
       delete env.steam.__LBK_BRIDGE__;
     }
@@ -372,6 +385,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     achievements.start();
     void transport();
     library.start();
+    lbkPage.start();
   };
 
   return {

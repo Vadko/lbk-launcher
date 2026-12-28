@@ -6,6 +6,7 @@ import {
   type PropsPatch,
   patchProps,
 } from './props-patch';
+import { isLibraryApp, type LibraryApp } from './steam-globals';
 
 const MAX_DEPTH = 6;
 
@@ -16,7 +17,7 @@ export interface SteamLink {
 
 interface RowProps {
   links: readonly unknown[];
-  overview: { appid: number };
+  overview: LibraryApp;
 }
 
 export interface LinkRow {
@@ -24,11 +25,8 @@ export interface LinkRow {
   region: Element;
 }
 
-const isRowProps = (props: unknown): props is RowProps =>
-  G.isObject(props) &&
-  G.isArray(props.links) &&
-  G.isObject(props.overview) &&
-  G.isNumber(props.overview.appid);
+export const isRowProps = (props: unknown): props is RowProps =>
+  G.isObject(props) && G.isArray(props.links) && isLibraryApp(props.overview);
 
 // By its props, since Steam's class names and component names change with every build.
 export function findLinkRow(
@@ -44,14 +42,24 @@ export function findLinkRow(
   return undefined;
 }
 
+export function extendLinks(
+  instance: ComponentInstance,
+  linksFor: (app: LibraryApp) => readonly SteamLink[] | undefined
+): PropsPatch | undefined {
+  return patchProps([instance], (props) => {
+    const links = isRowProps(props) ? linksFor(props.overview) : undefined;
+    return isRowProps(props) && links
+      ? { ...props, links: [...props.links, ...links] }
+      : undefined;
+  });
+}
+
 export function extendLinkRow(
   { instance }: Pick<LinkRow, 'instance'>,
   linkFor: (appid: number) => SteamLink | undefined
 ): PropsPatch | undefined {
-  return patchProps([instance], (props) => {
-    const link = isRowProps(props) ? linkFor(props.overview.appid) : undefined;
-    return isRowProps(props) && link
-      ? { ...props, links: [...props.links, link] }
-      : undefined;
+  return extendLinks(instance, ({ appid }) => {
+    const link = linkFor(appid);
+    return link && [link];
   });
 }
