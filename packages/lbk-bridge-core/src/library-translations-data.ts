@@ -1,9 +1,8 @@
 import { G } from '@mobily/ts-belt';
 import * as z from 'zod/mini';
 import { isAppId } from './achievement-page-url';
+import { boundedText as text } from './bounded-text';
 import type { LibraryLabels, TranslationEntry } from './library-translations-file';
-
-const text = (max: number) => z.string().check(z.minLength(1), z.maxLength(max));
 
 const entrySchema = z.object({
   id: text(128),

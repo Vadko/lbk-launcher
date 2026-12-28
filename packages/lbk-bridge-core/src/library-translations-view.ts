@@ -1,5 +1,6 @@
 import type { LibraryLabels, TranslationEntry } from './library-translations-file';
 import type { SteamReact } from './steam-react';
+import { createViewKit, stop } from './steam-view';
 
 const VISIBLE_ENTRIES = 3;
 const NAME = 'lbk-translations';
@@ -35,36 +36,12 @@ interface LabelState {
   expanded: boolean;
 }
 
-interface BubblingEvent {
-  stopPropagation?(): void;
-}
-
-// The block is a portal from the link's label, so React hands its events to the link as well.
-const stop = (event?: BubblingEvent): void => event?.stopPropagation?.();
-
 const linkText = ({ entries, labels }: ViewProps): string =>
   entries.length > 1 ? `${labels.link} · ${entries.length}` : labels.link;
 
-export function createTranslationsView({ Component, Focusable, element }: SteamReact) {
-  const button = (
-    className: string,
-    text: string,
-    activate: () => void,
-    key: string
-  ): object =>
-    element(
-      Focusable,
-      {
-        role: 'button',
-        className,
-        onActivate: (event?: BubblingEvent) => {
-          stop(event);
-          activate();
-        },
-        children: text,
-      },
-      key
-    );
+export function createTranslationsView(react: SteamReact) {
+  const { Component, Focusable, element } = react;
+  const { button, portal, guarded } = createViewKit(react);
 
   const entryRow = (entry: TranslationEntry, { labels, open }: ViewProps): object => {
     const team = entry.team || labels.unknownTeam;
@@ -79,7 +56,11 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
             'team'
           ),
           element('span', { className: `${NAME}__info`, children: entry.info }, 'info'),
-          button(`${NAME}__button`, labels.open, () => open(entry), 'open'),
+          button(
+            { className: `${NAME}__button`, children: labels.open },
+            () => open(entry),
+            'open'
+          ),
         ],
       },
       entry.id
@@ -102,8 +83,10 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       expand &&
         hidden > 0 &&
         button(
-          `${NAME}__button ${NAME}__more`,
-          `${labels.more} · ${hidden}`,
+          {
+            className: `${NAME}__button ${NAME}__more`,
+            children: `${labels.more} · ${hidden}`,
+          },
           expand,
           'more'
         ),
@@ -171,16 +154,7 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
         return [text];
       }
       const expand = () => this.setState({ expanded: true });
-      return [
-        text,
-        {
-          $$typeof: Symbol.for('react.portal'),
-          key: 'block',
-          children: block(this.props, expanded, expand),
-          containerInfo: host,
-          implementation: null,
-        },
-      ];
+      return [text, portal(host, block(this.props, expanded, expand))];
     }
   }
 
@@ -192,24 +166,8 @@ export function createTranslationsView({ Component, Focusable, element }: SteamR
       children: blockContent(props, props.entries.length),
     });
 
-  // An error above this would take Steam's whole game page down.
-  const guarded = (Inner: unknown, fallback: (props: ViewProps) => unknown) =>
-    class Boundary extends Component<ViewProps, { failed: boolean }> {
-      static getDerivedStateFromError(error: unknown): { failed: boolean } {
-        console.warn('[LBK] library translations view', error);
-        return { failed: true };
-      }
-
-      state = { failed: false };
-
-      render(): unknown {
-        return this.state.failed
-          ? fallback(this.props)
-          : element(Inner, { ...this.props }, 'inner');
-      }
-    };
-  const GuardedLabel = guarded(Label, linkText);
-  const GuardedSection = guarded(Section, () => null);
+  const GuardedLabel = guarded<ViewProps>('library translations', Label, linkText);
+  const GuardedSection = guarded<ViewProps>('library translations', Section, () => null);
 
   return {
     block,

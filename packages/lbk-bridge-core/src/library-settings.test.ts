@@ -56,4 +56,30 @@ describe('library settings', () => {
     settings.setShown(false);
     expect(settings.shown()).toBe(false);
   });
+
+  it.each<[string, string | undefined, boolean, boolean]>([
+    ['nothing saved', undefined, true, true],
+    [
+      'settings saved before the page existed',
+      '{"shown":false,"listOpen":true}',
+      false,
+      true,
+    ],
+    [
+      'the page switched off',
+      '{"shown":true,"listOpen":false,"lbkPage":false}',
+      true,
+      false,
+    ],
+  ])('reads both switches from %s', (_case, saved, shown, lbkPage) => {
+    const settings = createLibrarySettings(memoryStorage(saved));
+    expect([settings.shown(), settings.lbkPage()]).toEqual([shown, lbkPage]);
+  });
+
+  it('switches the page without touching the translations', () => {
+    const storage = memoryStorage();
+    createLibrarySettings(storage).setLbkPage(false);
+    const next = createLibrarySettings(storage);
+    expect([next.shown(), next.lbkPage()]).toEqual([true, false]);
+  });
 });

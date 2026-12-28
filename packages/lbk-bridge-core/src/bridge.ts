@@ -11,10 +11,10 @@ import {
   BRIDGE_WS_PATH,
   type BridgeHost,
 } from './contract';
+import { createLbkPage } from './lbk-page';
 import { createLbkShortcut } from './lbk-shortcut';
-import { createLibrarySettings, type LibrarySettings } from './library-settings';
+import { createLibrarySettings } from './library-settings';
 import { createLibraryTranslations } from './library-translations';
-import type { LibraryLabels } from './library-translations-file';
 import { createOpenRequests } from './open-requests';
 import { createOps } from './ops';
 import {
@@ -29,6 +29,7 @@ import {
 } from './protocol';
 import { abortableDelay, type BridgeSocket, neverSettles, SOCKET_OPEN } from './socket';
 import { type BridgeHandle, type SteamGlobals, steamGlobals } from './steam-globals';
+import type { SwitchSource } from './use-library-switch';
 
 const RETRY_MIN_MS = 2000;
 // LBK often starts long after Steam, and until the plugin dials in every bridge op waits or fails.
@@ -76,9 +77,8 @@ export interface Bridge {
   achievementStrings(appid: string): Promise<AppStrings | undefined>;
   // The apps that have such strings, for the Decky page injector's document-start hint.
   achievementApps(): readonly string[];
-  librarySettings: LibrarySettings;
-  // Undefined until LBK has written translations.json.
-  libraryLabels(): Promise<LibraryLabels | undefined>;
+  // For the hosts' settings pages.
+  switches: readonly SwitchSource[];
 }
 
 interface BridgeOptions {
@@ -163,8 +163,19 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     shortcut: host === 'decky' ? createLbkShortcut(env.steam) : null,
     settings: librarySettings,
   });
+  const lbkPage = createLbkPage({
+    steam: env.steam,
+    readJson,
+    signal: life.signal,
+    settings: librarySettings,
+  });
   const handlers = new Map<string, (args: unknown) => Promise<unknown>>(
-    D.toPairs({ ...createOps(env.steam), ...achievements.ops, ...library.ops })
+    D.toPairs({
+      ...createOps(env.steam),
+      ...achievements.ops,
+      ...library.ops,
+      ...lbkPage.ops,
+    })
   );
 
   const state: BridgeState = {
@@ -346,6 +357,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     }
     achievements.dispose();
     library.dispose();
+    lbkPage.dispose();
     if (env.steam.__LBK_BRIDGE__ === state) {
       delete env.steam.__LBK_BRIDGE__;
     }
@@ -372,6 +384,7 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     achievements.start();
     void transport();
     library.start();
+    lbkPage.start();
   };
 
   return {
@@ -381,7 +394,21 @@ export function createBridge({ host, dataBase, env }: BridgeOptions): Bridge {
     dispose: () => dispose(),
     achievementStrings: achievements.strings,
     achievementApps: achievements.apps,
-    librarySettings,
-    libraryLabels: library.labels,
+    switches: [
+      {
+        id: 'translations',
+        labels: library.labels,
+        subscribe: librarySettings.subscribe,
+        checked: librarySettings.shown,
+        setChecked: librarySettings.setShown,
+      },
+      {
+        id: 'lbk-page',
+        labels: lbkPage.labels,
+        subscribe: librarySettings.subscribe,
+        checked: librarySettings.lbkPage,
+        setChecked: librarySettings.setLbkPage,
+      },
+    ],
   };
 }

@@ -159,27 +159,28 @@ describe('Millennium bundle', () => {
     disposeBridge(sandbox);
   });
 
-  it.each([
-    [undefined, true],
-    ['{"shown":false,"listOpen":false}', false],
-  ])(
-    'registers a settings page with the library switch, saved as %s',
-    async (saved, on) => {
-      const { sandbox } = loadInSteam([{ src: SCRIPT_URL }], 'settings.js', {
-        SP_REACT: reactWithLabels,
-        localStorage: { getItem: () => saved ?? null, setItem: () => undefined },
-      });
-      await settle();
-      const panels = sandbox.MILLENNIUM_SIDEBAR_NAVIGATION_PANELS;
-      const panel = isRecord(panels) ? panels['lbk-bridge'] : undefined;
-      const { title, icon, content } = isRecord(panel) ? panel : {};
-      expect(title).toBe('LBK Bridge');
-      expect(render(icon)).toMatch(/^<svg /);
-      expect(render(content)).toMatch(/Show patches.*Hint/);
-      expect(render(content)).toContain(`role="switch" aria-checked="${on}"`);
-      disposeBridge(sandbox);
-    }
-  );
+  it.each<[string | undefined, boolean[]]>([
+    [undefined, [true, true]],
+    ['{"shown":false,"listOpen":false}', [false, true]],
+    ['{"shown":true,"listOpen":false,"lbkPage":false}', [true, false]],
+  ])('registers a settings page with both switches, saved as %s', async (saved, on) => {
+    const { sandbox } = loadInSteam([{ src: SCRIPT_URL }], 'settings.js', {
+      SP_REACT: reactWithLabels,
+      localStorage: { getItem: () => saved ?? null, setItem: () => undefined },
+    });
+    await settle();
+    const panels = sandbox.MILLENNIUM_SIDEBAR_NAVIGATION_PANELS;
+    const panel = isRecord(panels) ? panels['lbk-bridge'] : undefined;
+    const { title, icon, content } = isRecord(panel) ? panel : {};
+    expect(title).toBe('LBK Bridge');
+    expect(render(icon)).toMatch(/^<svg /);
+    expect(render(content)).toMatch(/Show patches.*Hint/);
+    const switches = [
+      ...String(render(content)).matchAll(/role="switch" aria-checked="(\w+)"/g),
+    ];
+    expect(switches.map(([, checked]) => checked === 'true')).toEqual(on);
+    disposeBridge(sandbox);
+  });
 
   it.each([
     'https://steamloopback.host/plugins/lbk-bridge',

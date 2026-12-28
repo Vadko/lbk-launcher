@@ -1,5 +1,9 @@
 import type { Bridge } from '@lbk/bridge-core/bridge';
-import { type ReactHooks, useLibrarySwitch } from '@lbk/bridge-core/use-library-switch';
+import {
+  type ReactHooks,
+  type SwitchSource,
+  useLibrarySwitch,
+} from '@lbk/bridge-core/use-library-switch';
 
 type SteamReact = ReactHooks & Pick<typeof import('react'), 'createElement'>;
 
@@ -43,8 +47,8 @@ export function createSettingsPanel(bridge: Bridge): SettingsPanel | undefined {
   }
   const { createElement } = react;
 
-  function LibrarySwitch() {
-    const field = useLibrarySwitch(react as SteamReact, bridge);
+  function LibrarySwitch({ source }: { source: SwitchSource }) {
+    const field = useLibrarySwitch(react as SteamReact, source);
     if (!field) {
       return null;
     }
@@ -94,6 +98,12 @@ export function createSettingsPanel(bridge: Bridge): SettingsPanel | undefined {
         d: 'M10 9.728V16M14 9.728V16M18 20V4M22 11l-4-4A7.5 7.5 0 0 1 6 7l-4 4M22 16H2M6 20V4',
       })
     ),
-    content: createElement(LibrarySwitch),
+    content: createElement(
+      'div',
+      null,
+      bridge.switches.map((source) =>
+        createElement(LibrarySwitch, { key: source.id, source })
+      )
+    ),
   };
 }

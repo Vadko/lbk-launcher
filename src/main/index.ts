@@ -159,6 +159,7 @@ import {
   deleteStaleBridgeData,
   shutdownSteamBridgeServer,
 } from './steam-bridge-server/bridge-server';
+import { startSteamLbkPage } from './steam-lbk-page';
 import { startSteamLibraryTranslations } from './steam-library-translations';
 import { startPendingSteamActions } from './steam-pending-actions';
 import { startSteamWatcher, stopSteamWatcher } from './steam-watcher';
@@ -433,6 +434,7 @@ if (!gotTheLock) {
       });
       startAchievements();
       startSteamLibraryTranslations();
+      startSteamLbkPage();
       startMillenniumInstall();
       if (isLinux()) {
         watchDeckyPlugins();

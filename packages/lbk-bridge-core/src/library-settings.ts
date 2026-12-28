@@ -2,10 +2,15 @@ import * as z from 'zod/mini';
 
 const KEY = 'lbk-bridge-library';
 
-const schema = z.object({ shown: z.boolean(), listOpen: z.boolean() });
+const schema = z.object({
+  shown: z.boolean(),
+  listOpen: z.boolean(),
+  // Settings saved before LBK's page existed lack it and must keep the rest.
+  lbkPage: z._default(z.boolean(), true),
+});
 type Values = z.infer<typeof schema>;
 
-const DEFAULTS: Values = { shown: true, listOpen: false };
+const DEFAULTS: Values = { shown: true, listOpen: false, lbkPage: true };
 
 // The player's choices for the library block, kept in Steam's localStorage so they hold without LBK.
 export interface LibrarySettings {
@@ -13,6 +18,8 @@ export interface LibrarySettings {
   setShown(shown: boolean): void;
   listOpen(): boolean;
   toggleList(): void;
+  lbkPage(): boolean;
+  setLbkPage(shown: boolean): void;
   subscribe(onChange: () => void): () => void;
 }
 
@@ -48,6 +55,8 @@ export function createLibrarySettings(
     setShown: (shown) => change({ shown }),
     listOpen: () => state.values.listOpen,
     toggleList: () => change({ listOpen: !state.values.listOpen }),
+    lbkPage: () => state.values.lbkPage,
+    setLbkPage: (lbkPage) => change({ lbkPage }),
     subscribe(onChange) {
       listeners.add(onChange);
       return () => listeners.delete(onChange);

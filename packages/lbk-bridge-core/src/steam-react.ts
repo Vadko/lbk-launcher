@@ -1,5 +1,5 @@
 import { G } from '@mobily/ts-belt';
-import { fibersAbove } from './achievement-page-fiber';
+import { type Fiber, fibersAbove } from './achievement-page-fiber';
 
 const MAX_DEPTH = 8;
 
@@ -19,22 +19,18 @@ export interface SteamReact {
 const isBaseClass = (value: unknown): value is SteamReact['Component'] =>
   G.isFunction(value);
 
-// Steam exposes no React; its own link has everything needed to make elements of the same version.
-export function steamReact(
-  instance: object,
-  link: Element | null
-): SteamReact | undefined {
+const isElement = (node: unknown): node is object =>
+  G.isObject(node) && '$$typeof' in node;
+
+// Steam exposes no React; its own focusable component has everything needed to make elements of the same version.
+export function reactFrom(instance: object, focusable: Fiber): SteamReact | undefined {
   const Component: unknown = Object.getPrototypeOf(instance.constructor);
-  for (const fiber of link ? fibersAbove(link, MAX_DEPTH) : []) {
-    const props = fiber.memoizedProps;
-    if (G.isObject(props) && G.isFunction(props.onActivate)) {
-      const sample = props.children;
-      if (!G.isObject(sample) || !('$$typeof' in sample) || !isBaseClass(Component)) {
-        return undefined;
-      }
-      return {
+  const props = focusable.memoizedProps;
+  const sample = G.isObject(props) && [props.children].flat().find(isElement);
+  return sample && isBaseClass(Component)
+    ? {
         Component,
-        Focusable: fiber.type,
+        Focusable: focusable.type,
         element: (type, elementProps, key) => ({
           ...sample,
           type,
@@ -43,8 +39,16 @@ export function steamReact(
           props: elementProps,
           _store: {},
         }),
-      };
-    }
-  }
-  return undefined;
+      }
+    : undefined;
+}
+
+export function steamReact(
+  instance: object,
+  link: Element | null
+): SteamReact | undefined {
+  const focusable = (link ? fibersAbove(link, MAX_DEPTH) : []).find(
+    ({ memoizedProps: props }) => G.isObject(props) && G.isFunction(props.onActivate)
+  );
+  return focusable && reactFrom(instance, focusable);
 }

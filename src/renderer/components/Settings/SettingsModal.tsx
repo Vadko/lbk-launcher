@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useActionPhase } from '@/renderer/hooks/useActionPhase';
 import { useModalStore } from '@/renderer/store/useModalStore';
 import { t } from '@/shared/i18n/i18n';
+import { SUPPORT_BOT_URL } from '@/shared/links';
 import type { SteamCollectionSyncFailure } from '@/shared/types';
 import { APP_VERSION } from '../../constants/appVersion';
 import { SPECIAL_TRANSLATORS } from '../../constants/specialTranslators';
@@ -469,7 +470,7 @@ export function SettingsModal() {
 
           {/* Feedback link */}
           <a
-            href="https://t.me/lbk_launcher_bot"
+            href={SUPPORT_BOT_URL}
             target="_blank"
             rel="noopener noreferrer"
             data-gamepad-modal-item

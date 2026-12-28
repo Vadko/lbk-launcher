@@ -1887,6 +1887,16 @@ export const be = {
     downloads: 'Спампоўванняў: {{amount}}',
     workshop: 'Майстэрня',
   },
+  steamPage: {
+    site: 'Сайт',
+    curator: 'Куратар',
+    support: 'Падтрымка',
+    donate: 'Данаты',
+    news: 'Што новага',
+    type: 'Абнаўленне',
+    toggle: 'Паказваць навіны і спасылкі на старонцы LBK',
+    toggleHint: 'Старонка LBK Launcher у бібліятэцы Steam. Змена дзейнічае адразу.',
+  },
   steamRestart: {
     steamNotStarted: 'Steam не запусціўся',
     failed: 'Не ўдалося перазапусціць Steam',

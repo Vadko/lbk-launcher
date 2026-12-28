@@ -1586,6 +1586,16 @@ export const en = {
     downloads: 'Downloads: {{amount}}',
     workshop: 'Workshop',
   },
+  steamPage: {
+    site: 'Website',
+    curator: 'Curator',
+    support: 'Support',
+    donate: 'Donate',
+    news: 'What’s new',
+    type: 'Update',
+    toggle: 'Show news and links on the LBK page',
+    toggleHint: 'The LBK Launcher page in the Steam library. Takes effect at once.',
+  },
   steamRestart: {
     steamNotStarted: 'Steam did not start',
     failed: 'Could not restart Steam',
