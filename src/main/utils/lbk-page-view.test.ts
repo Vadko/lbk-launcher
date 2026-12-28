@@ -2,7 +2,6 @@
 import { createLbkPageView } from '@lbk/bridge-core/lbk-page-view';
 import type { SteamReact } from '@lbk/bridge-core/steam-react';
 import { Component, createElement, type ElementType, isValidElement } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const react: SteamReact = {
@@ -110,17 +109,19 @@ describe('news in Big Picture', () => {
     expect(all(news, withClass('lbk-page__more'))).toHaveLength(0);
   });
 
-  it('expands and collapses one card', () => {
+  it('lists the changes, cut short until the card is expanded', () => {
     const news = newsOf(section());
     const card = () => all(news.render(), withClass('lbk-page__card'))[0];
-    const html = () =>
-      renderToStaticMarkup(news.render() as React.ReactElement).match(/<li>/g)?.length ??
-      0;
-    expect([card()['aria-expanded'], html()]).toEqual([false, 0]);
+    const look = () => ({
+      expanded: card()['aria-expanded'],
+      short: all(card().children, withClass('lbk-page__summary')).length,
+      changes: all(card().children, (props) => props.children === 'Second change').length,
+    });
+    expect(look()).toEqual({ expanded: false, short: 1, changes: 1 });
     (card().onActivate as () => void)();
-    expect([card()['aria-expanded'], html()]).toEqual([true, 2]);
+    expect(look()).toEqual({ expanded: true, short: 0, changes: 1 });
     (card().onActivate as () => void)();
-    expect([card()['aria-expanded'], html()]).toEqual([false, 0]);
+    expect(look()).toEqual({ expanded: false, short: 1, changes: 1 });
   });
 
   it('heads versions of one day once', () => {
@@ -129,11 +130,6 @@ describe('news in Big Picture', () => {
     const inner = boundary.render() as React.ReactElement<object>;
     const news = newsOf((inner.type as (props: object) => unknown)(inner.props)).render();
     expect(all(news, withClass('lbk-page__date'))).toHaveLength(1);
-  });
-
-  it('joins the changes into one summary', () => {
-    const summary = all(newsOf(section()).render(), withClass('lbk-page__summary'))[0];
-    expect(summary.children).toBe('First change. Second change');
   });
 });
 

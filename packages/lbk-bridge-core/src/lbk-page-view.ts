@@ -21,7 +21,7 @@ const CSS = `
 .${NAME}__type{text-transform:uppercase}
 .${NAME}__title{color:#ccc;font-size:18px;font-weight:300}
 .${NAME}__card:hover .${NAME}__title,.${NAME}__card:focus .${NAME}__title{color:#fff}
-.${NAME}__summary{display:-webkit-box;overflow:hidden;max-width:600px;margin-top:10px;-webkit-box-orient:vertical;-webkit-line-clamp:5}
+.${NAME}__summary{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:5}
 .${NAME}__changes{max-width:600px;margin:10px 0 0;padding-left:18px;list-style:disc;line-height:1.45}
 .${NAME}__more,.${NAME}__link{display:inline-block;padding:7px 16px;border-radius:2px;background:#3d4450;color:#dcdedf;cursor:pointer}
 .${NAME}__more{margin-top:14px}
@@ -31,7 +31,7 @@ const CSS = `
 .${NAME}--tv .${NAME}__links{display:flex;gap:12px;margin-bottom:18px}
 .${NAME}--tv .${NAME}__link{padding:10px 20px;background:#23262e}
 .${NAME}--tv .${NAME}__title{font-size:22px}
-.${NAME}--tv .${NAME}__summary,.${NAME}--tv .${NAME}__changes{max-width:none}
+.${NAME}--tv .${NAME}__changes{max-width:none}
 .${NAME}--tv .gpfocus.${NAME}__link{background:#fff;color:#0e141b}
 .${NAME}--tv .gpfocus.${NAME}__card{background:radial-gradient(100% 80% at 64% 95%,#99aecc4d 0%,#7d96b821 40%,#5368681a 100%);box-shadow:0 0 0 2px #fff}
 .${NAME}--tv .gpfocus .${NAME}__title{color:#fff}
@@ -53,9 +53,6 @@ interface NewsState {
   expanded: readonly string[];
 }
 
-const summaryOf = ({ highlights }: LbkPageNews): string =>
-  highlights.map((text) => text.replace(/\.$/, '')).join('. ');
-
 const linkText = ({ page }: PageProps): string => page.links[0].label;
 
 export function createLbkPageView(
@@ -68,6 +65,16 @@ export function createLbkPageView(
     element('div', { className: `${NAME}__${part}`, children }, part);
   // Every Steam window has its own document, so the styles travel with the block.
   const styles = element('style', { children: CSS }, 'style');
+
+  const changes = ({ highlights }: LbkPageNews): object =>
+    element(
+      'ul',
+      {
+        className: `${NAME}__changes`,
+        children: highlights.map((text) => element('li', { children: text }, text)),
+      },
+      'changes'
+    );
 
   const card = (
     { labels, image }: LbkPage,
@@ -84,18 +91,7 @@ export function createLbkPageView(
           div('text', [
             div('type', `${labels.type} ${item.version}`),
             div('title', item.title),
-            expanded
-              ? element(
-                  'ul',
-                  {
-                    className: `${NAME}__changes`,
-                    children: item.highlights.map((text) =>
-                      element('li', { children: text }, text)
-                    ),
-                  },
-                  'changes'
-                )
-              : div('summary', summaryOf(item)),
+            expanded ? changes(item) : div('summary', changes(item)),
           ]),
         ],
       },
