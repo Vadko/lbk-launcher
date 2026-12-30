@@ -3,8 +3,8 @@
  * Detects installed games from Steam, Epic, GOG, Rockstar, Xbox, Ubisoft Connect, EA App and Battle.net
  */
 
-import { G } from '@mobily/ts-belt';
-import type { DetectedGame, InstallPath } from '../../shared/types';
+import { D, G } from '@mobily/ts-belt';
+import type { DetectedGame, InstallPath, Platform } from '../../shared/types';
 import { fetchGames } from '../api';
 import { normalizeInstalledFolder } from '../utils/install-path';
 import { bottleGameCopies } from '../wine/bottle-game-copies';
@@ -180,82 +180,57 @@ export function getFirstAvailableGamePath(
   return paths.find((p) => p.exists) || null;
 }
 
-/**
- * Get all installed games on the system (all platforms)
- * Returns a list of install paths that can be matched against database
- */
-export function getAllInstalledGamePaths(): string[] {
-  const installedPaths: string[] = [];
-
-  // Steam games
+function probeStore(name: string, probe: () => string[]): string[] {
   try {
-    installedPaths.push(...getInstalledSteamGamePaths());
+    return probe();
   } catch (error) {
-    console.error('[GameDetector] Error getting Steam games:', error);
+    console.error(`[GameDetector] Error getting ${name} games:`, error);
+    return [];
   }
-
-  // GOG games
-  try {
-    installedPaths.push(...getInstalledGOGGamePathsCached());
-  } catch (error) {
-    console.error('[GameDetector] Error getting GOG games:', error);
-  }
-
-  // Epic games
-  try {
-    installedPaths.push(...getInstalledEpicGamePathsCached());
-  } catch (error) {
-    console.error('[GameDetector] Error getting Epic games:', error);
-  }
-
-  try {
-    installedPaths.push(...getInstalledBottleGamePaths());
-  } catch (error) {
-    console.error('[GameDetector] Error getting games in Wine prefixes:', error);
-  }
-
-  // Xbox games
-  try {
-    installedPaths.push(...getInstalledXboxGamePaths());
-  } catch (error) {
-    console.error('[GameDetector] Error getting Xbox games:', error);
-  }
-
-  try {
-    installedPaths.push(...getInstalledBattleNetGamePathsCached());
-  } catch (error) {
-    console.error('[GameDetector] Error getting Battle.net games:', error);
-  }
-
-  // Rockstar, Ubisoft Connect and EA App games (registry-backed)
-  installedPaths.push(...getInstalledRegistryGamePaths());
-
-  logIfChanged(
-    'installed-paths',
-    `[GameDetector] Found ${installedPaths.length} installed game paths on system`
-  );
-  return installedPaths;
 }
 
-/**
- * Which catalog games are installed on this system: Steam by app id first
- * (immune to installdir/folder drift), then installdir; other platforms by
- * folder name. One cached pass; a bad row is skipped, never fatal.
- */
+type ScannedPlatform = Exclude<Platform, 'emulator' | 'other'>;
+
+function getInstalledGamePathsByPlatform(): Record<ScannedPlatform, string[]> {
+  // GOG and Epic games in CrossOver bottles share one cached list
+  const bottle = probeStore('Wine prefix', getInstalledBottleGamePaths);
+  const byPlatform: Record<ScannedPlatform, string[]> = {
+    steam: probeStore('Steam', getInstalledSteamGamePaths),
+    gog: [...probeStore('GOG', getInstalledGOGGamePathsCached), ...bottle],
+    epic: [...probeStore('Epic', getInstalledEpicGamePathsCached), ...bottle],
+    xbox: probeStore('Xbox', getInstalledXboxGamePaths),
+    battlenet: probeStore('Battle.net', getInstalledBattleNetGamePathsCached),
+    ...getInstalledRegistryGamePaths(),
+  };
+  logIfChanged(
+    'installed-paths',
+    `[GameDetector] Found ${new Set(Object.values(byPlatform).flat()).size} installed game paths on system`
+  );
+  return byPlatform;
+}
+
+export function getAllInstalledGamePaths(): string[] {
+  return [...new Set(Object.values(getInstalledGamePathsByPlatform()).flat())];
+}
+
+// Steam by app id first, then each install path against the folders of its own store only
 export function getDetectedGames(): DetectedGame[] {
   const { games } = fetchGames();
   const { byFolder: steamByFolder, byAppId: steamByAppId } = getInstalledSteamGames();
 
-  const installedFolders = new Set<string>();
-  for (const p of getAllInstalledGamePaths()) {
-    const folder = p
-      .replace(/[\\/]$/, '')
-      .split(/[\\/]/)
-      .pop();
-    if (folder) {
-      installedFolders.add(folder.toLowerCase());
-    }
-  }
+  const installedFolders: Partial<Record<Platform, Set<string>>> = D.map(
+    getInstalledGamePathsByPlatform(),
+    (paths) =>
+      new Set(
+        paths.flatMap((p) => {
+          const folder = p
+            .replace(/[\\/]$/, '')
+            .split(/[\\/]/)
+            .pop();
+          return folder ? [folder.toLowerCase()] : [];
+        })
+      )
+  );
 
   const detected: DetectedGame[] = [];
 
@@ -288,10 +263,10 @@ export function getDetectedGames(): DetectedGame[] {
             break;
           }
         }
-        if (installedFolders.has(folder)) {
+        if (installPath.type && installedFolders[installPath.type]?.has(folder)) {
           detected.push({
             gameId: game.id,
-            platform: installPath.type ?? 'other',
+            platform: installPath.type,
             path: installPath.path,
           });
           break;
