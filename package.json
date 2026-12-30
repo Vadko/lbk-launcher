@@ -71,7 +71,7 @@
     "registry-js": "1.16.1",
     "semver": "7.8.6",
     "shell-quote": "1.12.0",
-    "tar": "7.5.22",
+    "tar": "8.2.2",
     "ts-pattern": "5.9.2",
     "write-file-atomic": "8.0.0",
     "ws": "8.22.0",
