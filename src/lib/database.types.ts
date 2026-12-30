@@ -2557,6 +2557,28 @@ export type Database = {
           },
         ]
       }
+      paid_ad_limits: {
+        Row: {
+          count: number
+          day: string
+          game_id: string
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          count: number
+          day: string
+          game_id: string
+          ip_hash: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          game_id?: string
+          ip_hash?: string
+        }
+        Relationships: []
+      }
       rejected_playtime: {
         Row: {
           game_id: string
@@ -5122,6 +5144,10 @@ export type Database = {
           period_start: string
           user_id: string
         }[]
+      }
+      take_paid_ad_slot: {
+        Args: { p_game_id: string; p_ip_hash: string; p_limit: number }
+        Returns: boolean
       }
       take_store_discount_batch: { Args: { p_limit: number }; Returns: Json }
       take_translation_request_slot: {
