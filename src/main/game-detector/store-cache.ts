@@ -126,13 +126,14 @@ function battleNetFingerprint(): string {
   return productDb ? fileStamp(productDb) : '';
 }
 
-function registryProbe(): string[] {
-  const probes = [
-    ['Rockstar', getInstalledRockstarGamePaths],
-    ['Uplay', getInstalledUplayGamePaths],
-    ['EA', getInstalledEAGamePaths],
-  ] as const;
-  return probes.flatMap(([name, probe]) => {
+const REGISTRY_PROBES = {
+  rockstar: getInstalledRockstarGamePaths,
+  uplay: getInstalledUplayGamePaths,
+  ea: getInstalledEAGamePaths,
+} as const;
+
+function registryProbe(): Record<keyof typeof REGISTRY_PROBES, string[]> {
+  return D.mapWithKey(REGISTRY_PROBES, (name, probe) => {
     try {
       return probe();
     } catch (error) {
@@ -205,8 +206,11 @@ export const getInstalledBottleGamePaths = () => FILE_STORES['bottle-installed']
 export const getInstalledBattleNetGamePathsCached = () =>
   FILE_STORES['battlenet-installed'].get();
 // Registry reads are native calls, cheap enough to repeat instead of caching without a way to tell when keys change
-export const getInstalledRegistryGamePaths = () =>
-  recordBaseline('registry-installed', registryProbe());
+export function getInstalledRegistryGamePaths() {
+  const byStore = registryProbe();
+  recordBaseline('registry-installed', Object.values(byStore).flat());
+  return byStore;
+}
 
 // force re-probes file stores despite a matching fingerprint (probes also check install folders it can't see)
 export function revalidateStores(force: boolean): StoreId[] {
@@ -217,7 +221,7 @@ export function revalidateStores(force: boolean): StoreId[] {
   }
   const results: Record<StoreId, string[]> = {
     ...D.map(FILE_STORES, (store) => store.get()),
-    'registry-installed': getInstalledRegistryGamePaths(),
+    'registry-installed': Object.values(getInstalledRegistryGamePaths()).flat(),
   };
   return D.keys(results).filter((id) => {
     const value = resultKey(results[id]);

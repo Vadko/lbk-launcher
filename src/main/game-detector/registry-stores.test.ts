@@ -73,18 +73,45 @@ describe('getRegistryString', () => {
 });
 
 describe('Rockstar', () => {
-  it('prefers the 32-bit view and falls back when its folder is missing', async () => {
+  beforeEach(() => {
     setKey('WOW6432Node\\Rockstar Games\\Launcher', { InstallFolder: '/games/Launcher' });
     setKey('WOW6432Node\\Rockstar Games\\Grand Theft Auto V', {
-      InstallFolder: '/games/GTAV',
+      InstallFolder: '/games/Grand Theft Auto V\\',
+    });
+    setKey('WOW6432Node\\Rockstar Games\\GTAV Enhanced', {
+      InstallFolder: '/games/New folder/Grand Theft Auto V Enhanced',
     });
     setKey('WOW6432Node\\Rockstar Games\\Max Payne 3', {
       InstallFolder: '/elsewhere/MP3',
     });
     setKey('Rockstar Games\\Max Payne 3', { InstallFolder: '/games/MaxPayne3' });
+  });
 
+  it('lists every registered game whose folder exists, without the launcher', async () => {
     const { getInstalledRockstarGamePaths } = await import('./rockstar');
-    expect(getInstalledRockstarGamePaths().sort()).toEqual(['gtav', 'maxpayne3']);
+    expect(getInstalledRockstarGamePaths().sort()).toEqual([
+      'Grand Theft Auto V',
+      'Grand Theft Auto V Enhanced',
+      'MaxPayne3',
+    ]);
+  });
+
+  it.each([
+    ['Grand Theft Auto V Enhanced', '/games/New folder/Grand Theft Auto V Enhanced'],
+    ['grand theft auto v', '/games/Grand Theft Auto V'],
+    ['Grand Theft Auto', null],
+    ['Launcher', null],
+  ])('finds %s by its exact folder name', async (folder, expected) => {
+    const { findRockstarGame } = await import('./rockstar');
+    expect(findRockstarGame(folder)).toBe(expected);
+  });
+
+  it('does not take Legacy for Enhanced', async () => {
+    registry.keys.delete(
+      `${HKEY.HKEY_LOCAL_MACHINE}\\SOFTWARE\\WOW6432Node\\Rockstar Games\\GTAV Enhanced`
+    );
+    const { findRockstarGame } = await import('./rockstar');
+    expect(findRockstarGame('Grand Theft Auto V Enhanced')).toBeNull();
   });
 });
 
