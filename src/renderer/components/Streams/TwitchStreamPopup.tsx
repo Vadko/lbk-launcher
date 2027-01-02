@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { ExternalLinkIcon, XIcon } from 'lucide-react';
+import { ChevronRightIcon, ExternalLinkIcon, XIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
 import { useInBottomStrip } from '../../hooks/useInBottomStrip';
@@ -9,8 +9,9 @@ import { useGamepadModeStore } from '../../store/useGamepadModeStore';
 import { useSettingsStore } from '../../store/useSettingsStore';
 import { useTwitchPopupStore } from '../../store/useTwitchPopupStore';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
-import { StreamBadges } from './StreamBadges';
+import { pickGameStream } from '../../utils/pickGameStream';
 import { StreamThumbnail } from './StreamThumbnail';
+import { StreamViewers } from './StreamViewers';
 import { VerifiedMark } from './VerifiedMark';
 
 interface TwitchStreamPopupProps {
@@ -21,8 +22,8 @@ interface TwitchStreamPopupProps {
 }
 
 // The card at its tallest with its offset from the bottom
-const STRIP_HEIGHT = 329;
-const GAMEPAD_STRIP_HEIGHT = 401;
+const STRIP_HEIGHT = 338;
+const GAMEPAD_STRIP_HEIGHT = 410;
 
 export function TwitchStreamPopup({
   gameId,
@@ -41,12 +42,12 @@ export function TwitchStreamPopup({
   const overSquare = useInBottomStrip(squareBanner, stripHeight);
   const isCornerFree = !overNarrow && !overSquare && !updateNoticeShown;
   const wanted = enabled && !closed;
-  const { data, isError } = useTwitchStreams(wanted);
+  const { data, dataUpdatedAt, isError } = useTwitchStreams(wanted);
 
   // Ended streams must not outlive a failed refresh
   const live = wanted && !isError && data ? data.streams : [];
   const streams = live.filter((stream) => stream.gameIds.includes(gameId));
-  const best = streams.at(0);
+  const best = pickGameStream(streams, dataUpdatedAt);
   const isShown = best !== undefined && isCornerFree;
   const more = streams.length - 1;
 
@@ -63,13 +64,13 @@ export function TwitchStreamPopup({
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 16 }}
-            className={`floating-surface fixed right-6 z-30 w-80 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
+            className={`floating-surface fixed right-6 z-30 w-84 overflow-hidden rounded-xl border border-border bg-bg-dark/95 shadow-2xl ${
               isGamepadMode ? 'bottom-24' : 'bottom-6'
             }`}
           >
             <div className="relative aspect-video overflow-hidden bg-bg-dark">
               <StreamThumbnail stream={best} fetchedAt={data?.fetchedAt ?? null} />
-              <StreamBadges viewerCount={best.viewerCount} />
+              <StreamViewers viewerCount={best.viewerCount} />
               <button
                 type="button"
                 data-gamepad-action
@@ -110,9 +111,10 @@ export function TwitchStreamPopup({
                     onClick={() =>
                       navigate(`/streams?game=${encodeURIComponent(gameId)}`)
                     }
-                    className="whitespace-nowrap text-xs text-color-accent hover:underline"
+                    className="flex items-center gap-0.5 whitespace-nowrap text-xs text-color-accent hover:underline"
                   >
                     {t('twitchStreams.moreStreams', { count: more })}
+                    <ChevronRightIcon size={14} className="shrink-0" />
                   </button>
                 )}
               </div>

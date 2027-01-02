@@ -2,8 +2,8 @@ import { useNavigate } from 'react-router-dom';
 import { t } from '@/shared/i18n/i18n';
 import type { TwitchStream } from '@/shared/twitch-streams-types';
 import { openTwitchChannel } from '../../utils/openTwitchChannel';
-import { StreamBadges } from './StreamBadges';
 import { StreamThumbnail } from './StreamThumbnail';
+import { StreamViewers } from './StreamViewers';
 import { VerifiedMark } from './VerifiedMark';
 
 const SHOWN_TAGS = 4;
@@ -27,7 +27,7 @@ export function StreamCard({ stream, fetchedAt }: StreamCardProps) {
         className="relative block aspect-video w-full overflow-hidden rounded-t-[15px] bg-bg-dark"
       >
         <StreamThumbnail stream={stream} fetchedAt={fetchedAt} />
-        <StreamBadges viewerCount={stream.viewerCount} />
+        <StreamViewers viewerCount={stream.viewerCount} />
       </button>
       <div className="grid gap-1 p-3">
         <p className="line-clamp-2 font-semibold text-text-main" title={stream.title}>

@@ -1756,7 +1756,6 @@ export const be = {
   twitchStreams: {
     title: 'Трансляцыі',
     subtitle: 'Украінамоўныя стрымы гульняў з каталога LBK',
-    live: 'У эфіры',
     viewers_one: '{{count}} глядач',
     viewers_few: '{{count}} гледачы',
     viewers_many: '{{count}} гледачоў',
@@ -1764,6 +1763,8 @@ export const be = {
     verified: 'Правераны',
     allGames: 'Усе гульні',
     verifiedOnly: 'Толькі правераныя',
+    sortRandom: 'Выпадковы парадак',
+    sortViewers: 'Паводле колькасці гледачоў',
     empty: 'Зараз ніхто не стрыміць гульні з каталога',
     emptyFiltered: 'Няма трансляцый па гэтых фільтрах',
     failed: 'Не ўдалося загрузіць трансляцыі',

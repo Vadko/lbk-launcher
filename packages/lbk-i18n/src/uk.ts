@@ -1804,7 +1804,6 @@ export const uk = {
   twitchStreams: {
     title: 'Трансляції',
     subtitle: 'Українські стріми ігор з каталогу LBK',
-    live: 'В ефірі',
     viewers_one: '{{count}} глядач',
     viewers_few: '{{count}} глядачі',
     viewers_many: '{{count}} глядачів',
@@ -1812,6 +1811,8 @@ export const uk = {
     verified: 'Перевірений',
     allGames: 'Усі ігри',
     verifiedOnly: 'Лише перевірені',
+    sortRandom: 'Випадковий порядок',
+    sortViewers: 'За кількістю глядачів',
     empty: 'Зараз ніхто не стрімить ігри з каталогу',
     emptyFiltered: 'Немає трансляцій за цими фільтрами',
     failed: 'Не вдалося завантажити трансляції',
