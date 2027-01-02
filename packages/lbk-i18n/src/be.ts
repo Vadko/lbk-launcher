@@ -2010,6 +2010,11 @@ export const be = {
     openPage: 'Майстэрня',
     unsubscribeTitle: 'Скасаваць падпіску ў Steam',
   },
+  workshopInstall: {
+    steamTitle: 'Пераклад з майстэрні Steam',
+    steamDescription:
+      'Steam сам спампуе яго пасля падпіскі ў майстэрні і будзе абнаўляць надалей.',
+  },
   termsOfService: {
     title: 'Умовы карыстання',
     subtitle: 'Умовы карыстання',

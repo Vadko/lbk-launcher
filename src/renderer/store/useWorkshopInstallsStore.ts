@@ -19,7 +19,10 @@ interface WorkshopTargetParams {
 interface WorkshopInstallsStore {
   installedAt: Record<string, string>;
   pending: Record<string, WorkshopPending>;
+  // Main delivers a subscribed translation's achievements unless its game id is here
+  achievementsDeclined: Record<string, true>;
   setInstalled: (gameId: string, installed: boolean) => void;
+  setAchievementsWanted: (gameId: string, wanted: boolean) => void;
   install: (params: WorkshopTargetParams) => Promise<boolean>;
   remove: (params: WorkshopTargetParams) => Promise<boolean>;
   reconcile: (gameId: string, appId: number, workshopId: string) => Promise<void>;
@@ -31,6 +34,19 @@ export const useWorkshopInstallsStore = create<WorkshopInstallsStore>()(
     (set, get) => ({
       installedAt: {},
       pending: {},
+      achievementsDeclined: {},
+
+      setAchievementsWanted: (gameId, wanted) => {
+        if (wanted !== Boolean(get().achievementsDeclined[gameId])) {
+          return;
+        }
+        set((state) => {
+          const { [gameId]: _, ...others } = state.achievementsDeclined;
+          return {
+            achievementsDeclined: wanted ? others : { ...others, [gameId]: true },
+          };
+        });
+      },
 
       setInstalled: (gameId, installed) => {
         const current = get();
@@ -169,7 +185,10 @@ export const useWorkshopInstallsStore = create<WorkshopInstallsStore>()(
     {
       name: 'workshop-installs-storage',
       storage: createJSONStorage(() => electronStorage),
-      partialize: (state) => ({ installedAt: state.installedAt }),
+      partialize: (state) => ({
+        installedAt: state.installedAt,
+        achievementsDeclined: state.achievementsDeclined,
+      }),
     }
   )
 );

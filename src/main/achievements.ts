@@ -8,6 +8,7 @@ import {
   listStoredStrings,
   removeStringsOwnedBy,
 } from '@/main/achievements/strings-store';
+import { reconcileWorkshopAchievements } from '@/main/achievements/workshop';
 import { appEvents } from '@/main/app-events';
 import { getAllInstalledGameIds } from '@/main/installer/cache';
 import { getAchievementsBadge } from '@/main/plugin-host/state';
@@ -17,7 +18,10 @@ import {
   isPluginConnected,
 } from '@/main/steam-bridge-server/bridge-server';
 import { writeBridgePluginData } from '@/main/utils/plugin-data';
-import { isCefDebuggingEnabledInSettings } from '@/main/utils/store-storage';
+import {
+  getWorkshopAchievementsGameIds,
+  isCefDebuggingEnabledInSettings,
+} from '@/main/utils/store-storage';
 import type { AchievementsDelivery } from '@/shared/plugin-host-types';
 
 const RELOAD_TIMEOUT_MS = 10_000;
@@ -80,7 +84,10 @@ export function deliveryWithinInstallWait(
 
 // Startup only: no install is in flight yet, so strings without a record are orphans.
 async function pruneOrphanStrings(): Promise<void> {
-  const installed = new Set(await getAllInstalledGameIds());
+  const installed = new Set([
+    ...(await getAllInstalledGameIds()),
+    ...getWorkshopAchievementsGameIds(),
+  ]);
   const orphans = new Set(
     listStoredStrings()
       .map((entry) => entry.gameId)
@@ -89,8 +96,18 @@ async function pruneOrphanStrings(): Promise<void> {
   removeStringsOwnedBy(orphans);
 }
 
-// Call from app startup, inside the single-instance branch.
+async function syncWorkshopAchievements(): Promise<void> {
+  if (await reconcileWorkshopAchievements()) {
+    await syncAchievementsToPlugin();
+  }
+}
+
+// Call from app startup, inside the single-instance branch and after the catalog sync, which names the archives.
 export const startAchievements = F.once((): void => {
+  appEvents.on('workshop-installs-changed', syncWorkshopAchievements);
+  void syncWorkshopAchievements().catch((error: unknown) =>
+    console.warn('[Achievements] Workshop achievements failed:', error)
+  );
   appEvents.on('plugin-connection', (connected) => {
     if (connected) {
       void syncAchievementsToPlugin();

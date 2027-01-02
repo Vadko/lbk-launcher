@@ -1749,6 +1749,11 @@ export const en = {
     openPage: 'Workshop',
     unsubscribeTitle: 'Unsubscribe in Steam',
   },
+  workshopInstall: {
+    steamTitle: 'Translation from the Steam Workshop',
+    steamDescription:
+      'Steam downloads it once you subscribe in the Workshop and keeps it up to date.',
+  },
   privacyPolicy: {
     title: 'Privacy policy',
     updated: 'Updated: 9 November 2026',

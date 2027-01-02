@@ -407,14 +407,13 @@ export type Database = {
           created_at: string | null
           created_by: string | null
           end_date: string | null
-          extra_placements: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap: number | null
           id: string
           image_path: string | null
           is_active: boolean | null
           link: string | null
           name: string
-          placement: Database["public"]["Enums"]["banner_placement"]
+          placements: Database["public"]["Enums"]["banner_placement"][]
           price: number | null
           pricing_model: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority: number
@@ -430,14 +429,13 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
-          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
           is_active?: boolean | null
           link?: string | null
           name: string
-          placement?: Database["public"]["Enums"]["banner_placement"]
+          placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
@@ -452,14 +450,13 @@ export type Database = {
           created_at?: string | null
           created_by?: string | null
           end_date?: string | null
-          extra_placements?: Database["public"]["Enums"]["banner_placement"][]
           frequency_cap?: number | null
           id?: string
           image_path?: string | null
           is_active?: boolean | null
           link?: string | null
           name?: string
-          placement?: Database["public"]["Enums"]["banner_placement"]
+          placements?: Database["public"]["Enums"]["banner_placement"][]
           price?: number | null
           pricing_model?: Database["public"]["Enums"]["ad_pricing_model"] | null
           priority?: number
@@ -2560,6 +2557,56 @@ export type Database = {
           },
         ]
       }
+      paid_ad_limits: {
+        Row: {
+          count: number
+          day: string
+          game_id: string
+          ip_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          count: number
+          day: string
+          game_id: string
+          ip_hash: string
+        }
+        Update: {
+          count?: number
+          day?: string
+          game_id?: string
+          ip_hash?: string
+        }
+        Relationships: []
+      }
+      rejected_playtime: {
+        Row: {
+          game_id: string
+          id: string
+          playtime_minutes: number
+          recorded_at: string | null
+          steam_app_id: number
+          user_identifier: string
+        }
+        ComputedFields: never
+        Insert: {
+          game_id: string
+          id?: string
+          playtime_minutes: number
+          recorded_at?: string | null
+          steam_app_id: number
+          user_identifier: string
+        }
+        Update: {
+          game_id?: string
+          id?: string
+          playtime_minutes?: number
+          recorded_at?: string | null
+          steam_app_id?: number
+          user_identifier?: string
+        }
+        Relationships: []
+      }
       review_alerts: {
         Row: {
           key: string
@@ -3970,6 +4017,38 @@ export type Database = {
         ComputedFields: never
         Relationships: []
       }
+      monthly_activity: {
+        Row: {
+          active_players: number | null
+          downloads: number | null
+          hours: number | null
+          month: string | null
+          returning_players: number | null
+        }
+        ComputedFields: never
+        Relationships: []
+      }
+      translation_hours: {
+        Row: {
+          game_id: string | null
+          hours: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "translation_playtime_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "games"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "translation_playtime_game_id_fkey"
+            columns: ["game_id"]
+            referencedRelation: "trending_games_cache"
+            referencedColumns: ["game_id"]
+          },
+        ]
+      }
       translation_monetization: {
         Row: {
           game_id: string | null
@@ -4177,19 +4256,6 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
-      count_campaign_shows: {
-        Args: {
-          p_campaign_ids: string[]
-          p_machine_hash: string
-          p_machine_id: string
-          p_placement: Database["public"]["Enums"]["banner_placement"]
-          p_since: string
-        }
-        Returns: {
-          campaign_id: string
-          shows: number
-        }[]
-      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       deal_review_nickname: {
         Args: {
@@ -4299,6 +4365,23 @@ export type Database = {
           viewable: number
           views: number
           without_context: number
+        }[]
+      }
+      get_banner_context: {
+        Args: {
+          p_game_id?: string
+          p_machine_hash?: string
+          p_machine_id?: string
+          p_placement: Database["public"]["Enums"]["banner_placement"]
+          p_types: Database["public"]["Enums"]["banner_type"][]
+        }
+        Returns: {
+          ads_enabled: boolean
+          campaigns: Database["public"]["Tables"]["banner_campaigns"]["Row"][]
+          capped_ids: string[]
+          is_kuli: boolean
+          last_shown_id: string
+          slots: Database["public"]["Tables"]["ad_placements"]["Row"][]
         }[]
       }
       get_banner_impression_stats: {
@@ -4778,6 +4861,14 @@ export type Database = {
       is_game_owner: { Args: { gid: string }; Returns: boolean }
       is_kuli_game: { Args: { p_game_id: string }; Returns: boolean }
       is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_possible_playtime: {
+        Args: {
+          p_minutes: number
+          p_recorded_at: string
+          p_user_identifier: string
+        }
+        Returns: boolean
+      }
       is_verified_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       list_watched_games: {
         Args: Record<PropertyKey, never>
@@ -5053,6 +5144,10 @@ export type Database = {
           period_start: string
           user_id: string
         }[]
+      }
+      take_paid_ad_slot: {
+        Args: { p_game_id: string; p_ip_hash: string; p_limit: number }
+        Returns: boolean
       }
       take_store_discount_batch: { Args: { p_limit: number }; Returns: Json }
       take_translation_request_slot: {

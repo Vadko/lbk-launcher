@@ -13,7 +13,7 @@ import {
   readSteamLibraryCache,
   writeSteamLibraryCache,
 } from '../steam-library-api';
-import { isPathInside } from '../utils/fs-safe';
+import { isPathInside, readTextOrNull } from '../utils/fs-safe';
 import { forCurrentOS, getPlatform, isWindows } from '../utils/platform';
 import { getRegistryString } from '../utils/registry';
 import { getSteamBridge } from '../utils/steam-bridge';
@@ -329,28 +329,6 @@ export function getLocalConfigPath(): string | null {
 /** Per-user custom library artwork. Steam creates the folder lazily. */
 export function getSteamGridPath(): string | null {
   return getUserConfigPath('grid');
-}
-
-/**
- * Read localconfig.vdf content for current user
- * Returns null if Steam/user not found or file doesn't exist
- */
-function readLocalConfigContent(): string | null {
-  const localConfigPath = getLocalConfigPath();
-  if (!localConfigPath) {
-    return null;
-  }
-
-  try {
-    if (!fs.existsSync(localConfigPath)) {
-      console.log(`[Steam] localconfig.vdf not found at ${localConfigPath}`);
-      return null;
-    }
-    return fs.readFileSync(localConfigPath, 'utf8');
-  } catch (error) {
-    console.error('[Steam] Error reading localconfig.vdf:', error);
-    return null;
-  }
 }
 
 /**
@@ -713,38 +691,23 @@ export function invalidateSteamLibraryAppIdsCache(): void {
 // Steam Playtime Detection
 // ============================================================================
 
-/**
- * Get playtime for all Steam apps from localconfig.vdf
- * Returns Map of App ID -> playtime data
- */
-function getSteamPlaytimes(): Map<number, SteamAppPlaytime> {
-  const content = readLocalConfigContent();
-  if (!content) {
-    return new Map();
-  }
-
-  const playtimes = parseLocalConfigPlaytime(content);
-  console.log(`[Steam] Playtime: found data for ${playtimes.size} apps`);
-  return playtimes;
+export interface SteamPlaytimeSnapshot {
+  accountId: string;
+  playtimes: Map<number, SteamAppPlaytime>;
 }
 
-/**
- * Get playtime for specific Steam App IDs
- * @param appIds - Array of Steam App IDs to get playtime for
- * @returns Map of App ID -> playtime in minutes
- */
-export function getSteamPlaytimesForApps(
-  appIds: number[]
-): Map<number, SteamAppPlaytime> {
-  const allPlaytimes = getSteamPlaytimes();
-  const result = new Map<number, SteamAppPlaytime>();
-
-  for (const appId of appIds) {
-    const playtime = allPlaytimes.get(appId);
-    if (playtime) {
-      result.set(appId, playtime);
-    }
+/** Null when Steam's file cannot be read, since an empty map would pass for games never played. */
+export function readSteamPlaytimes(
+  accountId: string | null = getCurrentSteamAccountId()
+): SteamPlaytimeSnapshot | null {
+  const steamPath = getSteamPath();
+  if (!steamPath || !accountId) {
+    return null;
   }
 
-  return result;
+  const content = readTextOrNull(
+    path.join(steamPath, 'userdata', accountId, 'config', 'localconfig.vdf')
+  );
+  const playtimes = content ? parseLocalConfigPlaytime(content) : null;
+  return playtimes && { accountId, playtimes };
 }
