@@ -1469,7 +1469,6 @@ export const pl = {
   twitchStreams: {
     title: 'Transmisje',
     subtitle: 'Ukraińskie transmisje gier z katalogu LBK',
-    live: 'Na żywo',
     viewers_one: '{{count}} widz',
     viewers_few: '{{count}} widzów',
     viewers_many: '{{count}} widzów',
@@ -1477,6 +1476,8 @@ export const pl = {
     verified: 'Zweryfikowany',
     allGames: 'Wszystkie gry',
     verifiedOnly: 'Tylko zweryfikowani',
+    sortRandom: 'Losowa kolejność',
+    sortViewers: 'Według liczby widzów',
     empty: 'Nikt teraz nie transmituje gier z katalogu',
     emptyFiltered: 'Brak transmisji dla tych filtrów',
     failed: 'Nie udało się wczytać transmisji',

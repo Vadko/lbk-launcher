@@ -9,6 +9,8 @@ import { useTwitchStreams } from '../queries/useTwitchStreams';
 import { useGamepadModeStore } from '../store/useGamepadModeStore';
 import { useSettingsStore } from '../store/useSettingsStore';
 import { useStore } from '../store/useStore';
+import { shuffleStreams } from '../utils/shuffleStreams';
+import type { StreamSort } from '../utils/streamSorts';
 import {
   filterStreams,
   liveGames,
@@ -27,6 +29,9 @@ export function StreamsPage() {
   const setGameId = (next: string | null) =>
     setSearchParams(next ? { game: next } : {}, { replace: true });
   const [verifiedOnly, setVerifiedOnly] = useState(false);
+  const [sort, setSort] = useState<StreamSort>('random');
+  // One draw per visit, so a refresh does not reshuffle the cards being looked at
+  const [openedAt] = useState(() => Date.now());
 
   useEffect(() => {
     setSelectedGame(null);
@@ -37,7 +42,9 @@ export function StreamsPage() {
   const streams = hideAi ? withoutAiOnlyGames(live, gameId) : live;
   const isLoading = isPending || (isError && isFetching);
   const shownGameId = representativeGameId(streams, gameId);
-  const shown = filterStreams(streams, { gameId: shownGameId, verifiedOnly });
+  const filtered = filterStreams(streams, { gameId: shownGameId, verifiedOnly });
+  // The server already lists verified streamers first, then by viewers
+  const shown = sort === 'random' ? shuffleStreams(filtered, openedAt) : filtered;
 
   return (
     <div
@@ -59,6 +66,8 @@ export function StreamsPage() {
             onGameChange={setGameId}
             verifiedOnly={verifiedOnly}
             onVerifiedOnlyChange={setVerifiedOnly}
+            sort={sort}
+            onSortChange={setSort}
           />
         )}
 

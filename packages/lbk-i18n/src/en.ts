@@ -1454,7 +1454,6 @@ export const en = {
   twitchStreams: {
     title: 'Streams',
     subtitle: 'Ukrainian streams of games from the LBK catalog',
-    live: 'Live',
     viewers_one: '{{count}} viewer',
     viewers_few: '{{count}} viewers',
     viewers_many: '{{count}} viewers',
@@ -1462,6 +1461,8 @@ export const en = {
     verified: 'Verified',
     allGames: 'All games',
     verifiedOnly: 'Verified only',
+    sortRandom: 'Random order',
+    sortViewers: 'Most viewers',
     empty: 'Nobody is streaming catalog games right now',
     emptyFiltered: 'No streams match these filters',
     failed: 'Could not load streams',
